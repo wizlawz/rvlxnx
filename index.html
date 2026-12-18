@@ -429,7 +429,7 @@ window.onListenError=why=>{orb.style.setProperty("--lvl","0px");
   if(why==="busy"){setTimeout(listen,600);return}
   $("hint").textContent=why.length>20?why:("Ears: "+why);
   if(!NATIVE&&!window._earsNote){window._earsNote=1;S.handsFree=false;openDrawer();setTimeout(()=>{const i=document.querySelector("#drawer input,#drawer textarea");if(i)i.focus()},300);
-    const m="My ears are blocked in this window. Type to me and I'll answer out loud.";$("caption").textContent=m;addMsg("ex",m);say(m)}};
+    const m="My ears hit a snag in this window ("+why+"). Tap the orb and try again, or type and I'll answer out loud.";$("caption").textContent=m;addMsg("ex",m);say(m)}};
 window.onMicPermission=ok=>{$("vEars").textContent=ok?"granted":"denied — Settings → Apps → Excelsior → Permissions";$("vEars").className=ok?"ok":"bad"};
 window.onAppPause=()=>{if(LV.on)liveEnd("Paused · tap the orb to talk again");if(state==="listening"&&NATIVE)Native.stopListening();stopSpeaking()};
 window.onAppResume=()=>{idleV.play().catch(()=>{})};
