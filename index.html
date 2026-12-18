@@ -327,7 +327,7 @@ async function geminiSay(text,token){let last;
   for(const m of TTS_MODELS){if(token!==speakToken)return;
     try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",
       headers:{"Content-Type":"application/json","x-goog-api-key":S.keys.gemini.trim()},
-      body:JSON.stringify({contents:[{parts:[{text:"Say warmly and clearly: "+text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Kore"}}}}})});
+      body:JSON.stringify({contents:[{parts:[{text:"Say warmly and clearly. Pronounce reh-VELL-ex-nex as one fluid word Revelexnex, V not B, no T. Text: "+text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Kore"}}}}})});
       const j=await r.json();if(!r.ok)throw new Error(r.status);const part=((((j.candidates||[])[0]||{}).content||{}).parts||[]).find(p=>p.inlineData);
       if(!part)throw new Error("no audio");const rate=+((part.inlineData.mimeType||"").match(/rate=(\d+)/)||[0,24000])[1];
       playBlob(wavFromPCM(part.inlineData.data,rate),token,()=>offlineSay(text,token));return}catch(e){last=e}}
@@ -343,6 +343,7 @@ function synthSay(text){if(!window.speechSynthesis){$("hint").textContent="This 
   u.onstart=onSpeakStart;u.onend=onSpeakEnd;u.onboundary=e=>onWord(e.charLength||4);u.onerror=onSpeakEnd;speechSynthesis.cancel();speechSynthesis.speak(u)}
 function say(text){ if(!S.speak){afterSpeech();return}
   const t=plain(text).replace(/REVELEXNEX/g,"reh-VELL-ex-nex").replace(/Revelexnex/g,"reh-VELL-ex-nex").replace(/RVLXNX/g,"R V L X N X");
+  if((S.keys.gemini||"").trim()){cloudSay(t);return}
   if(NATIVE){Native.speak(t);return}
   if(hasSynthVoices())synthSay(t);else cloudSay(t)}
 window.onVoiceReady=ok=>{voiceOK=ok;$("vVoice").textContent=ok?"ready":"no text-to-speech engine";$("vVoice").className=ok?"ok":"warn";if(NATIVE)Native.setVoice(S.rate,S.pitch)};
