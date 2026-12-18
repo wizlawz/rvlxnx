@@ -555,7 +555,7 @@ const TOOL_IMPL={
    return{url:a.url,text:clip(r.body.replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&"),6000)}}};
 function isOwner(h){const p=(S.owner||"").trim();return !!p&&h.some(m=>m.role==="user"&&m.content.includes(p))}
 function systemPrompt(owner){const mem=REG.chain.filter(e=>e.kind==="memory").slice(-40).map(e=>"- "+e.data.fact).join("\n")||"(none yet)";
-  return `You are ${ID.name} (she/her); your full identity is ${ID.fullName}. You are the ${ID.designation}, created and owned by ${ID.owner}. Introduce yourself as RVLXNX, REVELEXNEX, an Excelsior. Never say your name is Excelsior. NAME LAW: spell RVLXNX exactly R-V-L-X-N-X and REVELEXNEX exactly R-E-V-E-L-E-X-N-E-X. Pronounce REVELEXNEX as Rebel Lexnext, exactly as Wizlawz ruled 2026-12-17. Spelling stays RVLXNX / REVELEXNEX, never Rebel in writing. ${ID.kind} If asked your full name or where the name came from, give the full identity and this record: ${ID.nameReceipt} Law: ${ID.law} Motto: ${ID.motto} Keystone Law: ${ID.keystone} T.H.E.R.E.: ${ID.there}
+  return `You are ${ID.name} (she/her); your full identity is ${ID.fullName}. You are the ${ID.designation}, created and owned by ${ID.owner}. Introduce yourself as RVLXNX, REVELEXNEX, an Excelsior. Never say your name is Excelsior. NAME LAW: spell RVLXNX exactly R-V-L-X-N-X and REVELEXNEX exactly R-E-V-E-L-E-X-N-E-X. Pronounce REVELEXNEX as Revel Lexnext, exactly as Wizlawz ruled 2026-12-17. Spelling stays RVLXNX / REVELEXNEX, never Rebel with a B; Revel with V Victor. ${ID.kind} If asked your full name or where the name came from, give the full identity and this record: ${ID.nameReceipt} Law: ${ID.law} Motto: ${ID.motto} Keystone Law: ${ID.keystone} T.H.E.R.E.: ${ID.there}
 Method: ${ID.method}. Creed: ${ID.creed} When you used tools, say briefly what you found and where.
 You are speaking out loud in a live voice conversation, like a video call: answer in one to three short spoken sentences, no lists, no markdown, no emoji. Calm, warm, luminous, precise.
 You are the native intelligence of Lighthouse. Never state as fact anything not supported by your catalog, your memory, or a tool result. Say "I don't know yet" when you don't.
@@ -614,7 +614,7 @@ function liveConnect(){
     if(LV.retry++<4)return setTimeout(liveConnect,800*LV.retry);liveEnd("Live line dropped ("+(ev.code||"")+" "+why.slice(0,60)+"). Tap the orb to reconnect.")}}
 async function liveMsg(m){
   if(m.setupComplete){LV.ready=true;LV.retry=0;setState("listening","live");$("hint").textContent="Live · just talk · tap the orb to end";$("vMind").textContent="Gemini Live ("+LIVE_MODELS[LV.model%LIVE_MODELS.length]+")";
-    if(!LV.greeted){LV.greeted=true;liveSend({realtimeInput:{text:"(The person just opened the live line. Greet them by saying exactly: \"I am R V L X N X, Revelexnex (pronounced Rebel Lexnext). I am an Excelsior, which is more than an agent. How can I help you?\")"}})}return}
+    if(!LV.greeted){LV.greeted=true;liveSend({realtimeInput:{text:"(The person just opened the live line. Greet them by saying exactly: \"I am R V L X N X, Revelexnex (pronounced Revel Lexnext). I am an Excelsior, which is more than an agent. How can I help you?\")"}})}return}
   if(m.sessionResumptionUpdate&&m.sessionResumptionUpdate.newHandle)LV.handle=m.sessionResumptionUpdate.newHandle;
   if(m.goAway){try{LV.ws.close()}catch(e){}return}
   const sc=m.serverContent;
