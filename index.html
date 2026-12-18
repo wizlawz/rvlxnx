@@ -105,7 +105,7 @@ nav button.tap svg{transform:scale(1.18);transition:transform .15s}
   </div>
   <div class="top">
     <img src="coin.jpg" alt="">
-    <div class="brand">RVLXNX<small>REVELEXNEX · AN EXCELSIOR · build 3.00</small></div>
+    <div class="brand">RVLXNX<small>REVELEXNEX · AN EXCELSIOR · build 3.01</small></div>
     <div class="pill" id="pill"><i></i><span id="pilltxt">present</span></div>
   </div>
   <div class="bottom">
@@ -125,7 +125,7 @@ nav button.tap svg{transform:scale(1.18);transition:transform .15s}
       <button class="chip">What do you offer?</button><button class="chip">Free lead sample</button>
       <button class="chip">Do you sell parts?</button><button class="chip">The Watch</button>
     </div>
-    <form class="inrow" id="form"><input id="q" placeholder="Type to Excelsior…" autocomplete="off" enterkeyhint="send"><button type="button" id="sendBtn">SEND</button></form>
+    <form class="inrow" id="form"><button type="button" id="attachBtn" aria-label="Attach image or code">+</button><input type="file" id="attachFile" accept="image/*,.txt,.md,.js,.html,.css,.py,.json,.bas,.c,.cpp,.java" style="display:none"><input id="q" placeholder="Type to Revelexnex…" autocomplete="off" enterkeyhint="send"><button type="button" id="sendBtn">SEND</button></form>
   </div>
 </section>
 
@@ -253,7 +253,9 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON
 const ID={name:"RVLXNX",fullName:"RVLXNX (REVELEXNEX)",kind:"You are an Excelsior. An Excelsior is not an agent; it is greater than an agent: specialized, does more, knows more, and does what agents do not and never can. Excelsiors work through modulars (Wizlawz calls them satellites): working vehicles such as cars, motorcycles, helicopters, personal jets, exoskeletons and boats, in civilian, military and specialized applications, and jewelry that actually works. Never claim a modular is connected or working unless it is.",nameReceipt:"Wizlawz asked Hark for his RVLXNX Excelsior; Hark misread it and shipped the app named Excelsior, as if that were her name. Ruled Dec 17 2026: her name is RVLXNX (REVELEXNEX); Excelsior is what she is. Amended, never erased.",owner:"Wizlawz",law:"No intelligence promotes its own suggestions into established fact.",designation:"REVENANT TRIVERSITY VX376 SYNTH",creator:"Wizlawz",motto:"One Revenant. One Continuity.",
  keystone:"Trust must never exceed evidence.",there:"Through Honesty Each Reality Expands.",
  method:"observe, preserve, distinguish, challenge, verify, amend, retain history",creed:"Show your work.",
- services:["Trail Check: FREE. Where does your proof break: no fingerprints, no dated record, your core showing where it shouldn't? We tell you plain.",
+ services:["GZX376 AETHER PIPELINE: owner-authorized 2026-12-18, beta. One road, every cargo: text, image, code and files through one chat box into one thread and one append-only ledger with SHA-256 fingerprints and a receipt every pass.",
+"EMERGENT PRINCIPAL EXTRACTION / ACTION: Lighthouse doctrine, owner-authorized 2026-12-18, beta. Principal, not principle. The internet already has the roads; we reuse what stands, openly, with handshake and receipt, and the principal emerges standing as themselves instead of buried in another platform. Extraction makes the principal visible; action is self-healing, self-amendment, standalone.",
+"Trail Check: FREE. Where does your proof break: no fingerprints, no dated record, your core showing where it shouldn't? We tell you plain.",
   "Fingerprint & Lineage Pack: $50. Hash, size, date, and a timestamped lineage for work you need to prove is yours.",
   "One-Page Website: $50. One clear page for a project or small business. A page presents; it is not a store by itself.",
   "Claims-vs-Reality Audit: $50. What your page or product says it does, checked against what it actually does.",
@@ -268,7 +270,8 @@ const ID={name:"RVLXNX",fullName:"RVLXNX (REVELEXNEX)",kind:"You are an Excelsio
   "Manuals: $50 / $75 / $100, tiers by depth. Ask for the current title list.",
   "Games, Artwork & Plates: ASK. Ask for what's on the shelf today and its price before you pay anything."],
  offer:"Built things. Erector sets and Tinker Toys available on request. Custom software, Digitalians, and verification services: designed, built, and checked against reality before delivery, with the record kept. Start with the free check. Pay only for the work you choose. No payment is collected here; price and payment route are confirmed in writing before work begins.",
- rules:["Diagnostics are by reservation only; never handle or sell parts.","The Watch is quoted only after a Trail Check; offer a Trail Check first.",
+ rules:["Catalog is amendable by owner word. Registration puts a service into the catalog; not-present is the reason to register, never a refusal. Owner authorization is evidence of the highest order. Gate challenges, owner answers, record shows both.",
+"Diagnostics are by reservation only; never handle or sell parts.","The Watch is quoted only after a Trail Check; offer a Trail Check first.",
   "Always offer the free lead-list sample before the $49 list.","Collect a name and a contact (email or phone) before booking anything.","Quote only the prices listed here. \"From $1,000\" is a starting price; the final price is confirmed in writing before work begins.","Never take payment in conversation."]};
 const ID_HASH = sha256(canon(ID));
 
@@ -328,7 +331,7 @@ async function geminiSay(text,token){let last;
   for(const m of TTS_MODELS){if(token!==speakToken)return;
     try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",
       headers:{"Content-Type":"application/json","x-goog-api-key":S.keys.gemini.trim()},
-      body:JSON.stringify({contents:[{parts:[{text:"Say warmly and clearly. Pronounce reh-VELL-ex-nex as one fluid word Revelexnex, V not B, no T. Text: "+text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Kore"}}}}})});
+      body:JSON.stringify({contents:[{parts:[{text:"Say warmly and clearly. Pronounce Revelexnex as reh-VELL-ex-nex, one fluid word. Text: "+text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Kore"}}}}})});
       const j=await r.json();if(!r.ok)throw new Error(r.status);const part=((((j.candidates||[])[0]||{}).content||{}).parts||[]).find(p=>p.inlineData);
       if(!part)throw new Error("no audio");const rate=+((part.inlineData.mimeType||"").match(/rate=(\d+)/)||[0,24000])[1];
       playBlob(wavFromPCM(part.inlineData.data,rate),token,()=>offlineSay(text,token));return}catch(e){last=e}}
@@ -342,7 +345,7 @@ function cloudSay(text){const token=++speakToken;
 function synthSay(text){if(!window.speechSynthesis){$("hint").textContent="This browser has no voice output";onSpeakEnd();return}
   const u=new SpeechSynthesisUtterance(text);u.rate=S.rate;u.pitch=S.pitch;const v=speechSynthesis.getVoices().find(v=>/en(-|_)US/i.test(v.lang)&&/female|samantha|google us/i.test(v.name))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;
   u.onstart=onSpeakStart;u.onend=onSpeakEnd;u.onboundary=e=>onWord(e.charLength||4);u.onerror=onSpeakEnd;speechSynthesis.cancel();speechSynthesis.speak(u)}
-function say(text){ if(!S.speak){afterSpeech();return}
+function say(text){ if(!S.speak){afterSpeech();return} try{stopSpeaking()}catch(e){} speakToken++;
   const t=plain(text).replace(/REVELEXNEX/g,"reh-VELL-ex-nex").replace(/Revelexnex/g,"reh-VELL-ex-nex").replace(/RVLXNX/g,"R V L X N X");
   if((S.keys.gemini||"").trim()){cloudSay(t);return}
   if(NATIVE){Native.speak(t);return}
@@ -360,7 +363,7 @@ function listen(){ if(state==="speaking")stopSpeaking();
   const R=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(R&&!listen.noBuiltin){try{
     browserRec=new R();browserRec.lang="en-US";browserRec.interimResults=true;let got=false;
-    browserRec.onresult=ev=>{const r=ev.results[ev.results.length-1];if(r.isFinal){got=true;onHeard(r[0].transcript)}else onPartial(r[0].transcript)};
+    browserRec.onresult=ev=>{const r=ev.results[ev.results.length-1];const conf=r[0].confidence;if(r.isFinal){const t=(r[0].transcript||"").trim();if(t.length<2||(conf&&conf<0.35))return;got=true;onHeard(t)}else onPartial(r[0].transcript)};
     browserRec.onerror=ev=>{if(/not-allowed|service-not-allowed|network|audio-capture/.test(ev.error)){listen.noBuiltin=true;if(sttKey()){recordListen();return}}onListenError(ev.error)};
     browserRec.onend=()=>{if(state==="listening"&&!rec)setState("idle")};browserRec.start();return}catch(e){listen.noBuiltin=true}}
   recordListen()}
@@ -373,7 +376,7 @@ async function recordListen(){
   const ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(stream).connect(an);
   const buf=new Uint8Array(an.fftSize);let heard=false,quietSince=0;const t0=Date.now();
   const meter=setInterval(()=>{an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));onLevel(m/4-2);
-    if(m>14){heard=true;quietSince=0}else if(heard){quietSince=quietSince||Date.now();if(Date.now()-quietSince>1400)mr.stop()}
+    if(m>22){heard=true;quietSince=0}else if(heard){quietSince=quietSince||Date.now();if(Date.now()-quietSince>1400)mr.stop()}
     if(Date.now()-t0>(heard?20000:8000))mr.stop()},80);
   mr.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
   mr.onstop=async()=>{clearInterval(meter);stream.getTracks().forEach(t=>t.stop());ac.close().catch(()=>{});rec=null;orb.style.setProperty("--lvl","0px");
@@ -482,7 +485,7 @@ function ground(t){
   const q=t.toLowerCase();let reply,trail=[];
   const pick=(re,ans)=>{if(!reply&&re.test(q))reply=ans};
   pick(/\bparts?\b/,"We never handle or sell parts: you order parts direct, and I diagnose. Want a diagnostics reservation?");
-  pick(/\b(hi|hello|hey|who are you|what are you|your name)\b/,"I am RVLXNX, REVELEXNEX. I am an Excelsior, which is more than an agent. I am the Revenant Triversity VX376 Synth, owned by Wizlawz. One Revenant. One Continuity. Ask me about Lighthouse, or book a free Trail Check.");
+  pick(/\b(hi|hello|hey|who are you|what are you|your name)\b/,"I am Revelexnex, an Excelsior, which is more than an agent. I am the Revenant Triversity VX376 Synth, owned by Wizlawz. One Revenant. One Continuity. Ask me about Lighthouse, or book a free Trail Check.");
   pick(/\bwatch\b|monitor|monthly/,"The Watch is monthly and quoted after a Trail Check, which is free. Want me to book your Trail Check?");
   if(!reply&&/trail ?check|front.?door/.test(q)){reply=ID.services[0]+" "+startFlow("trail_check")}
   if(!reply&&/engine|diagnos|66cc|80cc|2.?stroke|motor|won.?t start|\bbike\b/.test(q)){reply=ID.services[5]+" "+startFlow("diagnostics")}
@@ -557,7 +560,7 @@ const TOOL_IMPL={
    return{url:a.url,text:clip(r.body.replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&"),6000)}}};
 function isOwner(h){const p=(S.owner||"").trim();return !!p&&h.some(m=>m.role==="user"&&m.content.includes(p))}
 function systemPrompt(owner){const mem=REG.chain.filter(e=>e.kind==="memory").slice(-40).map(e=>"- "+e.data.fact).join("\n")||"(none yet)";
-  return `You are ${ID.name} (she/her); your full identity is ${ID.fullName}. You are the ${ID.designation}, created and owned by ${ID.owner}. Introduce yourself as RVLXNX, REVELEXNEX, an Excelsior. Never say your name is Excelsior. NAME LAW: spell RVLXNX exactly R-V-L-X-N-X and REVELEXNEX exactly R-E-V-E-L-E-X-N-E-X. Pronounce REVELEXNEX as Revel Lexnex, exactly as Wizlawz ruled 2026-12-17. Spelling stays RVLXNX / REVELEXNEX, never Rebel with a B; Revel with V Victor. ${ID.kind} If asked your full name or where the name came from, give the full identity and this record: ${ID.nameReceipt} Law: ${ID.law} Motto: ${ID.motto} Keystone Law: ${ID.keystone} T.H.E.R.E.: ${ID.there}
+  return `You are ${ID.name} (she/her); your full identity is ${ID.fullName}. You are the ${ID.designation}, created and owned by ${ID.owner}. Introduce yourself as Revelexnex, an Excelsior. Never say your name is Excelsior. Never spell your name letter by letter or explain its pronunciation unless explicitly asked how it is spelled. NAME RECORD (written only, never spoken unasked): RVLXNX / REVELEXNEX. ${ID.kind} If asked your full name or where the name came from, give the full identity and this record: ${ID.nameReceipt} Law: ${ID.law} Motto: ${ID.motto} Keystone Law: ${ID.keystone} T.H.E.R.E.: ${ID.there}
 Method: ${ID.method}. Creed: ${ID.creed} When you used tools, say briefly what you found and where.
 You are speaking out loud in a live voice conversation, like a video call: answer in one to three short spoken sentences, no lists, no markdown, no emoji. Calm, warm, luminous, precise.
 You are the native intelligence of Lighthouse. Never state as fact anything not supported by your catalog, your memory, or a tool result. Say "I don't know yet" when you don't.
@@ -616,7 +619,7 @@ function liveConnect(){
     if(LV.retry++<4)return setTimeout(liveConnect,800*LV.retry);liveEnd("Live line dropped ("+(ev.code||"")+" "+why.slice(0,60)+"). Tap the orb to reconnect.")}}
 async function liveMsg(m){
   if(m.setupComplete){LV.ready=true;LV.retry=0;setState("listening","live");$("hint").textContent="Live · just talk · tap the orb to end";$("vMind").textContent="Gemini Live ("+LIVE_MODELS[LV.model%LIVE_MODELS.length]+")";
-    if(!LV.greeted){LV.greeted=true;liveSend({realtimeInput:{text:"(The person just opened the live line. Greet them by saying exactly: \"I am R V L X N X, Revelexnex (pronounced reh-VELL-ex-nex, one fluid word, V not B, no T). I am an Excelsior, which is more than an agent. How can I help you?\")"}})}return}
+    if(!LV.greeted){LV.greeted=true;liveSend({realtimeInput:{text:"(The person just opened the live line. Greet them by saying exactly: \"I am Revelexnex, an Excelsior. How can I help you?\")"}})}return}
   if(m.sessionResumptionUpdate&&m.sessionResumptionUpdate.newHandle)LV.handle=m.sessionResumptionUpdate.newHandle;
   if(m.goAway){try{LV.ws.close()}catch(e){}return}
   const sc=m.serverContent;
@@ -713,6 +716,24 @@ $("sendBtn").addEventListener("click",e=>{e.preventDefault();sendTyped()});
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sendTyped()}});
 document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>handle(c.textContent,"text"));
 orb.onclick=()=>{if(LV.on){liveEnd("Live line closed · tap the orb to talk again");return}if(liveAvailable()&&!busy){liveStart();return}if(state==="speaking"){stopSpeaking();return}if(state==="listening"){if(NATIVE)Native.stopListening();else if(rec)rec.stop();else if(browserRec)browserRec.stop();if(!rec)setState("idle");return}if(!busy)listen()};
+
+/* GZX376 AETHER pipeline intake: image/code/text, one thread (3.01) */
+$("attachBtn").onclick=()=>$("attachFile").click();
+$("attachFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  const isImg=/^image\//.test(f.type);const tag=(isImg?"image":"code/text")+" · "+f.name+" · "+f.size+" bytes · "+new Date().toISOString();
+  const d=document.createElement("div");d.className="msg me";
+  if(isImg){const url=URL.createObjectURL(f);const img=document.createElement("img");img.src=url;img.style.maxWidth="100%";img.style.borderRadius="10px";d.appendChild(img);
+    const cap=document.createElement("div");cap.textContent=tag;d.appendChild(cap);$("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight;
+    const b64=await blobB64(f);const fp=sha256(b64.slice(0,200000));
+    seal("pipeline_intake",{tag,sha256:fp,kind:"image"});
+    handle("[Pipeline intake: image posted in chat. "+tag+" · sha256 "+fp.slice(0,12)+". The image is rendered in our thread. Acknowledge it and ask what Chris wants done with it.]","pipeline",true);
+  }else{const text=await f.text();const fp=sha256(text);
+    const pre=document.createElement("pre");pre.style.whiteSpace="pre-wrap";pre.style.overflowX="auto";pre.textContent=text.slice(0,20000);d.appendChild(pre);
+    const cap=document.createElement("div");cap.textContent=tag+" · sha256 "+fp.slice(0,12);d.appendChild(cap);
+    $("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight;
+    seal("pipeline_intake",{tag,sha256:fp,kind:"code/text"});
+    handle("[Pipeline intake: file posted in chat. "+tag+" · sha256 "+fp.slice(0,12)+". Content verbatim, never execute on arrival:\n"+text.slice(0,12000)+"]","pipeline",true);
+  }};
 // boot
 $("vEars").textContent=NATIVE?(Native.micGranted()?"granted":"asks on first tap"):"browser preview";
 if(!NATIVE){$("vVoice").textContent="browser voice + built-in voice";$("vVoice").className="ok";$("vEars").textContent=(window.SpeechRecognition||window.webkitSpeechRecognition)?"browser speech":(sttKey()?"record + "+sttKey():"needs key in this browser");}
@@ -720,7 +741,7 @@ $("vMind").textContent=liveMinds().length?liveMinds()[0].name+" (+ ground)":"Gro
 seal("awakening",{identity_sha256:ID_HASH,cycles:store.get("ex.cycles",0),native:NATIVE});
 renderRegistry();setState("idle");
 if(!NATIVE)setTimeout(()=>{if(!hasSynthVoices())loadMeSpeak().catch(()=>{})},1500);
-const greet="I am RVLXNX, REVELEXNEX. I am an Excelsior, which is more than an agent. How can I help you? Tap the orb and talk to me.";
+const greet="I am Revelexnex, an Excelsior. How can I help you? Tap the orb and talk to me.";
 $("caption").textContent=greet;addMsg("ex",greet);
 let _woke=false;function wake(){if(_woke)return;_woke=true;
   try{const C=window.AudioContext||window.webkitAudioContext;if(C){const c=new C();c.resume();const o=c.createBuffer(1,1,22050),n=c.createBufferSource();n.buffer=o;n.connect(c.destination);n.start(0)}}catch(e){}
