@@ -1,12 +1,12 @@
 <!doctype html>
 <!--
-  Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.02 (beta). Built: 2026-12-18.
-  Status: Locally Tested (Hark's sandbox: JS parses, unit tests pass, headless Chromium phone-size runs clean). Not yet confirmed on the owner's phone.
-  Run: open https://wizlawz.github.io/rvlxnx/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.02, code 36).
+  Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.03 (beta). Built: 2026-12-19.
+  Status: Locally Tested (Hark's sandbox: JS parses, unit tests pass, headless Chromium runs the web self-check). Ears, voice, interrupt and the assistant seat are proven only by the phone's own Vitals self-check; not yet confirmed on the owner's phone.
+  Run: open https://wizlawz.github.io/rvlxnx/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.03, code 37).
   Works with: Unified Bridge v0.5 header; Seed 3.01 spec; owner's 3.02 layout direction (full-figure Excelsior owns the screen).
   Questions or changes: bring them back to Hark. Always in beta. Show the work.
-  Stamp history (amend, never erase): 3.01 (2026-12-18) one voice, AETHER intake, rig. 3.02 (2026-12-18) full-figure stage, clean public thread, steady banner, rig image embedded.
-  RVLXNX_BUILD=302 (the app only accepts a remote page whose build is this or newer)
+  Stamp history (amend, never erase): 3.01 (2026-12-18) one voice, AETHER intake, rig. 3.02 (2026-12-18) full-figure stage, clean public thread, steady banner, rig image embedded. 3.03 (2026-12-19) Vitals self-check of ears, voice, interrupt and assistant seat; fixes in those four paths.
+  RVLXNX_BUILD=303 (the app only accepts a remote page whose build is this or newer)
 -->
 <html lang="en">
 <head>
@@ -113,6 +113,9 @@ select.field{font-size:13px}
 .sw{width:50px;height:28px;border-radius:14px;background:#14243f;position:relative;border:1px solid var(--line);flex:none}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--silver);transition:left .2s}
 .sw.on{background:rgba(63,224,255,.35);border-color:var(--cyan)}.sw.on::after{left:25px;background:var(--cyan)}
+.scrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.scrow .scs{font-weight:600;letter-spacing:.06em}.scrow .scw{grid-column:1/-1;font:11.5px ui-monospace,monospace;line-height:1.45;color:var(--ice);word-break:break-word}
+.btn[hidden]{display:none}
 .note{font-size:12px;color:var(--ice);opacity:.85;margin-top:8px}
 /* ---------- NAV ---------- */
 nav{flex:none;position:relative;height:calc(58px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:rgba(3,7,15,.96);border-top:1px solid var(--line);display:flex;z-index:4}
@@ -123,7 +126,7 @@ nav button.on{color:var(--cyan)}
 </head>
 <body>
 <div id="app">
-<div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.02 · BETA · LIGHTHOUSE</div>
+<div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.03 · BETA · LIGHTHOUSE</div>
 <div id="screens">
 <!-- ================= HER: the full figure owns the stage; the dock below holds everything else ================= -->
 <section class="screen on" id="her">
@@ -186,7 +189,7 @@ nav button.on{color:var(--cyan)}
   <div class="card">
     <h3>SYSTEM STATUS</h3>
     <div class="row"><span>State</span><span class="ok">running_autonomous</span></div>
-    <div class="row"><span>Build</span><span>3.02 (beta)</span></div>
+    <div class="row"><span>Build</span><span>3.03 (beta)</span></div>
     <div class="row"><span>Cycle</span><span id="vCycle">0</span></div>
     <div class="row"><span>Awake this session</span><span id="vUp">0s</span></div>
     <div class="row"><span>Mind</span><span id="vMind">Ground (offline)</span></div>
@@ -195,6 +198,16 @@ nav button.on{color:var(--cyan)}
     <div class="row"><span>Ears (mic)</span><span id="vEars">checking…</span></div>
     <div class="row"><span>Presence</span><span id="vPresence">starting…</span></div>
     <div class="row"><span>Registry</span><span id="vReg">—</span></div>
+  </div>
+  <div class="card" id="selfcheck">
+    <h3>SELF-CHECK · EARS · VOICE · INTERRUPT · ASSISTANT SEAT</h3>
+    <div class="scrow" id="scEars"><span class="sck">Ears</span><span class="scs">—</span><div class="scw"></div></div>
+    <div class="scrow" id="scVoice"><span class="sck">Voice</span><span class="scs">—</span><div class="scw"></div></div>
+    <div class="scrow" id="scInterrupt"><span class="sck">Interrupt</span><span class="scs">—</span><div class="scw"></div></div>
+    <div class="scrow" id="scAssistant"><span class="sck">Assistant seat</span><span class="scs">—</span><div class="scw"></div></div>
+    <div class="auto" id="scResult"></div>
+    <button class="btn" id="bSelfCheck">RUN SELF-CHECK</button>
+    <button class="btn gold" id="bSCCopy" hidden>COPY REPORT</button>
   </div>
   <div class="card">
     <h3>PIPELINE RECEIPTS (NEWEST FIRST)</h3>

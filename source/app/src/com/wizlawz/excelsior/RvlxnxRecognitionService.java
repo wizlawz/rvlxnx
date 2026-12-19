@@ -1,9 +1,9 @@
 package com.wizlawz.excelsior;
 
 /*
- * Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.01 (beta).
- * Built: 2026-12-18. Status: compiles and is declared in the manifest; untested on the phone.
- * Run: install RVLXNX-3.01.apk, then Settings > Apps > Default apps > Digital assistant app > RVLXNX Revelexnex.
+ * Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.03 (beta).
+ * Built: 2026-12-19 (first 2026-12-18). Status: compiles and is declared in the manifest; whether the phone's recognizer
+ * answers is proven only by the Vitals self-check (EARS). Run: install RVLXNX-Revelexnex-INSTALL-ME.apk, then Settings > Apps > Default apps > Digital assistant app > RVLXNX Revelexnex.
  * Works with: Unified Bridge v0.5 header; Seed 3.01 spec. Questions or changes: bring them back to Hark.
  * Always in beta. Show the work.
  */
@@ -17,6 +17,8 @@ import android.os.RemoteException;
 import android.speech.RecognitionListener;
 import android.speech.RecognitionService;
 import android.speech.SpeechRecognizer;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -27,19 +29,33 @@ import java.util.List;
 public class RvlxnxRecognitionService extends RecognitionService {
     private SpeechRecognizer inner;
 
-    /** The phone's own recognizer, never ours. Google first. */
-    public static ComponentName foreignRecognizer(Context c) {
+    /** The phone's own recognizers, never ours, best first. 3.03: the Google app's recognizer first, then Speech Services
+     *  by Google, then any other; Private Compute Services (com.google.android.as) last, because ordinary apps are
+     *  often refused there. 3.02 took the first package whose name contained "google", in whatever order Android listed them. */
+    public static List<ComponentName> foreignRecognizers(Context c) {
+        List<ComponentName> out = new ArrayList<>();
         try {
             List<ResolveInfo> l = c.getPackageManager().queryIntentServices(new Intent(RecognitionService.SERVICE_INTERFACE), 0);
-            ComponentName best = null;
             for (ResolveInfo r : l) {
                 if (r.serviceInfo == null || c.getPackageName().equals(r.serviceInfo.packageName)) continue;
-                ComponentName cn = new ComponentName(r.serviceInfo.packageName, r.serviceInfo.name);
-                if (r.serviceInfo.packageName.contains("google")) return cn;
-                if (best == null) best = cn;
+                out.add(new ComponentName(r.serviceInfo.packageName, r.serviceInfo.name));
             }
-            return best;
-        } catch (Exception e) { return null; }
+        } catch (Exception ignored) {}
+        Collections.sort(out, (a, b) -> rank(a) - rank(b));
+        return out;
+    }
+    private static int rank(ComponentName cn) {
+        String p = cn.getPackageName();
+        if (p.equals("com.google.android.googlequicksearchbox")) return 0;
+        if (p.equals("com.google.android.tts")) return 1;
+        if (p.equals("com.google.android.as")) return 9;
+        if (p.contains("google")) return 2;
+        return 5;
+    }
+    /** The phone's own recognizer, never ours. */
+    public static ComponentName foreignRecognizer(Context c) {
+        List<ComponentName> l = foreignRecognizers(c);
+        return l.isEmpty() ? null : l.get(0);
     }
 
     @Override protected void onStartListening(Intent intent, final Callback cb) {

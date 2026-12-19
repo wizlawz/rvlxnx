@@ -1,10 +1,10 @@
 package com.wizlawz.excelsior;
 
 /*
- * Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.02 (beta).
- * Built: 2026-12-18. Status: Locally Tested (compiles, signs, passes sandbox checks); phone behavior
- * (voice overlap, noise gate, default-assistant listing, file picker) not yet confirmed on the owner's phone.
- * Run: install RVLXNX-Revelexnex-INSTALL-ME.apk (3.02, code 36) over 3.01 (same package, same key). Works with: Unified Bridge v0.5 header;
+ * Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.03 (beta).
+ * Built: 2026-12-19. Status: Locally Tested (compiles, signs, passes sandbox checks). Ears, voice, interrupt and the
+ * assistant seat are proven only by the phone's own Vitals self-check; none of the four is confirmed on the owner's phone yet.
+ * Run: install RVLXNX-Revelexnex-INSTALL-ME.apk (3.03, code 37) over 3.02 (same package, same key). Works with: Unified Bridge v0.5 header;
  * Seed 3.01 spec. Questions or changes: bring them back to Hark. Always in beta. Show the work.
  *
  * 3.01 amendments in this file:
@@ -18,6 +18,21 @@ package com.wizlawz.excelsior;
  * 3.02 amendments in this file (amend, never erase): versionCode 36 / 3.02; shorter wait for the remote page
  *  (3 s connect, 6 s read) before the bundled copy loads. The rig's cross-origin texture fault (file:// page vs
  *  file:// image) is fixed in the page: her portrait now travels inside the page as a data URL.
+ * 3.03 amendments in this file (amend, never erase): versionCode 37 / 3.03. The four core paths can prove themselves:
+ *  EARS   - a reply with unknown confidence (0) or no level reports is no longer thrown away as "room noise";
+ *           a denied microphone ends the listening state instead of leaving her stuck listening; a recognizer that
+ *           refuses to bind (client / disconnected) is replaced by the next one on the phone; busy retries are capped;
+ *           the barge-in mic is released before the recognizer opens; every error code has a name.
+ *  VOICE  - text-to-speech records its engine, language result and error codes; if US English is missing it falls
+ *           back to the phone's language, then any voice the engine has; a speak() the engine refuses ends the line
+ *           with a reason instead of leaving her waiting forever.
+ *  INTERRUPT - the barge-in monitor learns her own echo during her first 600 ms and only stops her for a voice
+ *           clearly louder than that echo; one fireBarge() path for a real voice and the self-check; stats exposed.
+ *  ASSISTANT SEAT - RoleManager state (available / held), candidate listing, bound service, and an assist-session
+ *           probe through Android (showSession), recorded when it lands.
+ *           An assist launch while she is already running is handed to the running copy (never two live pages
+ *           writing one registry); every assist launch is recorded with its time and road.
+ *  SELF-CHECK bridge: deviceInfo, earsState, voiceState, bargeStats, selfCheckFireBarge, assistantState, assistProbe, requestMic.
  */
 
 import android.Manifest;
@@ -89,10 +104,43 @@ public class MainActivity extends Activity {
     private PermissionRequest pendingWebPerm;
     private volatile boolean pendingAssist = false;
     private final NoiseGate gate = new NoiseGate();
+    static volatile MainActivity liveInstance;
+    // 3.03 voice state (for the self-check: exact reasons, never guesses)
+    private volatile int ttsInitStatus = 99;       // 99 = engine has not answered yet
+    private volatile int ttsLangResult = 99;
+    private volatile String ttsLangUsed = "";
+    private volatile String lastTtsError = "";
+    // 3.03 ears state
+    private volatile int recCandidate = 0;
+    private volatile String recComponent = "";
+    private volatile boolean recReadySeen = false;
+    private volatile int busyRetries = 0;
+    private volatile String lastListenError = "";
+    private volatile boolean rmsSeen = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // 3.03: an assist-session probe that lands as a second copy of her is recorded and closed at once; the
+        // running copy keeps its page, voice and thread.
+        if (isProbe(getIntent())) {
+            recordProbe(getIntent(), "new window");
+            if (liveInstance != null && liveInstance != this) { finish(); return; }
+        } else if (isAssist(getIntent())) {
+            recordAssist(getIntent());
+            // 3.03: the assist gesture must open HER, not a second copy of her. Two live pages would share one
+            // registry in storage and could write over each other's chain. If she is already running, hand the
+            // assist to that copy (it starts listening) and close this one. A forwarded intent is never forwarded again.
+            MainActivity running = liveInstance;
+            if (running != null && running != this && !running.isFinishing() && !getIntent().getBooleanExtra("forwarded", false)) {
+                try {
+                    startActivity(new Intent(this, MainActivity.class).setAction(ACTION_ASSIST_SELF).putExtra("assist", true).putExtra("forwarded", true)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+                    finish(); return;
+                } catch (Exception ignored) { /* fall through: open here */ }
+            }
+        }
+        liveInstance = this;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (Build.VERSION.SDK_INT >= 21) {
             getWindow().setStatusBarColor(Color.parseColor("#03070F"));
@@ -141,14 +189,20 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(web);
         gate.setSensitivity(getSharedPreferences("excelsior", MODE_PRIVATE).getInt("micSens", 5));
-        pendingAssist = isAssist(getIntent());
+        pendingAssist = isAssist(getIntent()) && !isProbe(getIntent());
         loadFace();
         ui.postDelayed(this::firstRunPin, 4000);
         ui.postDelayed(this::checkUpdate, 2500);
 
         tts = new TextToSpeech(this, status -> {
+            ttsInitStatus = status;
             if (status == TextToSpeech.SUCCESS) {
-                tts.setLanguage(Locale.US);
+                // 3.03: US English first; if the engine lacks it, the phone's own language, then whatever voice it has.
+                int lr = TextToSpeech.LANG_NOT_SUPPORTED;
+                try { lr = tts.setLanguage(Locale.US); ttsLangUsed = "en-US"; } catch (Exception ignored) {}
+                if (lr < 0) { try { lr = tts.setLanguage(Locale.getDefault()); ttsLangUsed = Locale.getDefault().toLanguageTag(); } catch (Exception ignored) {} }
+                if (lr < 0) { try { if (tts.getVoices() != null) for (Voice v : tts.getVoices()) { if (v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue; tts.setVoice(v); lr = 0; ttsLangUsed = v.getLocale().toLanguageTag() + " (" + v.getName() + ")"; break; } } catch (Exception ignored) {} }
+                ttsLangResult = lr;
                 try {   // her own pick, kept from the last audition
                     String vn = getSharedPreferences("excelsior", MODE_PRIVATE).getString("voiceName", "");
                     if (!vn.isEmpty() && tts.getVoices() != null) for (Voice v : tts.getVoices()) if (vn.equals(v.getName())) { tts.setVoice(v); break; }
@@ -160,16 +214,70 @@ public class MainActivity extends Activity {
                 tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override public void onStart(String id) { js("onSpeakStart(" + q(id) + ")"); }
                     @Override public void onDone(String id) { js("onSpeakEnd(" + q(id) + ")"); }
-                    @Override public void onError(String id) { js("onStageFail('voice','text-to-speech engine error')"); js("onSpeakEnd(" + q(id) + ")"); }
+                    @Override public void onError(String id) { lastTtsError = "engine error"; js("onStageFail('voice','text-to-speech engine error')"); js("onSpeakEnd(" + q(id) + ")"); }
+                    @Override public void onError(String id, int code) { lastTtsError = ttsErrorName(code); js("onStageFail('voice'," + q("text-to-speech engine error: " + ttsErrorName(code)) + ")"); js("onSpeakEnd(" + q(id) + ")"); }
                     @Override public void onStop(String id, boolean interrupted) { }
                     // word timing for lip sync: the page maps the exact word to visemes
                     @Override public void onRangeStart(String id, int start, int end, int frame) { js("onWordRange(" + start + "," + end + ")"); }
                 });
                 js("onVoiceReady(true)");
             } else {
+                lastTtsError = "engine failed to start (status " + status + ")";
                 js("onVoiceReady(false)");
             }
         });
+    }
+
+    static String ttsErrorName(int c) {
+        switch (c) {
+            case -1: return "generic error (-1)";
+            case -2: return "synthesis error (-2)";
+            case -3: return "invalid request (-3)";
+            case -4: return "network error (-4)";
+            case -5: return "network timeout (-5)";
+            case -6: return "voice data not downloaded (-6)";
+            case -7: return "output error (-7)";
+            case -8: return "engine busy / service error (-8)";
+            default: return "error " + c;
+        }
+    }
+
+    static String recErrorName(int e) {
+        switch (e) {
+            case SpeechRecognizer.ERROR_NO_MATCH: return "nomatch";
+            case SpeechRecognizer.ERROR_SPEECH_TIMEOUT: return "timeout";
+            case SpeechRecognizer.ERROR_NETWORK: case SpeechRecognizer.ERROR_NETWORK_TIMEOUT: return "network";
+            case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS: return "permission";
+            case SpeechRecognizer.ERROR_RECOGNIZER_BUSY: return "busy";
+            case SpeechRecognizer.ERROR_AUDIO: return "audio (the microphone could not be opened)";
+            case SpeechRecognizer.ERROR_SERVER: return "server error";
+            case SpeechRecognizer.ERROR_CLIENT: return "client error (recognizer refused the call)";
+            case 10: return "too many requests";
+            case 11: return "recognizer disconnected";
+            case 12: return "language not supported";
+            case 13: return "language not available yet";
+            case 14: return "cannot check support";
+            case 15: return "cannot listen to the download";
+            default: return "error" + e;
+        }
+    }
+
+    private static boolean isProbe(Intent i) { return i != null && i.getBooleanExtra("rvlxnx_probe", false); }
+
+    private void recordProbe(Intent i, String where) {
+        try {
+            long at = i.getLongExtra("session_at", 0);
+            getSharedPreferences("excelsior", MODE_PRIVATE).edit().putLong("probeLandedAt", System.currentTimeMillis())
+                    .putLong("probeSessionAt2", at).putString("probeLandedWhere", where).apply();
+        } catch (Exception ignored) {}
+    }
+
+    private void recordAssist(Intent i) {
+        try {
+            String how = i.getBooleanExtra("assist", false) && i.hasExtra("session_at") ? "assist session (gesture or button)"
+                    : Intent.ACTION_ASSIST.equals(i.getAction()) ? "ACTION_ASSIST" : Intent.ACTION_VOICE_COMMAND.equals(i.getAction()) ? "VOICE_COMMAND" : "assist";
+            getSharedPreferences("excelsior", MODE_PRIVATE).edit().putLong("assistLaunchAt", System.currentTimeMillis()).putString("assistLaunchHow", how).apply();
+        } catch (Exception ignored) {}
     }
 
     // ---- Self-update: her face/brain comes from the owner's GitHub; bundled copy is the fallback ----
@@ -400,7 +508,8 @@ public class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         setIntent(i);
-        if (isAssist(i)) js("onAssist()");
+        if (isProbe(i)) { recordProbe(i, "running window"); js("onAssistProbe()"); return; }
+        if (isAssist(i)) { if (!i.getBooleanExtra("forwarded", false)) recordAssist(i); js("onAssist()"); }
     }
 
     @Override protected void onActivityResult(int code, int result, Intent data) {
@@ -419,11 +528,23 @@ public class MainActivity extends Activity {
     }
 
     // ---- barge-in monitor (only while her TTS speaks; never during Live, which has its own) ----
+    // 3.03: she learns her own echo in the first 600 ms of each armed stretch and only stops for a voice clearly louder
+    // than that echo (3 frames in a row). One fireBarge() path serves a real voice and the self-check alike.
     private volatile boolean bargeOn = false;
     private Thread bargeThread;
+    private volatile boolean bargeOpened = false;
+    private volatile String bargeErr = "";
+    private volatile int bargeFrames = 0, bargeFramesWhileSpeaking = 0, bargeLoudRuns = 0;
+    private volatile double bargeMaxRms = 0, bargeEchoRef = 0;
+    private volatile String bargeFiredBy = "";
+    private volatile long bargeArmedAt = 0, bargeFiredAt = 0, bargeStopMs = -1;
+    private volatile boolean bargeStillSpeaking = false;
+
     private void startBarge() {
         if (bargeOn || liveMicOn || noteOn || !hasMic()) return;
         bargeOn = true;
+        bargeOpened = false; bargeErr = ""; bargeFrames = 0; bargeFramesWhileSpeaking = 0; bargeLoudRuns = 0;
+        bargeMaxRms = 0; bargeEchoRef = 0; bargeArmedAt = System.currentTimeMillis();
         bargeThread = new Thread(() -> {
             android.media.AudioRecord rec = null;
             NoiseGate g = new NoiseGate(); g.setSensitivity(gate.getSensitivity());
@@ -431,26 +552,53 @@ public class MainActivity extends Activity {
                 int rate = 16000, min = android.media.AudioRecord.getMinBufferSize(rate, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT);
                 rec = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION, rate,
                         android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 6400) * 2);
+                if (rec.getState() != android.media.AudioRecord.STATE_INITIALIZED) throw new Exception("microphone could not be opened (AudioRecord not initialized)");
                 try { if (android.media.audiofx.AcousticEchoCanceler.isAvailable()) { android.media.audiofx.AcousticEchoCanceler e = android.media.audiofx.AcousticEchoCanceler.create(rec.getAudioSessionId()); if (e != null) e.setEnabled(true); } } catch (Exception ignored) {}
                 rec.startRecording();
-                byte[] buf = new byte[3200]; int warm = 0;
+                if (rec.getRecordingState() != android.media.AudioRecord.RECORDSTATE_RECORDING) throw new Exception("microphone is in use by another app");
+                bargeOpened = true;
+                byte[] buf = new byte[3200]; int warm = 0, loud = 0;
                 while (bargeOn) {
                     int n = rec.read(buf, 0, buf.length); if (n <= 0) continue;
+                    boolean herVoice = tts != null && tts.isSpeaking();
+                    bargeFrames++; if (herVoice) bargeFramesWhileSpeaking++;
                     boolean speech = g.process(NoiseGate.toShorts(buf, n), n / 2, true);
-                    if (warm++ < 3) continue; // let the gate learn her echo first
-                    if (speech) {
-                        bargeOn = false;
-                        ui.post(() -> { if (tts != null) tts.stop(); js("onBargeIn()"); });
-                    }
+                    double r = g.lastRms; if (r > bargeMaxRms) bargeMaxRms = r;
+                    if (warm < 6) { warm++; if (herVoice && r > bargeEchoRef) bargeEchoRef = r; continue; } // learn her echo first
+                    boolean louder = r > Math.max(g.lastThreshold, bargeEchoRef * 1.6);
+                    loud = speech && louder ? loud + 1 : 0;
+                    if (loud > bargeLoudRuns) bargeLoudRuns = loud;
+                    if (loud >= 3) { bargeOn = false; fireBarge("voice"); }
                 }
             } catch (Exception e) {
-                js("onStageFail('barge-in'," + q(String.valueOf(e.getMessage())) + ")");
+                bargeErr = String.valueOf(e.getMessage());
+                js("onStageFail('barge-in'," + q(bargeErr) + ")");
             } finally {
                 bargeOn = false;
-                try { if (rec != null) { rec.stop(); rec.release(); } } catch (Exception ignored) {}
+                try { if (rec != null) { if (rec.getRecordingState() == android.media.AudioRecord.RECORDSTATE_RECORDING) rec.stop(); rec.release(); } } catch (Exception ignored) {}
             }
         });
         bargeThread.start();
+    }
+
+    /** The one interrupt path: stop her voice now, tell the page (which starts listening), and time it. */
+    private void fireBarge(final String by) {
+        bargeFiredBy = by; bargeFiredAt = System.currentTimeMillis();
+        ui.post(() -> {
+            long t0 = System.currentTimeMillis();
+            bargeOn = false;
+            if (tts != null) tts.stop();
+            playGen++; playQ.clear();
+            bargeStopMs = System.currentTimeMillis() - t0;
+            bargeStillSpeaking = tts != null && tts.isSpeaking();
+            js("onBargeIn(" + q(by) + ")");
+        });
+    }
+
+    private void releaseBargeMic() {
+        bargeOn = false;
+        Thread t = bargeThread;
+        if (t != null && t.isAlive() && t != Thread.currentThread()) { try { t.join(400); } catch (InterruptedException ignored) {} }
     }
 
     private boolean hasMic() {
@@ -462,32 +610,43 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 23) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
             return;
         }
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-            js("onListenError('No speech recognition service on this phone. Install or enable the Google app.')");
+        java.util.List<android.content.ComponentName> cands = RvlxnxRecognitionService.foreignRecognizers(this);
+        if (cands.isEmpty() && !SpeechRecognizer.isRecognitionAvailable(this)) {
+            lastListenError = "no speech recognizer on this phone";
+            js("onListenError('norecognizer')");
             return;
         }
         if (tts != null && tts.isSpeaking()) tts.stop();
         if (liveMicOn) stopLive();
-        bargeOn = false;
+        releaseBargeMic();   // 3.03: the barge-in mic lets go before the recognizer opens
         if (recognizer == null) {
             // Use the phone's own recognizer explicitly, so when she is the default assistant it never loops into her own service.
-            android.content.ComponentName cn = RvlxnxRecognitionService.foreignRecognizer(this);
+            android.content.ComponentName cn = recCandidate < cands.size() ? cands.get(recCandidate) : null;
             recognizer = cn != null ? SpeechRecognizer.createSpeechRecognizer(this, cn) : SpeechRecognizer.createSpeechRecognizer(this);
+            recComponent = cn != null ? cn.flattenToShortString() : "phone default";
+            recReadySeen = false;
             recognizer.setRecognitionListener(new RecognitionListener() {
-                @Override public void onReadyForSpeech(Bundle p) { js("onListenState('ready')"); }
+                @Override public void onReadyForSpeech(Bundle p) { recReadySeen = true; busyRetries = 0; js("onListenState('ready')"); }
                 @Override public void onBeginningOfSpeech() { js("onListenState('hearing')"); }
-                @Override public void onRmsChanged(float rms) { if (rms > maxRmsDb) maxRmsDb = rms; js("onLevel(" + rms + ")"); }
+                @Override public void onRmsChanged(float rms) { rmsSeen = true; if (rms > maxRmsDb) maxRmsDb = rms; js("onLevel(" + rms + ")"); }
                 @Override public void onBufferReceived(byte[] b) {}
                 @Override public void onEndOfSpeech() { js("onListenState('processing')"); }
                 @Override public void onError(int error) {
-                    String why;
-                    switch (error) {
-                        case SpeechRecognizer.ERROR_NO_MATCH: why = "nomatch"; break;
-                        case SpeechRecognizer.ERROR_SPEECH_TIMEOUT: why = "timeout"; break;
-                        case SpeechRecognizer.ERROR_NETWORK: case SpeechRecognizer.ERROR_NETWORK_TIMEOUT: why = "network"; break;
-                        case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS: why = "permission"; break;
-                        case SpeechRecognizer.ERROR_RECOGNIZER_BUSY: why = "busy"; break;
-                        default: why = "error" + error;
+                    String why = recErrorName(error);
+                    lastListenError = why + " (code " + error + ", " + recComponent + ")";
+                    // 3.03: a recognizer that refuses to bind is replaced by the next one on the phone, once per candidate.
+                    if (!recReadySeen && (error == SpeechRecognizer.ERROR_CLIENT || error == 11 || error == SpeechRecognizer.ERROR_SERVER)) {
+                        int n = RvlxnxRecognitionService.foreignRecognizers(MainActivity.this).size();
+                        if (recCandidate < n) {
+                            recCandidate++;
+                            ui.post(() -> { try { if (recognizer != null) recognizer.destroy(); } catch (Exception ignored) {} recognizer = null; startListening(); });
+                            return;
+                        }
+                    }
+                    if (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) {
+                        // 3.03: busy is retried at most twice, with a fresh recognizer; never an endless loop.
+                        if (busyRetries++ < 2) { ui.post(() -> { try { if (recognizer != null) recognizer.destroy(); } catch (Exception ignored) {} recognizer = null; }); }
+                        else why = "busy (still busy after 2 retries)";
                     }
                     js("onListenError(" + q(why) + ")");
                 }
@@ -497,9 +656,16 @@ public class MainActivity extends Activity {
                     String t = r != null && !r.isEmpty() ? r.get(0) : "";
                     float c = conf != null && conf.length > 0 ? conf[0] : -1f;
                     // amendment 5 (recognizer path): a quiet, low-confidence or one-letter result is the room, not the speaker.
+                    // 3.03 fix: many recognizers report confidence 0.0 (= unknown) or send no level at all; 3.02 threw
+                    // those real replies away as room noise and re-listened forever. Now only a known-low confidence on
+                    // a short result, or a very quiet one-word result, counts as room.
                     int sens = gate.getSensitivity();
                     float minDb = 1.0f + (10 - sens) * 0.5f, minConf = 0.20f + (10 - sens) * 0.03f;
-                    boolean room = t.trim().length() < 2 || (c >= 0 && c < minConf) || (maxRmsDb < minDb && (c < 0 || c < 0.6f));
+                    int words = t.trim().isEmpty() ? 0 : t.trim().split("\\s+").length;
+                    boolean knownConf = c > 0f;
+                    boolean room = t.trim().length() < 2
+                            || (knownConf && c < minConf && words <= 2)
+                            || (rmsSeen && maxRmsDb < minDb && words <= 1 && knownConf && c < 0.6f);
                     if (room) { js("onRoomNoise(" + q(t) + "," + c + "," + maxRmsDb + ")"); return; }
                     js("onHeard(" + q(t) + ")");
                 }
@@ -518,8 +684,9 @@ public class MainActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
         i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
         i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 1500L);
-        maxRmsDb = -100f;
-        recognizer.startListening(i);
+        maxRmsDb = -100f; rmsSeen = false;
+        try { recognizer.startListening(i); }
+        catch (Exception e) { lastListenError = "startListening threw " + e.getClass().getSimpleName(); js("onListenError(" + q("client error (" + e.getClass().getSimpleName() + ")") + ")"); }
     }
 
     @Override
@@ -527,7 +694,13 @@ public class MainActivity extends Activity {
         if (code == REQ_MIC) {
             boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
             js("onMicPermission(" + ok + ")");
-            if (ok) startListening();
+            if (ok) startListening(); else js("onListenError('permission')");   // 3.03: never left stuck "listening"
+        }
+        if (code == REQ_MIC + 4) {
+            boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
+            boolean askable = Build.VERSION.SDK_INT < 23 || shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO);
+            js("onMicPermission(" + ok + ")");
+            js("onSCMic(" + ok + "," + (res.length == 0) + "," + askable + ")");
         }
         if (code == REQ_MIC + 2 && pendingWebPerm != null) {
             boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
@@ -550,8 +723,101 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean isNative() { return true; }
         @JavascriptInterface public void pinToHome() { ui.post(MainActivity.this::pinToHome); }
         @JavascriptInterface public void checkForUpdate() { checkUpdate(true); }
-        @JavascriptInterface public String appVersion() { return "3.02"; }
-        @JavascriptInterface public int appBuild() { return 301; }
+        @JavascriptInterface public String appVersion() { return "3.03"; }
+        @JavascriptInterface public int appBuild() { return 303; }   // 3.03 (3.01 and 3.02 both answered 301)
+
+        // ---------------- 3.03 self-check bridge: facts only, read from Android ----------------
+        @JavascriptInterface public String deviceInfo() {
+            JSONObject o = new JSONObject();
+            try {
+                o.put("manufacturer", Build.MANUFACTURER); o.put("model", Build.MODEL); o.put("device", Build.DEVICE);
+                o.put("android", Build.VERSION.RELEASE); o.put("sdk", Build.VERSION.SDK_INT);
+                if (Build.VERSION.SDK_INT >= 23) o.put("patch", Build.VERSION.SECURITY_PATCH);
+                o.put("appVersion", "3.03"); o.put("versionCode", myVersion());
+                try { if (Build.VERSION.SDK_INT >= 26) { android.content.pm.PackageInfo wv = WebView.getCurrentWebViewPackage(); if (wv != null) o.put("webview", wv.packageName + " " + wv.versionName); } } catch (Exception ignored) {}
+            } catch (Exception ignored) {}
+            return o.toString();
+        }
+        @JavascriptInterface public void requestMic() {
+            ui.post(() -> {
+                if (hasMic()) { js("onSCMic(true,false,true)"); return; }
+                if (Build.VERSION.SDK_INT >= 23) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC + 4);
+            });
+        }
+        @JavascriptInterface public String earsState() {
+            JSONObject o = new JSONObject();
+            try {
+                o.put("permission", hasMic());
+                o.put("recognitionAvailable", SpeechRecognizer.isRecognitionAvailable(MainActivity.this));
+                org.json.JSONArray a = new org.json.JSONArray();
+                for (android.content.ComponentName cn : RvlxnxRecognitionService.foreignRecognizers(MainActivity.this)) a.put(cn.flattenToShortString());
+                o.put("recognizers", a); o.put("using", recComponent); o.put("lastError", lastListenError);
+                o.put("readySeen", recReadySeen); o.put("peakLevelDb", maxRmsDb); o.put("levelReported", rmsSeen);
+            } catch (Exception ignored) {}
+            return o.toString();
+        }
+        @JavascriptInterface public String voiceState() {
+            JSONObject o = new JSONObject();
+            try {
+                o.put("initStatus", ttsInitStatus == 99 ? "engine has not answered" : ttsInitStatus == TextToSpeech.SUCCESS ? "ready" : "failed (" + ttsInitStatus + ")");
+                o.put("ready", ttsReady); o.put("language", ttsLangUsed);
+                o.put("languageResult", ttsLangResult == 99 ? "n/a" : ttsLangResult == TextToSpeech.LANG_MISSING_DATA ? "missing voice data" : ttsLangResult == TextToSpeech.LANG_NOT_SUPPORTED ? "language not supported" : "ok (" + ttsLangResult + ")");
+                o.put("lastError", lastTtsError);
+                if (tts != null) {
+                    o.put("engine", String.valueOf(tts.getDefaultEngine()));
+                    org.json.JSONArray e = new org.json.JSONArray(); for (TextToSpeech.EngineInfo ei : tts.getEngines()) e.put(ei.name); o.put("engines", e);
+                    try { Voice v = tts.getVoice(); if (v != null) o.put("voice", v.getName()); } catch (Exception ignored) {}
+                    try { o.put("voices", tts.getVoices() == null ? 0 : tts.getVoices().size()); } catch (Exception ignored) {}
+                }
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+                o.put("mediaVolume", am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)); o.put("mediaVolumeMax", am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC));
+            } catch (Exception ignored) {}
+            return o.toString();
+        }
+        @JavascriptInterface public String bargeStats() {
+            JSONObject o = new JSONObject();
+            try {
+                o.put("on", bargeOn); o.put("opened", bargeOpened); o.put("error", bargeErr);
+                o.put("frames", bargeFrames); o.put("framesWhileSpeaking", bargeFramesWhileSpeaking);
+                o.put("peakRms", (int) bargeMaxRms); o.put("echoRef", (int) bargeEchoRef); o.put("longestLoudRun", bargeLoudRuns);
+                o.put("firedBy", bargeFiredBy); o.put("firedAt", bargeFiredAt); o.put("armedAt", bargeArmedAt);
+                o.put("stopMs", bargeStopMs); o.put("stillSpeakingAfterStop", bargeStillSpeaking);
+                o.put("speakingNow", tts != null && tts.isSpeaking());
+            } catch (Exception ignored) {}
+            return o.toString();
+        }
+        /** Self-check: trip the same interrupt path a real voice trips. */
+        @JavascriptInterface public void selfCheckFireBarge() { fireBarge("self-check"); }
+        @JavascriptInterface public void resetBargeStats() { bargeFiredBy = ""; bargeFiredAt = 0; bargeStopMs = -1; bargeStillSpeaking = false; }
+        @JavascriptInterface public String assistantState() {
+            JSONObject o = new JSONObject();
+            try {
+                SharedPreferences sp = getSharedPreferences("excelsior", MODE_PRIVATE);
+                o.put("sdk", Build.VERSION.SDK_INT);
+                if (Build.VERSION.SDK_INT >= 29) {
+                    android.app.role.RoleManager rm = (android.app.role.RoleManager) getSystemService(Context.ROLE_SERVICE);
+                    o.put("roleApi", true);
+                    o.put("roleAvailable", rm != null && rm.isRoleAvailable(android.app.role.RoleManager.ROLE_ASSISTANT));
+                    o.put("roleHeld", rm != null && rm.isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT));
+                } else o.put("roleApi", false);
+                android.content.ComponentName vis = new android.content.ComponentName(MainActivity.this, RvlxnxVoiceInteractionService.class);
+                boolean listed = false;
+                for (android.content.pm.ResolveInfo r : getPackageManager().queryIntentServices(new Intent("android.service.voice.VoiceInteractionService").setPackage(getPackageName()), PackageManager.GET_META_DATA))
+                    if (r.serviceInfo != null && r.serviceInfo.name.equals(vis.getClassName()) && "android.permission.BIND_VOICE_INTERACTION".equals(r.serviceInfo.permission) && r.serviceInfo.metaData != null && r.serviceInfo.metaData.containsKey("android.voice_interaction")) listed = true;
+                o.put("candidateDeclared", listed);
+                boolean active = false; try { active = android.service.voice.VoiceInteractionService.isActiveService(MainActivity.this, vis); } catch (Exception ignored) {}
+                o.put("activeService", active);
+                o.put("serviceBound", RvlxnxVoiceInteractionService.live != null);
+                o.put("serviceReadyAt", sp.getLong("visReadyAt", 0));
+                o.put("assistLaunchAt", sp.getLong("assistLaunchAt", 0)); o.put("assistLaunchHow", sp.getString("assistLaunchHow", ""));
+                o.put("assistSessionAt", sp.getLong("assistSessionAt", 0));
+                o.put("probeSessionAt", sp.getLong("probeSessionAt", 0)); o.put("probeLandedAt", sp.getLong("probeLandedAt", 0));
+                o.put("probeLandedWhere", sp.getString("probeLandedWhere", "")); o.put("sessionLaunchHow", sp.getString("sessionLaunchHow", ""));
+            } catch (Exception e) { try { o.put("error", e.getClass().getSimpleName() + ": " + e.getMessage()); } catch (Exception ignored) {} }
+            return o.toString();
+        }
+        /** Self-check: ask Android to open her assist session (the assist gesture's road). "ok" or the reason. */
+        @JavascriptInterface public String assistProbe() { return RvlxnxVoiceInteractionService.probe(); }
         @JavascriptInterface public boolean consumeAssist() { boolean a = pendingAssist; pendingAssist = false; return a; }
         @JavascriptInterface public void setMicGate(final int sens) {
             gate.setSensitivity(sens);
@@ -614,7 +880,9 @@ public class MainActivity extends Activity {
                 playGen++; playQ.clear();
                 try { if (track != null) { track.pause(); track.flush(); track.play(); } } catch (Exception ignored) {}
                 Bundle b = new Bundle();
-                tts.speak(spokenName(text), TextToSpeech.QUEUE_FLUSH, b, "ex" + System.currentTimeMillis());
+                int r = TextToSpeech.ERROR;
+                try { r = tts.speak(spokenName(text), TextToSpeech.QUEUE_FLUSH, b, "ex" + System.currentTimeMillis()); } catch (Exception ignored) {}
+                if (r != TextToSpeech.SUCCESS) { lastTtsError = "speak() refused by the engine"; js("onStageFail('voice','text-to-speech refused the line (speak returned error)')"); js("onSpeakEnd()"); }
             });
         }
 
@@ -625,7 +893,10 @@ public class MainActivity extends Activity {
                 if (!ttsReady) { js("onStageFail('voice','no text-to-speech engine ready')"); js("onSpeakEnd(" + q(id) + ")"); return; }
                 playGen++; playQ.clear();
                 try { if (track != null) { track.pause(); track.flush(); track.play(); } } catch (Exception ignored) {}
-                tts.speak(spokenName(text), TextToSpeech.QUEUE_FLUSH, new Bundle(), id);
+                // 3.03: a refused speak() never calls back; 3.02 then waited on her forever. Now it ends the line with a reason.
+                int r = TextToSpeech.ERROR;
+                try { r = tts.speak(spokenName(text), TextToSpeech.QUEUE_FLUSH, new Bundle(), id); } catch (Exception ignored) {}
+                if (r != TextToSpeech.SUCCESS) { lastTtsError = "speak() refused by the engine"; js("onStageFail('voice','text-to-speech refused the line (speak returned error)')"); js("onSpeakEnd(" + q(id) + ")"); }
             });
         }
         /** Barge-in: while she speaks, a gated mic listens; a real voice stops her and she listens. */
@@ -889,6 +1160,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (liveInstance == this) liveInstance = null;
+        if (web == null) { super.onDestroy(); return; }   // 3.03: a probe copy closed before it built anything
         if (recognizer != null) recognizer.destroy();
         if (tts != null) { tts.stop(); tts.shutdown(); }
         super.onDestroy();

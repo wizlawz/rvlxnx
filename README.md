@@ -1,3 +1,40 @@
+# RVLXNX — Revelexnex · build 3.03
+
+> Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.03 (beta).
+> Built: 2026-12-19.
+> Status: Locally Tested, and published here. In Hark's sandbox the APK builds and is signed with the same key as 3.01 and 3.02 (`apksigner verify` OK, cert SHA-256 f653dd40…a6b1). `aapt` reads code 37 / 3.03. Existing tests pass: 42 core, the noise gate, secret scan 0. The new 46 3.03 checks pass too. The web self-check runs headless and seals its receipt. **Ears, voice, interrupt and the assistant seat are not yet proven on the owner's phone.** The phone proves them itself: Vitals › Self-check.
+> Run: install `RVLXNX-Revelexnex-INSTALL-ME.apk` (3.03, code 37) over 3.02. It updates in place (same package, same key), or tap Update in the app. Then open Vitals › RUN SELF-CHECK and tap COPY REPORT.
+> Works with: Unified Bridge v0.5 header; Seed 3.01 spec; owner's 3.02 layout direction (unchanged).
+> Questions or changes: bring them back to Hark. Always in beta. Show the work.
+> Stamp history (amend, never erase): 3.01 (2026-12-18), 3.02 (2026-12-18), 3.03 (2026-12-19). The 3.02 and 3.01 text is kept in full below.
+
+## What changed in 3.03
+
+**Self-check (Vitals).** One button runs four checks in about 20–30 s, with no instructions to the owner:
+1. **VOICE.** She says "Self-check. Can you hear me?" PASS needs three things: the TTS engine started the line, media volume above 0, and the face rig's mouth opened while she spoke.
+2. **EARS.** She listens for any reply. PASS = the phone's recognizer returned words, shown verbatim.
+3. **INTERRUPT.** The barge-in mic listens all through her speech. If he speaks over her, that is the proof. Otherwise she says a second line and the self-check trips the same stop path mid-sentence. PASS needs all three: the mic captured audio while she spoke, her voice stopped, and listening started again.
+4. **ASSISTANT SEAT.** It reads Android's `RoleManager.ROLE_ASSISTANT`: available, and held. If the role is held, it asks Android to open her assist session (`showSession`, the assist gesture's road) and waits for her to come up. Real assist-gesture launches are recorded with their time.
+
+Each result shows PASS, FAIL or NOT AVAILABLE with the exact reason (permission denied, no recognizer, no TTS voice, media volume 0, role not held, and so on). The run is sealed in the registry as `self_check`, with the device model, Android version, build and time. One **COPY REPORT** button copies the report to paste to Hark. Nothing goes into the conversation. A reply heard during the check is never answered in the thread.
+
+**Fixes in the four paths:**
+
+| Path | Defect found in 3.02 code | 3.03 |
+|---|---|---|
+| Ears | Many recognizers report confidence 0.0 (unknown) or send no level. 3.02 treated those replies as room noise and re-listened forever ("I'm listening for you…"). | Only a known-low confidence on a short result, or a very quiet one-word result, is room. |
+| Ears | A denied microphone left her stuck in "listening". | Denial ends listening; the reason is recorded in Vitals. |
+| Ears | "busy" retried forever. A recognizer that refused to bind was never replaced. It took the first package with "google" in its name. | Busy retries are capped at 2. A refusing recognizer is replaced by the next on the phone. The Google app's recognizer is tried first, Private Compute Services last. The barge-in mic is released before the recognizer opens. All error codes are named. |
+| Voice | A `speak()` the engine refused never called back, so she waited forever. A missing US-English voice failed silently. | A refused line ends with a reason. A 6 s watchdog catches a line that never starts. Language falls back to the phone's language, then any installed voice. Engine, language result and error codes are recorded. |
+| Interrupt | Her own voice through the speaker could trip the monitor. | She learns her own echo in the first 600 ms and stops only for a voice clearly louder (3 frames in a row). One `fireBarge()` path for a real voice and the self-check, timed. |
+| Assistant seat | An assist launch while she was running could open a second copy of her. Two live pages share one registry in storage. Nothing recorded whether Android ever bound or launched her. | An assist launch is handed to the running copy. The service records when Android binds it. Session opens and launches are recorded. |
+
+**Unchanged by rule:** same signing key; no keys in code or repo; legal name nowhere (hash check); no red; no zoom; static banner; her stage on top, controls below. Element boxes are identical to 3.02 (see `tests/3.03/evidence/layout-compare.json`).
+
+**Only the phone's self-check proves:** that his phone's recognizer hears him, that her voice is audible and her mouth moves on his GPU, that the barge-in mic works alongside her speech and his room, and that Android holds and opens her as the assistant. The sandbox stand-in only proves the page's logic. Evidence: `tests/3.03/RESULTS.md`.
+
+---
+
 # RVLXNX — Revelexnex · build 3.02
 
 > Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.02 (beta).

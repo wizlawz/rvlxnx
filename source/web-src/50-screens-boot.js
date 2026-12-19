@@ -1,5 +1,5 @@
 /* =========================================================
-   REGISTRY / VITALS / SETTINGS + BOOT (3.01; amended 3.02) — Built by Hark, for Lighthouse (Wizlawz). Always in beta.
+   REGISTRY / VITALS / SETTINGS + BOOT (3.01; amended 3.02, 3.03) — Built by Hark, for Lighthouse (Wizlawz). Always in beta.
    ========================================================= */
 function summary(e){const d=e.data||{};
   if(e.kind==="booking")return (d.type||"")+" · "+(d.name||"")+" · "+(d.contact||"");
@@ -8,6 +8,7 @@ function summary(e){const d=e.data||{};
   if(e.kind==="memory")return d.fact;
   if(/^catalog_/.test(e.kind))return d.name+(d.answer?" · "+d.answer:"")+(d.challenge?" · "+d.challenge:"");
   if(e.kind==="voice_choice")return "chose "+d.chosen;
+  if(e.kind==="self_check"&&d.results)return ["ears","voice","interrupt","assistant"].map(k=>k+" "+(d.results[k]||{}).status).join(" · ")+" · "+(d.device&&d.device.model||"")+" · "+(d.android||"");
   if(e.kind==="aether")return d.type+" · "+d.sender+" · "+fmtSize(d.size||0)+" · "+String(d.payload_sha256||"").slice(0,12);
   return Object.keys(d).slice(0,3).map(k=>k+": "+String(d[k]).slice(0,24)).join(" · ")}
 function autoLine(name,led){const v=led.L.lastVerify,d=led.L.lastDrill,b=LINEAGE.last[name];

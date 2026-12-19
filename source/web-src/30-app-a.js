@@ -1,7 +1,8 @@
 /* =========================================================
-   RVLXNX 3.02 app (amended from 3.01) — Built by Hark, for Lighthouse (Wizlawz). Always in beta. Show the work.
+   RVLXNX 3.03 app (amended from 3.01, 3.02) — Built by Hark, for Lighthouse (Wizlawz). Always in beta. Show the work.
+   3.03: the four core paths (ears, voice, interrupt, assistant seat) prove themselves in Vitals > Self-check.
    ========================================================= */
-const RVLXNX_BUILD=302, BUILD="3.02", PROJECT="RVLXNX Excelsior", STATUS="beta";
+const RVLXNX_BUILD=303, BUILD="3.03", PROJECT="RVLXNX Excelsior", STATUS="beta";
 const INTRO="I am Revelexnex, an Excelsior. How can I help you?";
 const $=id=>document.getElementById(id);
 const NATIVE=typeof window.Native!=="undefined";
@@ -24,6 +25,7 @@ function saveS(){store.set("ex.settings",S)}
 const FAULTS=[];
 function stageFail(stage,why,notice){const f={stage,why:String(why||"unknown").slice(0,240),time:nowISO()};FAULTS.push(f);
   try{REG&&REG.append("stage_fail",f)}catch(e){}
+  try{if(window.SC&&window.SC.active)window.SC.fault(f)}catch(e){}
   try{if(typeof renderFaults==="function")renderFaults()}catch(e){}
   if(notice)noticeOnce(stage,notice);
   return f}
@@ -80,7 +82,9 @@ function fenceAware(emit){let inF=false,said=false;return s=>{const n=(s.match(/
 function say(text){voiceBegin();if(S.speak&&!liveIsOn()){const sp=makeSentenceStreamer(fenceAware(voicePart));sp.push(String(text));sp.flush()}voiceEnd()}
 function voiceNext(){const t=V.q.shift();if(t===undefined){V.active=false;V.curId=null;if(!V.streamOpen)voiceFinish();return}
   V.active=true;V.curText=t;V.curId="v"+(++V.n);V.gotWords=false;captionHer(t);
-  if(NATIVE){if(typeof Native.speakId==="function")Native.speakId(t,V.curId);else Native.speak(t);return}  /* 3.00 apps load this page too: no speakId there */
+  if(NATIVE){const id=V.curId;if(typeof Native.speakId==="function")Native.speakId(t,id);else Native.speak(t);
+    /* 3.03: a line the engine never starts must not leave her waiting forever */
+    clearTimeout(V.wd);V.wd=setTimeout(()=>{if(V.curId===id&&V.active&&V.startedId!==id){stageFail("voice","text-to-speech did not start the line in 6 s");onSpeakEnd(id)}},6000);return}  /* 3.00 apps load this page too: no speakId there */
   /* 3.02: Chrome lists its voices late; speak through the browser voice whenever speechSynthesis exists */
   if(window.speechSynthesis&&!window._noSound)synthSay(t,V.curId);else cloudSay(t,V.curId)}
 function voiceFinish(){bargeArm(false);if(state==="speaking")setState("idle");captionFade(7000);afterSpeech()}
@@ -88,16 +92,16 @@ function voiceStop(silent){V.q=[];V.streamOpen=false;const was=V.active;V.active
   if(NATIVE){try{Native.stopSpeaking()}catch(e){}}else{ttsActive=false;speakToken++;try{audioEl.pause()}catch(e){}if(window.speechSynthesis)speechSynthesis.cancel()}
   if(was&&!silent&&state==="speaking")setState("idle")}
 function stopSpeaking(){voiceStop(false);if(state==="speaking")setState("idle")}
-window.onSpeakStart=id=>{if(id&&id!==V.curId)return;setState("speaking");rigSpeakText(V.curText,S.rate);bargeArm(true)};
+window.onSpeakStart=id=>{if(id&&id!==V.curId)return;V.startedId=id||V.curId;setState("speaking");rigSpeakText(V.curText,S.rate);bargeArm(true)};
 window.onSpeakEnd=id=>{if(id&&id!==V.curId)return;if(!V.active)return;voiceNext()};
 /* word timing from the engine -> visemes for exactly the word being said */
 window.onWordRange=(start,end)=>{if(state!=="speaking")return;const t=V.curText||"";const w=t.slice(start,end);if(!w)return;V.gotWords=true;
   const after=t.slice(end,end+2);rigWord(w,S.rate,/^[.!?]/.test(after));face.style.setProperty("--ga",(0.3+Math.min(w.length,10)/25).toFixed(2))};
 window.onWord=n=>{};
-function afterSpeech(){if(S.handsFree&&state==="idle")setTimeout(()=>{if(state==="idle"&&!liveIsOn())listen()},900)}
+function afterSpeech(){if(window.SC&&window.SC.active)return;if(S.handsFree&&state==="idle")setTimeout(()=>{if(state==="idle"&&!liveIsOn())listen()},900)}
 /* barge-in: while she speaks, the gated mic listens for you; your voice stops her and she listens */
 function bargeArm(on){if(!NATIVE||!Native.bargeArm)return;try{Native.bargeArm(!!(on&&S.bargeIn&&!liveIsOn()&&Native.micGranted()))}catch(e){}}
-window.onBargeIn=()=>{V.q=[];V.streamOpen=false;V.active=false;V.curId=null;setState("idle");setHint("I'm listening…");rigNod(0.4);setTimeout(()=>{if(!liveIsOn())listen()},180)};
+window.onBargeIn=by=>{V.q=[];V.streamOpen=false;V.active=false;V.curId=null;setState("idle");setHint("I'm listening…");rigNod(0.4);setTimeout(()=>{if(!liveIsOn())listen()},180)};
 
 /* browser voices (preview outside the app) */
 const SILENT="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
@@ -192,9 +196,9 @@ function listen(){if(V.active||state==="speaking")stopSpeaking();
       if(/not-allowed|service-not-allowed|audio-capture/.test(er)){if(sttKey()){listen.noBuiltin=true;recordListen();return}onListenError("permission");return}
       if(er==="network"){if(sttKey()){listen.noBuiltin=true;recordListen();return}setState("idle");stageFail("ears","browser speech service: network","Voice needs a connection right now. You can type to me below.");return}
       onListenError(er)};
-    browserRec.onend=()=>{if(state==="listening"&&!rec)setState("idle")};browserRec.start();return}catch(e){listen.noBuiltin=true}}
+    browserRec.onend=()=>{if(state==="listening"&&!rec)setState("idle")};browserRec.onaudiostart=()=>{try{onListenState("ready")}catch(e){}};browserRec.start();return}catch(e){listen.noBuiltin=true}}
   recordListen()}
-window.onListenState=s=>{if(s==="processing")setHint("Got it…");if(s==="hearing")rigHear(0.7)};
+window.onListenState=s=>{if(s==="ready")listen.busyN=0;if(s==="processing")setHint("Got it…");if(s==="hearing")rigHear(0.7)};
 window.onLevel=rms=>{const l=Math.max(0,Math.min(40,(rms+2)*3));orb.style.setProperty("--lvl",l+"px");if(state==="listening"){face.style.setProperty("--ga",(0.12+l/60).toFixed(2));rigHear(l/40)}};
 window.onRoomNoise=(t,conf,db)=>{setHint("I'm listening for you…");if(state==="listening"&&NATIVE)setTimeout(()=>{if(state==="listening")Native.listen()},150)};
 let heardBuf="",heardT=null;
@@ -209,10 +213,12 @@ window.onHeard=t=>{orb.style.setProperty("--lvl","0px");if(state!=="listening")r
 window.onListenError=why=>{orb.style.setProperty("--lvl","0px");
   if(heardBuf){if(why==="busy")return;flushHeard();return}
   if(state==="thinking"||state==="speaking")return;setState("idle");
-  if(why==="nomatch"||why==="timeout"){setHint("I didn't catch that · tap the orb and try again");return}
-  if(why==="permission"){stageFail("ears","microphone permission refused","The microphone is off for this page. Allow it to talk, or type to me below.");return}
-  if(why==="busy"){setTimeout(listen,600);return}
-  stageFail("ears",why,"I couldn't hear that. Tap the orb to try again, or type to me below.")};
+  if(why==="nomatch"||why==="timeout"){setHint("I didn't catch that.");return}
+  if(why==="permission"){stageFail("ears","microphone permission refused","My microphone is off.");return}
+  if(why==="norecognizer"){stageFail("ears","no speech recognizer on this phone","I can't hear on this phone yet.");return}
+  /* 3.03: busy is retried twice at most (3.02 retried forever) */
+  if(why==="busy"){listen.busyN=(listen.busyN||0)+1;if(listen.busyN<=2){setTimeout(listen,600);return}listen.busyN=0}
+  stageFail("ears",why,"I couldn't hear that.")};
 window.onMicPermission=ok=>{$("vEars").textContent=ok?"granted · gate on":"off · Settings › Apps › RVLXNX › Permissions";$("vEars").className=ok?"ok":"warn"};
 window.onAppPause=()=>{if(liveIsOn())liveEnd("Paused · tap the orb to talk again");if(state==="listening"&&NATIVE)Native.stopListening();stopSpeaking()};
 window.onAppResume=()=>{};
