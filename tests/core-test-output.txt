@@ -1,0 +1,44 @@
+PASS sha256(bytes) equals node crypto (300 KB random)
+PASS sha256(string) equals node crypto (unicode)
+PASS boot verify on empty ledger passes
+PASS boot tamper drill runs on synthetic copy when ledger is short
+PASS verify ran automatically after every append  — Last verify: PASS 25 entries, head c830e9df5924 at 2026-12-18T20:01:41.000Z
+PASS backup handed off on every change (boot + 25 appends)  — 26 backups
+PASS backup is JSONL, one entry per line, parses back to the chain
+PASS dated lineage name
+PASS tamper drill catches edit, deletion, forged hash, reorder  — {"edit":13,"deletion":14,"forged_hash":13,"reorder":13}
+PASS tamper drill leaves the real ledger byte-identical
+PASS drill used the real chain copy (not synthetic) once ≥3 entries
+PASS reload from storage: chain intact
+PASS real tamper detected at boot (seq 11)  — {"at":11,"truncated":false}
+PASS broken chain KEPT ASIDE whole (25 entries, tampered entry preserved as found)
+PASS fresh chain starts with integrity_break entry and verifies
+PASS deleted tail entry caught by anchor and kept aside
+PASS 3.00 registry chain verifies unchanged in 3.01
+PASS storage quota failure flagged (storeOk false) and backup still made
+PASS type: image/png → image
+PASS type: main.py → code
+PASS type: pasted ``` → code
+PASS type: voice note audio/wav → voice_note
+PASS type: unknown binary → file
+PASS plan: 1 MB whole
+PASS plan: 9 MB file → 9 chunks, limit stated  — Over 4 MB: taken as 9 chunks of 1 MB (stated limit 4 MB per piece).
+PASS plan: 9 MB image → compress, limit stated
+PASS plan: 70 MB → declined WITH stated limit  — Over the stated limit of 64 MB for one item. Split it and send the parts; each part is taken.
+PASS base64 round-trip exact (100,001 bytes)
+PASS code fenced and recovered verbatim
+PASS fence picks ~~~ when code contains ```
+PASS map → MBP AI MBP (lips close on m/p)
+PASS food → FV U CONS
+PASS we → WQ E
+PASS think → TH AI CONS  — TH AI CONS
+PASS hello → CONS E L O  — CONS E L O
+PASS MBP viseme is closed, AI is open
+PASS timeline: mouth closed at 'm', open at 'a'  — m=0 a=0.78
+PASS utterance timeline: two sentence-end nods  — nods at 2.52, 4.37s
+PASS timeline ends closed
+PASS spoken name: RVLXNX → Revelexnex
+PASS code is never read aloud
+PASS sentence streamer emits whole sentences as they complete  — ["I am Revelexnex, an Excelsior.","How can I help you?","It costs $3.50 today."]
+
+42 passed, 0 failed

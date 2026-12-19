@@ -1,0 +1,27 @@
+### Spelling/pronunciation script search (page, web-src, Java, manifest, xml)
+pattern: v not b | not b, | no t | rebel | reh-vell | R V L X N X | letter by letter | pronounc | spell your/her/the name | R-V-L
+RESULT: NONE FOUND
+
+### Old intro lines
+RESULT: NONE FOUND
+Intro string in page: const INTRO="I am Revelexnex, an Excelsior. How can I help you?"
+
+### Zoom / scale / keyframe animation in the page (excluding the viewport lock that forbids zoom)
+28:zoom, no camera motion) ---------- */
+410:zooms
+1272:zoom
+(comments that say 'no zoom' are excluded; Java only DISABLES zoom: setSupportZoom(false), setBuiltInZoomControls(false), setDisplayZoomControls(false), setTextZoom(100))
+
+### Banner: animation / transition / timeout / hide / flash
+banner CSS terms (animation|transition|opacity|display:none|visibility|keyframes): NONE
+JS lines touching the banner: 0 (0 = nothing can show/hide/flash it)
+banner element: <div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.01 · BETA · LIGHTHOUSE</div>
+Java: no banner/flash code (the page draws the banner, static)
+
+### BAKED_KEYS
+const BAKED_KEYS={};
+
+### The three 'zoom' hits above, shown in full (all are comments stating there is NO zoom):
+/* ---------- HER: steady video-call frame (no zoom, no camera motion) ---------- */
+   Steady frame: the camera never moves or zooms; only regions of her face and head deform.
+/* ---- presence: procedural rig (no zoom; steady frame) ---- */

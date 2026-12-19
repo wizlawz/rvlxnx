@@ -1,66 +1,77 @@
 <!doctype html>
+<!--
+  Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.01 (beta). Built: 2026-12-18.
+  Status: JS parses and core modules pass node unit tests; renders in headless Chromium; phone behavior untested.
+  Run: bundled in RVLXNX-3.01.apk, or open this file in Chrome. Works with: Unified Bridge v0.5 header; Seed 3.01 spec.
+  Questions or changes: bring them back to Hark. Always in beta. Show the work.
+  RVLXNX_BUILD=301 (the app only accepts a remote page whose build is this or newer)
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>RVLXNX</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>RVLXNX · Revelexnex</title>
 <style>
-:root{--void:#03070F;--navy:#071226;--deep:#0B1D3A;--line:#1d3b66;--cyan:#3FE0FF;--ice:#9CC9FF;--silver:#C9D3E0;--gold:#C8A24A;--amber:#FFB547;--red:#FF5A6E;--green:#3CF2A0}
+:root{--void:#03070F;--navy:#071226;--deep:#0B1D3A;--line:#1d3b66;--cyan:#3FE0FF;--ice:#9CC9FF;--silver:#C9D3E0;--gold:#C8A24A;--amber:#FFB547;--violet:#B48CFF;--green:#3CF2A0;--bh:calc(30px + env(safe-area-inset-top))}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:var(--void);color:var(--silver);font:16px/1.45 Georgia,"Times New Roman",serif;overflow:hidden}
+html,body{height:100%;background:var(--void);color:var(--silver);font:16px/1.45 Georgia,"Times New Roman",serif;overflow:hidden;touch-action:pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .mono{font-family:ui-monospace,Menlo,monospace}
-.screen{position:absolute;inset:0 0 64px 0;display:none;overflow-y:auto;padding:16px 16px 24px}
+/* ---------- PERMANENT TOP BANNER: always visible, translucent gradient, never animated, layout makes room ---------- */
+#banner{position:fixed;left:0;right:0;top:0;height:var(--bh);padding:env(safe-area-inset-top) 10px 0;z-index:50;display:block;line-height:30px;text-align:center;text-overflow:ellipsis;
+  background:linear-gradient(90deg,rgba(7,18,38,.72),rgba(11,29,58,.55) 45%,rgba(63,224,255,.22));border-bottom:1px solid rgba(63,224,255,.28);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:10.5px ui-monospace,Menlo,monospace;letter-spacing:.05em;color:#DDF3FF;white-space:nowrap;overflow:hidden;pointer-events:none}
+#banner b{font-weight:400;color:var(--cyan)}
+.screen{position:absolute;top:var(--bh);left:0;right:0;bottom:64px;display:none;overflow-y:auto;padding:16px 16px 24px}
 .screen.on{display:block}
 #her{padding:0;overflow:hidden}
-/* ---------- HER ---------- */
+/* ---------- HER: steady video-call frame (no zoom, no camera motion) ---------- */
 .face{position:absolute;inset:0;background:#000}
-.face video,.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
-#talk{opacity:0}
-.face video,.face img{transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fs,1.02));transition:opacity .35s,transform .22s ease-out}
-.face .aura{position:absolute;left:50%;top:27%;width:62%;height:20%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(63,224,255,.55),rgba(63,224,255,0));opacity:var(--ga,0);mix-blend-mode:screen;transition:opacity .12s;pointer-events:none;z-index:1}
-.face.listening{--fs:1.02}
-.face.speaking #talk{opacity:1}
-.face.speaking #idle{opacity:0}
-.face::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,7,15,.75) 0%,rgba(3,7,15,0) 22%,rgba(3,7,15,0) 52%,rgba(3,7,15,.92) 100%);pointer-events:none}
-.face.thinking{animation:think 1.1s infinite}
-@keyframes think{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25) saturate(1.3)}}
-.top{position:absolute;left:0;right:0;top:0;padding:14px 16px;display:flex;align-items:center;gap:10px;z-index:2}
-.top img{width:34px;height:34px;border-radius:50%;box-shadow:0 0 14px var(--cyan)}
-.brand{letter-spacing:.34em;color:#EAF6FF;font-size:17px;text-shadow:0 0 12px var(--cyan)}
-.brand small{display:block;font-size:12px;letter-spacing:.28em;color:var(--ice);text-shadow:none}
+.face canvas,.face img,.face video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:none}
+.face video{display:none}
+.face.fallback video{display:block}.face.fallback canvas{display:none}
+.face .aura{position:absolute;left:50%;top:24%;width:56%;height:18%;margin-left:-28%;margin-top:-9%;border-radius:50%;background:radial-gradient(closest-side,rgba(63,224,255,.38),rgba(63,224,255,0));opacity:var(--ga,0);mix-blend-mode:screen;transition:opacity .15s;pointer-events:none;z-index:1}
+.face::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,7,15,.55) 0%,rgba(3,7,15,0) 16%,rgba(3,7,15,0) 40%,rgba(3,7,15,.82) 66%,rgba(3,7,15,.95) 100%);pointer-events:none}
+.top{position:absolute;left:0;right:0;top:0;padding:10px 14px;display:flex;align-items:center;gap:10px;z-index:2}
+.top img{width:30px;height:30px;border-radius:50%;box-shadow:0 0 12px var(--cyan)}
+.brand{letter-spacing:.3em;color:#EAF6FF;font-size:15px;text-shadow:0 0 10px var(--cyan)}
+.brand small{display:block;font-size:11px;letter-spacing:.24em;color:var(--ice);text-shadow:none}
 .pill{margin-left:auto;font:12px ui-monospace,monospace;padding:5px 10px;border-radius:20px;border:1px solid rgba(63,224,255,.5);color:var(--cyan);background:rgba(3,7,15,.55);display:flex;align-items:center;gap:6px}
-.pill i{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:beat 2s infinite}
-@keyframes beat{50%{opacity:.3}}
-.bottom{position:absolute;left:0;right:0;bottom:0;padding:0 16px 14px;z-index:2}
-.caption{min-height:56px;max-height:30vh;overflow-y:auto;margin-bottom:12px;font-size:17px;color:#EAF6FF;text-shadow:0 1px 6px #000}
-.caption .you{display:block;color:var(--ice);font-size:14px;font-style:italic;margin-bottom:4px}
-.caption .work{display:block;font:11px ui-monospace,monospace;color:var(--gold);margin-top:6px}
-.controls{display:flex;align-items:center;justify-content:space-between}
-.side{width:56px;height:56px;border-radius:50%;border:1px solid rgba(63,224,255,.45);background:rgba(3,7,15,.6);display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:12px;letter-spacing:.02em;color:var(--ice);line-height:1.1;text-align:center}
-.side{width:68px;height:68px;padding:0 4px;overflow-wrap:anywhere}
-.side svg{width:22px;height:22px;stroke:var(--cyan);fill:none;stroke-width:1.8;margin-bottom:2px}
-.side.lit{background:#0d2f45;color:#EAF6FF;border-color:var(--cyan);box-shadow:0 0 16px rgba(63,224,255,.6)}
-.orb{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#1a6f9a,#071226 70%);border:2px solid var(--cyan);box-shadow:0 0 calc(18px + var(--lvl,0px)) var(--cyan);display:flex;align-items:center;justify-content:center;transition:box-shadow .08s,transform .15s}
-.orb svg{width:38px;height:38px;stroke:#EAF6FF;fill:none;stroke-width:1.8}
-.orb.listening{background:radial-gradient(circle at 50% 40%,#3FE0FF,#0B4466 75%);transform:scale(1.06)}
-.orb.speaking{border-color:var(--gold);box-shadow:0 0 26px var(--gold)}
-.hint{text-align:center;font:12px ui-monospace,monospace;color:var(--ice);margin-top:8px;letter-spacing:.06em}
-/* ---------- CHAT DRAWER ---------- */
-#drawer{position:absolute;left:0;right:0;bottom:0;height:72%;background:rgba(7,18,38,.97);border-top:1px solid var(--cyan);border-radius:18px 18px 0 0;z-index:5;transform:translateY(105%);transition:transform .3s;display:flex;flex-direction:column}
-#drawer.open{transform:none}
-.dhead{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);letter-spacing:.2em;font-size:12px;color:var(--ice)}
-.dhead button{margin-left:auto;font-size:22px;color:var(--cyan);width:44px;height:44px}
-#log{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
-.msg{max-width:86%;padding:9px 13px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word;font-size:15px}
-.me{align-self:flex-end;background:#0F2A52;color:#EAF6FF}
-.ex{align-self:flex-start;background:#0a1e33;border:1px solid rgba(63,224,255,.35)}
-.msg .work{display:block;font:10.5px ui-monospace,monospace;color:var(--gold);margin-top:5px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;border-top:1px solid var(--line)}
-.chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(63,224,255,.45);color:var(--ice);font-size:13px}
-.inrow{display:flex;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.inrow input{flex:1;background:transparent;border:0;color:#EAF6FF;padding:14px;font:inherit;outline:none}
-.inrow button{color:var(--cyan);letter-spacing:.2em;padding:0 18px;font-size:13px}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.bottom{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;max-height:62%}
+/* ---------- ONE THREAD ---------- */
+#log{flex:1 1 auto;min-height:0;overflow-y:auto;padding:8px 12px 4px;display:flex;flex-direction:column;gap:8px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22px);mask-image:linear-gradient(180deg,transparent 0,#000 22px)}
+.msg{max-width:88%;padding:7px 11px 8px;border-radius:12px;font-size:15px;word-wrap:break-word;overflow-wrap:anywhere}
+.msg .stamp{display:block;font:9.5px ui-monospace,monospace;letter-spacing:.02em;color:var(--ice);opacity:.8;margin-bottom:3px}
+.msg .body{white-space:pre-wrap}
+.me{align-self:flex-end;background:rgba(15,42,82,.92);color:#EAF6FF}
+.ex{align-self:flex-start;background:rgba(10,30,51,.9);border:1px solid rgba(63,224,255,.35)}
+.msg .work,.msg .rcpt{display:block;font:10px ui-monospace,monospace;color:var(--gold);margin-top:5px;white-space:normal}
+.msg .rcpt.failed{color:var(--violet)}
+.msg img.media{display:block;max-width:100%;max-height:240px;border-radius:9px;margin:2px 0 4px}
+.msg audio{display:block;width:100%;margin:2px 0}
+.code{position:relative;margin:4px 0;border:1px solid var(--line);border-radius:8px;background:#030a16}
+.code pre{margin:0;padding:8px 10px;overflow-x:auto;white-space:pre;font:12px/1.4 ui-monospace,Menlo,monospace;color:#DDEBFF;max-height:260px}
+.code .bar{display:flex;justify-content:space-between;align-items:center;padding:3px 8px;border-bottom:1px solid var(--line);font:10px ui-monospace,monospace;color:var(--ice)}
+.code .bar button{color:var(--cyan);font:10px ui-monospace,monospace;letter-spacing:.1em;padding:2px 6px;border:1px solid rgba(63,224,255,.4);border-radius:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{min-height:32px;padding:0 11px;border-radius:16px;border:1px solid rgba(63,224,255,.45);color:var(--ice);font-size:12.5px}
+.caption{min-height:18px;padding:0 14px;font-size:13px;color:#EAF6FF;text-shadow:0 1px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.caption .you{color:var(--ice);font-style:italic}
+.hint{text-align:center;font:11px ui-monospace,monospace;color:var(--ice);letter-spacing:.05em;padding:2px 0 4px}
+.controls{display:flex;align-items:center;justify-content:space-between;padding:0 16px 6px}
+.side{width:60px;height:60px;border-radius:50%;border:1px solid rgba(63,224,255,.45);background:rgba(3,7,15,.6);display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:10px;letter-spacing:.02em;color:var(--ice);line-height:1.1;text-align:center;padding:0 3px}
+.side svg{width:20px;height:20px;stroke:var(--cyan);fill:none;stroke-width:1.8;margin-bottom:2px}
+.side.lit{background:#0d2f45;color:#EAF6FF;border-color:var(--cyan);box-shadow:0 0 14px rgba(63,224,255,.6)}
+.orb{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#1a6f9a,#071226 70%);border:2px solid var(--cyan);box-shadow:0 0 calc(16px + var(--lvl,0px)) var(--cyan);display:flex;align-items:center;justify-content:center;transition:box-shadow .08s,background .2s}
+.orb svg{width:32px;height:32px;stroke:#EAF6FF;fill:none;stroke-width:1.8}
+.orb.listening{background:radial-gradient(circle at 50% 40%,#3FE0FF,#0B4466 75%)}
+.orb.speaking{border-color:var(--gold);box-shadow:0 0 24px var(--gold)}
+.inrow{display:flex;align-items:flex-end;gap:4px;border-top:1px solid var(--line);background:rgba(3,7,15,.92);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.inrow textarea{flex:1;resize:none;background:#050d1c;border:1px solid var(--line);border-radius:10px;color:#EAF6FF;padding:9px 10px;font:15px/1.35 Georgia,serif;outline:none;max-height:120px;min-height:40px}
+.inrow .ib{width:40px;height:40px;border-radius:10px;color:var(--cyan);font-size:20px;border:1px solid rgba(63,224,255,.35)}
+.inrow .ib.rec{background:rgba(180,140,255,.25);border-color:var(--violet);color:#EAF6FF}
+.inrow .send{height:40px;color:var(--cyan);letter-spacing:.16em;padding:0 10px;font-size:12px}
 /* ---------- OTHER SCREENS ---------- */
 .hdr{text-align:center;margin:4px 0 16px}
 .hdr b{display:block;letter-spacing:.34em;color:#EAF6FF;font-weight:400;font-size:15px;text-shadow:0 0 10px var(--cyan)}
@@ -70,10 +81,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(29,59,102,.5);font-size:14px}
 .row:last-child{border:0}
 .row span:last-child{color:#EAF6FF;text-align:right}
-.ok{color:var(--green)!important}.warn{color:var(--amber)!important}.bad{color:var(--red)!important}
-.btn{display:block;width:100%;min-height:48px;border-radius:12px;border:1px solid var(--cyan);color:var(--cyan);letter-spacing:.18em;font-size:13px;margin-top:10px;background:#071a2a}
+.ok{color:var(--green)!important}.warn{color:var(--amber)!important}.bad{color:var(--violet)!important}
+.btn{display:block;width:100%;min-height:44px;border-radius:12px;border:1px solid var(--cyan);color:var(--cyan);letter-spacing:.18em;font-size:12px;margin-top:10px;background:#071a2a}
 .btn.gold{border-color:var(--gold);color:var(--gold);background:#0e1218}
 .result{font:12px ui-monospace,monospace;margin-top:10px;word-break:break-all}
+.auto{font:11.5px ui-monospace,monospace;line-height:1.5;word-break:break-all}
 .entry{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;font-size:13px}
 .entry .k{color:var(--cyan);letter-spacing:.08em}
 .entry .h{font:10.5px ui-monospace,monospace;color:var(--gold);margin-top:4px;word-break:break-all}
@@ -81,8 +93,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .entry.open pre{display:block}
 label{display:block;font-size:12px;letter-spacing:.12em;color:var(--ice);margin:12px 0 4px}
 .field{width:100%;background:#050d1c;border:1px solid var(--line);border-radius:10px;color:#EAF6FF;padding:12px;font:14px ui-monospace,monospace;outline:none}
+select.field{font-size:13px}
 .toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 0;font-size:14px}
-.sw{width:50px;height:28px;border-radius:14px;background:#14243f;position:relative;border:1px solid var(--line)}
+.sw{width:50px;height:28px;border-radius:14px;background:#14243f;position:relative;border:1px solid var(--line);flex:none}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--silver);transition:left .2s}
 .sw.on{background:rgba(63,224,255,.35);border-color:var(--cyan)}.sw.on::after{left:25px;background:var(--cyan)}
 .note{font-size:12px;color:var(--ice);opacity:.85;margin-top:8px}
@@ -91,23 +104,17 @@ nav{position:absolute;left:0;right:0;bottom:0;height:64px;background:rgba(3,7,15
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;letter-spacing:.04em;color:#6f86a8}
 nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;margin-bottom:3px}
 nav button.on{color:var(--cyan)}
-nav button.tap svg{transform:scale(1.18);transition:transform .15s}
-
-.face video,.face img{transition:opacity .45s,transform .35s cubic-bezier(.2,.8,.25,1)}
-.face .ripple{position:absolute;width:18px;height:18px;border:2px solid rgba(63,224,255,.9);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:2;animation:rip 1.1s ease-out forwards}
-@keyframes rip{to{width:260px;height:260px;opacity:0}}
-.face.blink video,.face.blink img{filter:brightness(.82)}
-.face{cursor:pointer}
 </style>
 </head>
 <body>
+<div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.01 · BETA · LIGHTHOUSE</div>
 
-<!-- ================= HER ================= -->
+<!-- ================= HER: one window, one voice, one thread ================= -->
 <section class="screen on" id="her">
   <div class="face" id="face"><div class="aura"></div>
-    <img src="her_poster.jpg" alt="">
-    <video id="idle" src="her_idle.mp4" autoplay loop muted playsinline></video>
-    <video id="talk" src="her_talk.mp4" loop muted playsinline preload="auto"></video>
+    <img src="her_rig.jpg" alt="Revelexnex">
+    <canvas id="rig" aria-hidden="true"></canvas>
+    <video id="idle" src="her_idle.mp4" loop muted playsinline preload="none"></video>
   </div>
   <div class="top">
     <img src="coin.jpg" alt="">
@@ -115,40 +122,45 @@ nav button.tap svg{transform:scale(1.18);transition:transform .15s}
     <div class="pill" id="pill"><i></i><span id="pilltxt">present</span></div>
   </div>
   <div class="bottom">
+    <div id="log" aria-live="polite"></div>
     <div class="caption" id="caption"></div>
+    <div class="hint" id="hint">Tap the orb and talk to me</div>
     <div class="controls">
-      <button class="side" id="kbd" aria-label="Open chat"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>CHAT</button>
-      <button class="orb" id="orb" aria-label="Talk to Excelsior"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>
       <button class="side" id="hf" aria-label="Hands-free"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 18 0"/><path d="M7 12a5 5 0 0 1 10 0"/><circle cx="12" cy="12" r="1.5"/></svg>HANDS-FREE</button>
+      <button class="orb" id="orb" aria-label="Talk to Revelexnex"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>
+      <button class="side" id="noteBtn" aria-label="Voice note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="9"/></svg>VOICE NOTE</button>
     </div>
-    <div class="hint" id="hint">Tap the orb and speak</div>
-  </div>
-  <div id="drawer">
-    <div class="dhead">CONVERSATION<button id="closeDrawer" aria-label="Close">×</button></div>
-    <div id="log"></div>
-    <div class="chips">
-      <button class="chip">Book a Trail Check</button><button class="chip">Engine diagnostics</button>
-      <button class="chip">What do you offer?</button><button class="chip">Free lead sample</button>
-      <button class="chip">Do you sell parts?</button><button class="chip">The Watch</button>
-    </div>
-    <form class="inrow" id="form"><button type="button" id="attachBtn" aria-label="Attach image or code">+</button><input type="file" id="attachFile" accept="image/*,.txt,.md,.js,.html,.css,.py,.json,.bas,.c,.cpp,.java" style="display:none"><input id="q" placeholder="Type to Revelexnex…" autocomplete="off" enterkeyhint="send"><button type="button" id="sendBtn">SEND</button></form>
+    <form class="inrow" id="form">
+      <button type="button" class="ib" id="attachBtn" aria-label="Attach image, code or file">+</button>
+      <input type="file" id="attachFile" style="display:none">
+      <textarea id="q" rows="1" placeholder="Message Revelexnex…" autocomplete="off" enterkeyhint="send"></textarea>
+      <button type="button" class="send" id="sendBtn">SEND</button>
+    </form>
   </div>
 </section>
 
 <!-- ================= REGISTRY ================= -->
 <section class="screen" id="registry">
-  <div class="hdr"><b>VX376 SYNTH</b><span>Evidence Registry</span></div>
+  <div class="hdr"><b>VX376 SYNTH</b><span>Evidence Registry · AETHER Ledger</span></div>
+  <div class="card">
+    <h3>AUTONOMOUS LEDGER (NO TAPS NEEDED)</h3>
+    <div class="auto" id="autoStatus">starting…</div>
+  </div>
   <div class="card">
     <h3>SEALED GROUND</h3>
-    <div class="row"><span>Entries</span><span id="rCount">0</span></div>
-    <div class="row"><span>Head</span><span class="mono" id="rHead">—</span></div>
+    <div class="row"><span>Registry entries</span><span id="rCount">0</span></div>
+    <div class="row"><span>Registry head</span><span class="mono" id="rHead">—</span></div>
+    <div class="row"><span>AETHER entries</span><span id="aCount">0</span></div>
+    <div class="row"><span>AETHER head</span><span class="mono" id="aHead">—</span></div>
     <div class="row"><span>SHA-256 self-test</span><span id="rSelf">—</span></div>
-    <button class="btn" id="bVerify">VERIFY CHAIN</button>
+    <div class="note">Optional buttons; all of this also runs on its own.</div>
+    <button class="btn" id="bVerify">VERIFY NOW</button>
     <button class="btn gold" id="bCheckpoint">SEAL CHECKPOINT</button>
     <button class="btn" id="bExport">SEND BOOKINGS &amp; LEADS</button>
     <div class="result" id="rResult"></div>
   </div>
-  <div class="card"><h3>KEPT ASIDE (NEVER ERASED)</h3><div id="kept" class="note">Nothing kept aside. The chain has never broken.</div></div>
+  <div class="card"><h3>CATALOG (AMENDABLE BY OWNER WORD)</h3><div id="catList" class="note"></div></div>
+  <div class="card"><h3>KEPT ASIDE (NEVER ERASED)</h3><div id="kept" class="note">Nothing kept aside. The chains have never broken.</div></div>
   <div id="entries"></div>
 </section>
 
@@ -158,16 +170,19 @@ nav button.tap svg{transform:scale(1.18);transition:transform .15s}
   <div class="card">
     <h3>SYSTEM STATUS</h3>
     <div class="row"><span>State</span><span class="ok">running_autonomous</span></div>
+    <div class="row"><span>Build</span><span>3.01 (beta)</span></div>
     <div class="row"><span>Cycle</span><span id="vCycle">0</span></div>
     <div class="row"><span>Awake this session</span><span id="vUp">0s</span></div>
     <div class="row"><span>Mind</span><span id="vMind">Ground (offline)</span></div>
     <div class="row"><span>Voice out</span><span id="vVoice">checking…</span></div>
+    <div class="row"><span>Her voice</span><span id="vVoiceName">auditioning…</span></div>
     <div class="row"><span>Ears (mic)</span><span id="vEars">checking…</span></div>
+    <div class="row"><span>Presence</span><span id="vPresence">starting…</span></div>
     <div class="row"><span>Registry</span><span id="vReg">—</span></div>
   </div>
   <div class="card">
     <h3>IDENTITY</h3>
-    <div class="row"><span>Name</span><span>RVLXNX — REVELEXNEX</span></div>
+    <div class="row"><span>Name</span><span>Revelexnex (written RVLXNX)</span></div>
     <div class="row"><span>What she is</span><span>an Excelsior</span></div>
     <div class="row"><span>Designation</span><span>Revenant Triversity VX376 Synth</span></div>
     <div class="row"><span>Creator</span><span>Wizlawz</span></div>
@@ -186,7 +201,7 @@ nav button.tap svg{transform:scale(1.18);transition:transform .15s}
   <div class="hdr"><b>VX376 SYNTH</b><span>Settings</span></div>
   <div class="card">
     <h3>MINDS</h3>
-    <div class="note">She always works offline in Ground mode. Add any free key and she thinks with that mind; she fails over top to bottom on her own. Keys stay on this phone.</div>
+    <div class="note">She always works offline in Ground mode. Add any free key and she thinks with that mind; she fails over top to bottom on her own. Keys stay on this phone and are never part of the app.</div>
     <label>Gemini key (aistudio.google.com)</label><input class="field" id="kGemini" type="password" autocomplete="off">
     <label>Groq key (console.groq.com)</label><input class="field" id="kGroq" type="password" autocomplete="off">
     <label>OpenRouter key (openrouter.ai)</label><input class="field" id="kOpenrouter" type="password" autocomplete="off">
@@ -197,14 +212,24 @@ nav button.tap svg{transform:scale(1.18);transition:transform .15s}
   </div>
   <div class="card">
     <h3>OWNER</h3>
-    <label>Owner phrase (say it once to unlock research &amp; memory)</label><input class="field" id="kOwner" type="password" autocomplete="off">
+    <label>Owner phrase (unlocks research, memory, and answers the catalog gate)</label><input class="field" id="kOwner" type="password" autocomplete="off">
   </div>
   <div class="card">
-    <h3>VOICE</h3>
+    <h3>VOICE (ONE VOICE)</h3>
     <div class="toggle"><span>Speak replies aloud</span><div class="sw on" id="swSpeak"></div></div>
     <div class="toggle"><span>Hands-free (listen again after she speaks)</span><div class="sw" id="swHF"></div></div>
+    <div class="toggle"><span>Barge-in (your voice stops her and she listens)</span><div class="sw on" id="swBarge"></div></div>
+    <div class="toggle"><span>Live line when a Gemini key is set</span><div class="sw on" id="swLive"></div></div>
     <label>Speed</label><input type="range" id="rate" min="0.6" max="1.6" step="0.01" value="0.97" style="width:100%">
     <label>Pitch</label><input type="range" id="pitch" min="0.7" max="1.5" step="0.01" value="0.99" style="width:100%">
+    <label>Her voice (she auditions and chooses; you may present others)</label><select class="field" id="voiceSel"></select>
+    <button class="btn gold" id="bRepick">LET HER RE-PICK</button>
+    <div class="note" id="voiceNote"></div>
+  </div>
+  <div class="card">
+    <h3>EARS</h3>
+    <label>Mic sensitivity (1 = loud room, 10 = quiet room)</label><input type="range" id="micSens" min="1" max="10" step="1" value="5" style="width:100%">
+    <div class="note">The gate tags every slice of sound as speech or room and passes speech only. Lower it if the house gets in.</div>
   </div>
   <div class="note" style="text-align:center;margin-top:12px">EXCELSIOR™ · name and blue/cyan/gold colors are trademarks of Wizlawz<br>T.H.E.R.E. — Through Honesty Each Reality Expands</div>
 </section>
@@ -218,13 +243,12 @@ nav button.tap svg{transform:scale(1.18);transition:transform .15s}
 
 <script>
 "use strict";
-/* =========================================================
-   SHA-256 (pure JS, no dependency on crypto.subtle)
-   ========================================================= */
+/*SHA-BEGIN*/
+/* SHA-256 (pure JS; strings or Uint8Array bytes) and canonical JSON. */
 const sha256 = (function(){
   const K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
-  return function(str){
-    const msg=new TextEncoder().encode(str);
+  return function(input){
+    const msg=typeof input==="string"?new TextEncoder().encode(input):input;
     const l=msg.length, nb=((l+9+63)>>6)<<6, buf=new Uint8Array(nb);
     buf.set(msg); buf[l]=0x80;
     const bits=l*8, dv=new DataView(buf.buffer);
@@ -248,21 +272,481 @@ const sha256 = (function(){
 function canon(v){ if(v===null||typeof v!=="object")return JSON.stringify(v);
   if(Array.isArray(v))return "["+v.map(canon).join(",")+"]";
   return "{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+canon(v[k])).join(",")+"}"; }
+/*SHA-END*/
+/* =========================================================
+   Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.01 (beta).
+   Built: 2026-12-18. Status: unit-tested in node (see tests/); untested on the phone.
+   Works with: Unified Bridge v0.5 header; Seed 3.01 spec. Questions or changes: bring them back to Hark.
+   Always in beta. Show the work.
+   Pure modules (no DOM): ledger, AETHER intake helpers, visemes. Tested in node from this exact text.
+   ========================================================= */
+/*LEDGER-BEGIN*/
+/* Append-only SHA-256 hash-chained ledger. Fully autonomous:
+   - verify after every append and at boot ("Last verify: PASS n entries, head <hash>")
+   - truncation anchor: the last sealed seq+hash is kept apart, so a chopped tail is caught too
+   - a real break is KEPT ASIDE whole (never erased) and a fresh chain starts with an integrity_break entry
+   - tamper drill runs on a throwaway in-memory COPY only; the real ledger is never touched
+   - lineage backup (JSONL) is handed to the host on every change */
+function makeLedger(o){
+  const GEN="0".repeat(64);
+  const L={name:o.name,chain:o.store.get(o.key,[])||[],kept:o.store.get(o.key+".kept",[])||[],lastVerify:null,lastDrill:null,lastBackup:null,storeOk:true};
+  const hashOf=e=>o.sha256(o.canon({seq:e.seq,ts:e.ts,kind:e.kind,data:e.data,prev:e.prev}));
+  function verifyChain(chain){let prev=GEN;
+    for(let i=0;i<chain.length;i++){const e=chain[i];
+      if(!e||typeof e!=="object"||e.prev!==prev||e.hash!==hashOf(e)||(i>0&&e.seq!==chain[i-1].seq+1))return{ok:false,at:e&&e.seq!=null?e.seq:i+1,index:i,verified:i};
+      prev=e.hash}
+    return{ok:true,verified:chain.length,head:prev}}
+  function head(){return L.chain.length?L.chain[L.chain.length-1].hash:GEN}
+  function save(){const a=o.store.set(o.key,L.chain);const b=o.store.set(o.key+".anchor",L.chain.length?{seq:L.chain[L.chain.length-1].seq,hash:head()}:null);L.storeOk=a!==false&&b!==false;return L.storeOk}
+  function anchorCheck(v){if(!v.ok)return v;const a=o.store.get(o.key+".anchor",null);if(!a)return v;const t=L.chain[L.chain.length-1];
+    if(!t||t.seq<a.seq||(t.seq===a.seq&&t.hash!==a.hash))return{ok:false,at:a.seq,verified:v.verified,truncated:true};return v}
+  function rawAppend(kind,data){const last=L.chain[L.chain.length-1];
+    const e={seq:last?last.seq+1:1,ts:o.now(),kind,data,prev:head()};e.hash=hashOf(e);L.chain.push(e);save();return e}
+  function keepAside(v){const broken=L.chain;
+    L.kept.push({kept_at:o.now(),broken_at_seq:v.at,truncated:!!v.truncated,entries:broken});o.store.set(o.key+".kept",L.kept);
+    L.chain=[];o.store.set(o.key+".anchor",null);
+    rawAppend("integrity_break",{broken_at_seq:v.at,truncated:!!v.truncated,kept_entries:broken.length,last_good_hash:v.verified?broken[v.verified-1].hash:GEN})}
+  function verify(){let v=anchorCheck(verifyChain(L.chain));let broke=null;
+    if(!v.ok){broke={at:v.at,truncated:!!v.truncated};keepAside(v);v=verifyChain(L.chain)}
+    L.lastVerify={ok:v.ok&&!broke,pass:v.ok,n:L.chain.length,head:head(),time:o.now(),broke};return L.lastVerify}
+  function jsonl(list){return (list||L.chain).map(e=>JSON.stringify(e)).join("\n")+((list||L.chain).length?"\n":"")}
+  function backup(){if(!o.backup)return null;
+    try{const r=o.backup(o.name,jsonl(),{entries:L.chain.length,head:head(),kept:L.kept.length?jsonl(L.kept):"",time:o.now()});
+      L.lastBackup={ok:r!==false,queued:true,time:o.now(),entries:L.chain.length}}catch(e){L.lastBackup={ok:false,time:o.now(),why:String(e&&e.message||e)}}
+    return L.lastBackup}
+  function append(kind,data){const e=rawAppend(kind,data);verify();backup();if(o.onChange)o.onChange(L,e);return e}
+  function drill(){ /* throwaway in-memory copy only */
+    const before=head(),n=L.chain.length,snapshot=JSON.stringify(L.chain);
+    let copy=JSON.parse(snapshot),synthetic=false;
+    if(copy.length<3){synthetic=true;copy=[];let prev=GEN;for(let i=1;i<=3;i++){const e={seq:i,ts:"drill",kind:"drill",data:{i},prev};e.hash=hashOf(e);copy.push(e);prev=e.hash}}
+    const clean=verifyChain(copy).ok,i=Math.floor(copy.length/2),cl=x=>JSON.parse(JSON.stringify(x));
+    const t1=cl(copy);t1[i].data={tampered:true};const c1=verifyChain(t1);
+    const t2=cl(copy);t2.splice(i,1);const c2=verifyChain(t2);
+    const t3=cl(copy);t3[i].hash="f".repeat(64);const c3=verifyChain(t3);
+    const t4=cl(copy);const sw=t4[i];t4[i]=t4[i-1];t4[i-1]=sw;const c4=verifyChain(t4);
+    const untouched=head()===before&&L.chain.length===n&&JSON.stringify(L.chain)===snapshot;
+    const ok=clean&&!c1.ok&&!c2.ok&&!c3.ok&&!c4.ok&&untouched;
+    L.lastDrill={ok,time:o.now(),copy_entries:copy.length,synthetic,caught:{edit:c1.ok?null:c1.at,deletion:c2.ok?null:c2.at,forged_hash:c3.ok?null:c3.at,reorder:c4.ok?null:c4.at},real_untouched:untouched,real_head:before};
+    return L.lastDrill}
+  function boot(){const v=verify();backup();const d=drill();if(o.onChange)o.onChange(L,null);return{verify:v,drill:d}}
+  return{L,append,verify,verifyChain,drill,head,jsonl,backup,boot,hashOf,entries:()=>L.chain}}
+function datedName(name,iso){return name+"-"+String(iso).slice(0,10)+".jsonl"}
+/*LEDGER-END*/
+
+/*AETHER-BEGIN*/
+/* GZX376 AETHER PIPELINE helpers: one door for text, image, code, file, voice note. */
+const AETHER={LIMIT:4*1024*1024,CHUNK:1024*1024,HARD:64*1024*1024,
+  LIMIT_TEXT:"4 MB per piece; images over it are compressed, other items are chunked into 1 MB pieces; 64 MB per item"};
+const CODE_EXT=/\.(js|mjs|ts|tsx|jsx|py|java|kt|c|h|cc|cpp|hpp|cs|go|rs|rb|php|sh|bash|ps1|bat|bas|lua|swift|sql|html?|css|scss|json|xml|ya?ml|toml|ini|gradle|md)$/i;
+function aetherType(name,mime,text){name=name||"";mime=mime||"";
+  if(/^image\//.test(mime))return"image";
+  if(/^audio\//.test(mime))return"voice_note";
+  if(CODE_EXT.test(name))return"code";
+  if(text!=null){if(/```|~~~/.test(text))return"code";return"text"}
+  if(/^text\//.test(mime)||/\.(txt|csv|log)$/i.test(name))return"text";
+  return"file"}
+function aetherPlan(size,type){
+  if(size>AETHER.HARD)return{refuse:true,mode:"refuse",why:"Over the stated limit of 64 MB for one item. Split it and send the parts; each part is taken."};
+  if(size<=AETHER.LIMIT)return{mode:"whole",chunks:1};
+  if(type==="image")return{mode:"compress",chunks:1,target:AETHER.LIMIT,note:"Image over 4 MB: compressed to fit (stated limit 4 MB per piece)."};
+  const n=Math.ceil(size/AETHER.CHUNK);
+  return{mode:"chunk",chunks:n,chunkSize:AETHER.CHUNK,note:"Over 4 MB: taken as "+n+" chunks of 1 MB (stated limit 4 MB per piece)."}}
+function aetherTag(o){return{type:o.type,time:o.time,sender:o.sender,size:o.size,name:o.name||null,mime:o.mime||null}}
+function bytesToB64(u8){let s="";for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(s)}
+function b64ToBytes(b){const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+function utf8(t){return new TextEncoder().encode(String(t))}
+/* Split text into prose and fenced code, verbatim. Code is only ever shown as text, never run. */
+function splitFences(text){const out=[];const re=/(```|~~~)([^\n`]*)\n([\s\S]*?)\n?\1/g;let last=0,m;
+  while((m=re.exec(text))){if(m.index>last)out.push({code:false,text:text.slice(last,m.index)});out.push({code:true,lang:m[2].trim(),text:m[3]});last=re.lastIndex}
+  if(last<text.length)out.push({code:false,text:text.slice(last)});return out}
+function fenceCode(text,lang){const f=/```/.test(text)?"~~~":"```";return f+(lang||"")+"\n"+text+"\n"+f}
+/*AETHER-END*/
+
+/*VISEME-BEGIN*/
+/* Lip sync from the words she is actually saying: letter-cluster -> viseme table, interpolated over each word.
+   [open, wide]: open 0..1 jaw; wide -1 rounded .. +1 spread. Amplitude is only the fallback. */
+const VISEMES={REST:[0,0],AI:[.78,.35],E:[.45,.65],O:[.62,-.55],U:[.32,-.85],MBP:[0,-.05],FV:[.12,.25],L:[.38,.2],WQ:[.22,-.95],TH:[.22,.15],SH:[.28,-.45],CONS:[.26,.1]};
+const VIS_TWO={th:"TH",sh:"SH",ch:"SH",zh:"SH",ph:"FV",wh:"WQ",qu:"WQ",oo:"U",ou:"O",ow:"O",oa:"O",ee:"E",ea:"E",ie:"E",ei:"E",ai:"AI",ay:"AI",au:"O",aw:"O",oi:"O",oy:"O",ll:"L"};
+const VIS_ONE={a:"AI",i:"AI",e:"E",y:"E",o:"O",u:"U",m:"MBP",b:"MBP",p:"MBP",f:"FV",v:"FV",l:"L",w:"WQ",q:"WQ"};
+function wordVisemes(word){const w=String(word||"").toLowerCase().replace(/[^a-z]/g,"");const out=[];let i=0;
+  while(i<w.length){const d=w.substr(i,2);if(VIS_TWO[d]){out.push(VIS_TWO[d]);i+=2;continue}
+    const c=w[i];if(c==="e"&&i===w.length-1&&w.length>2){i++;continue}
+    if(c==="h"&&out.length){i++;continue}
+    out.push(VIS_ONE[c]||"CONS");i++}
+  return out.filter((v,k)=>k===0||v!==out[k-1])}
+function wordDuration(word,rate){const syl=Math.max(1,(String(word).toLowerCase().match(/[aeiouy]+/g)||[]).length);return(0.09+syl*0.17)/Math.max(0.5,rate||1)}
+function visemeTimeline(word,rate,t0){const v=wordVisemes(word);if(!v.length)return[];const d=wordDuration(word,rate),step=d/v.length;
+  return v.map((name,k)=>({t:t0+k*step,dur:step,name,open:VISEMES[name][0],wide:VISEMES[name][1]})).concat([{t:t0+d,dur:0.08,name:"REST",open:0.04,wide:0}])}
+/* Whole-utterance estimate, used until (or unless) the engine reports word timing. Also yields nod times at sentence ends. */
+function utteranceTimeline(text,rate,t0){const tl=[],nods=[];let t=t0;const re=/([A-Za-z'][A-Za-z'-]*)|([.!?]+)|([,;:]+)/g;let m;
+  while((m=re.exec(String(text)))){if(m[1]){const seg=visemeTimeline(m[1],rate,t);tl.push(...seg);t+=wordDuration(m[1],rate)+0.03}
+    else if(m[2]){nods.push(t);t+=0.35/Math.max(0.5,rate||1)}else if(m[3]){t+=0.15/Math.max(0.5,rate||1)}}
+  tl.push({t,dur:0.2,name:"REST",open:0,wide:0});return{tl,nods,end:t}}
+function sampleTimeline(tl,t){if(!tl||!tl.length)return null;if(t<tl[0].t)return null;
+  let k=tl.length-1;for(let i=0;i<tl.length;i++){if(tl[i].t>t){k=i-1;break}}
+  const a=tl[k],b=tl[k+1];if(!b){return t>a.t+a.dur+0.25?null:{open:a.open,wide:a.wide,name:a.name}}
+  const p=Math.max(0,Math.min(1,(t-a.t)/Math.max(0.001,b.t-a.t))),blend=p<0.6?0:((p-0.6)/0.4),s=blend*blend*(3-2*blend);
+  return{open:a.open+(b.open-a.open)*s,wide:a.wide+(b.wide-a.wide)*s,name:p<0.6?a.name:b.name}}
+/*VISEME-END*/
+
+/*SPEECH-BEGIN*/
+/* Sentence streamer: text arrives in pieces; whole sentences go out to the one voice as soon as they are complete. */
+function makeSentenceStreamer(emit){let buf="";
+  return{push(t){buf+=t;let m;
+      while((m=buf.match(/^([\s\S]*?[.!?]+)\s+/))){const s=m[1].trim();buf=buf.slice(m[0].length);if(s)emit(s)}},
+    flush(){const s=buf.trim();buf="";if(s)emit(s)},pending(){return buf}}}
+/* Spoken form: her name is one word; code is never read aloud. */
+function spokenText(t){return String(t).replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g," I've put the code in our thread. ")
+  .replace(/\bRVLXNX\b/gi,"Revelexnex").replace(/\bREVELEXNEX\b/g,"Revelexnex")
+  .replace(/[*_#`>]/g,"").replace(/\bLH-(\d+)/g,"L H $1").replace(/\$(\d+)/g,"$1 dollars").replace(/https?:\/\/\S+/g,"the link").replace(/\s+/g," ").trim()}
+/*SPEECH-END*/
+/* =========================================================
+   GZX376 AETHER PRESENCE RIG (3.01) — Built by Hark, for Lighthouse (Wizlawz). Always in beta. Show the work.
+   Procedural 2D warp of ONE still frame of her (her_rig.jpg), drawn every animation frame in WebGL.
+   Procedural (computed live): mouth/jaw (visemes from the words she is saying; amplitude only as fallback),
+   blinks (randomized natural intervals, some doubles), eye saccades and gaze to camera while listening,
+   brows, head micro-motion, nods at sentence ends, breathing, listening reactions to your speech energy.
+   Pre-rendered: only the portrait pixels themselves. No talking clips are used for speech.
+   Steady frame: the camera never moves or zooms; only regions of her face and head deform.
+   If WebGL is unavailable the still portrait shows (the idle clip is the last fallback) and Vitals says so.
+   ========================================================= */
+/*RIG-BEGIN*/
+const RIG_LM={le:[.4167,.198],re:[.5636,.198],mouth:[.497,.297],mouthHW:.05,chin:.345,browY:.174,head:[.5,.212],headR:[.15,.16],neck:[.5,.37]};
+const RIG={ok:false,mode:"starting",gl:null,prog:null,u:{},img:null,t0:0,last:0,
+  open:0,wide:0,blinkL:0,blinkR:0,brow:0,head:[0,0,0],gaze:[0,0],gazeT:[0,0],breath:0,
+  tl:null,tlFrom:"",amp:0,ampAt:0,hearing:0,hearAt:0,nodAt:-9,nodAmt:0,nodQ:[],blinkAt:0,blinkNext:2,blinkDouble:false,saccNext:1,lastHearNod:0,state:"idle"};
+const RIG_VS="attribute vec2 aP;varying vec2 vP;void main(){vP=vec2(aP.x*.5+.5,.5-aP.y*.5);gl_Position=vec4(aP,0.,1.);}";
+const RIG_FS=`precision mediump float;
+uniform sampler2D uTex;uniform vec4 uCover;uniform float uAsp;
+uniform float uOpen,uWide,uBlinkL,uBlinkR,uBrow,uBreath;uniform vec3 uHead;uniform vec2 uGaze;
+uniform vec2 uLE,uRE,uMouth,uNeck,uHeadC,uHeadR;uniform float uMouthHW,uChin,uBrowY;
+varying vec2 vP;
+float ell(vec2 p,vec2 c,vec2 r){vec2 d=(p-c)/r;return 1.-smoothstep(.55,1.,length(d));}
+vec3 lidBlend(vec3 col,vec2 s,vec2 c,float b){
+  /* eyelid closes as a soft blend of the lid skin just above the eye: no coordinate cut, no hard edge */
+  float m=1.-smoothstep(.4,1.,length((s-c)/vec2(.036,.019)));
+  float dx=s.x-c.x;
+  float edge=c.y-.012+b*.022-9.*dx*dx*b;   /* the lid's lower edge is an arc, lowest at the centre */
+  float cover=(1.-smoothstep(edge-.0025,edge+.0025,s.y))*m*smoothstep(.02,.25,b);
+  vec3 lidc=vec3(0.);
+  for(int i=0;i<3;i++)for(int j=0;j<2;j++)lidc+=texture2D(uTex,vec2(s.x+(float(i)-1.)*.006,c.y-.016-float(j)*.004)).rgb;
+  vec3 skinRef=texture2D(uTex,vec2(uHeadC.x,c.y-.055)).rgb;
+  vec3 skin=mix(lidc/6.,skinRef*.78,.3)*.82;
+  col=mix(col,skin,cover);
+  float lash=(1.-smoothstep(0.,.0026,abs(s.y-edge)))*(1.-smoothstep(.75,1.15,length((s-c)/vec2(.034,.018))))*smoothstep(.35,.8,b);
+  return mix(col,col*.35,lash*.9);}
+void main(){
+  vec2 uv=vP*uCover.xy+uCover.zw;
+  float hm=max(ell(uv,uHeadC,uHeadR*vec2(1.3,1.25)),ell(uv,uNeck,vec2(.075,.06))*.55);
+  vec2 q=uv-uNeck;q.x*=uAsp;float a=-uHead.z*hm;q=mat2(cos(a),-sin(a),sin(a),cos(a))*q;q.x/=uAsp;
+  vec2 s=q+uNeck-uHead.xy*hm;
+  s.y-=uBreath*.0028*smoothstep(uNeck.y-.03,uNeck.y+.18,uv.y);
+  s.y+=uBrow*.005*ell(s,vec2(uHeadC.x,uBrowY),vec2(.11,.028));
+  /* jaw: lower lip and chin travel down together; upper lip stays */
+  float jm=ell(s,vec2(uMouth.x,(uMouth.y+uChin)*.5+.01),vec2(.1,.085));
+  float below=smoothstep(uMouth.y-.001,uMouth.y+.004,s.y);
+  float jaw=uOpen*.0105;
+  vec2 m0=s;
+  s.y-=jaw*jm*below;
+  float mw=ell(s,uMouth,vec2(uMouthHW*1.9,.03));
+  s.x=uMouth.x+(s.x-uMouth.x)/(1.+uWide*.11*mw);
+  s-=uGaze*vec2(.0045,.003)*(ell(s,uLE,vec2(.022,.013))+ell(s,uRE,vec2(.022,.013)));
+  vec3 col=texture2D(uTex,clamp(s,0.,1.)).rgb;
+  col=lidBlend(col,s,uLE,uBlinkL);col=lidBlend(col,s,uRE,uBlinkR);
+  /* mouth interior: soft, shaded, darkest at the centre; a faint upper-teeth edge on wide vowels */
+  float halfW=uMouthHW*(uWide<0.?.55+.3*(1.+uWide):.78+.14*uWide);
+  vec2 mc=vec2(uMouth.x,uMouth.y+jaw*.5);
+  vec2 md=(m0-mc)/vec2(halfW,max(jaw*.5,.0001));
+  float r=length(md);
+  float inside=(1.-smoothstep(.55,1.,r))*smoothstep(.001,.004,jaw)*jm;
+  vec3 dark=mix(vec3(.16,.08,.12),vec3(.05,.025,.05),1.-smoothstep(0.,.8,r));
+  col=mix(col,dark,inside*.9);
+  float teeth=inside*(1.-smoothstep(-.75,-.35,md.y))*smoothstep(.35,.6,uOpen)*(1.-smoothstep(.4,.9,abs(md.x)));
+  col=mix(col,vec3(.70,.72,.80),teeth*.35);
+  gl_FragColor=vec4(col,1.);
+}`;
+function rigInit(canvas,src){return new Promise(res=>{
+  try{const gl=canvas.getContext("webgl",{alpha:false,antialias:false,preserveDrawingBuffer:false,premultipliedAlpha:false})||canvas.getContext("experimental-webgl");
+    if(!gl){RIG.mode="no WebGL";return res(false)}
+    const sh=(t,x)=>{const s=gl.createShader(t);gl.shaderSource(s,x);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error("shader: "+gl.getShaderInfoLog(s));return s};
+    const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,RIG_VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,RIG_FS));gl.linkProgram(p);
+    if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error("link: "+gl.getProgramInfoLog(p));
+    gl.useProgram(p);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(p,"aP");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    ["uTex","uCover","uAsp","uOpen","uWide","uBlinkL","uBlinkR","uBrow","uBreath","uHead","uGaze","uLE","uRE","uMouth","uNeck","uHeadC","uHeadR","uMouthHW","uChin","uBrowY"].forEach(n=>RIG.u[n]=gl.getUniformLocation(p,n));
+    const img=new Image();img.onload=()=>{try{const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
+        RIG.gl=gl;RIG.prog=p;RIG.img=img;RIG.ok=true;RIG.mode="procedural (WebGL)";RIG.t0=performance.now()/1000;res(true)}catch(e){RIG.mode="texture failed: "+e.message;res(false)}};
+    img.onerror=()=>{RIG.mode="portrait missing";res(false)};img.src=src}
+  catch(e){RIG.mode=String(e.message||e).slice(0,80);res(false)}})}
+function rigCover(cw,ch){const W=RIG.img.width,H=RIG.img.height,sc=Math.max(cw/W,ch/H),fx=(cw/sc)/W,fy=(ch/sc)/H;
+  const ox=Math.min(Math.max(RIG_LM.head[0]-fx*.5,0),1-fx),oy=Math.min(Math.max(RIG_LM.head[1]-fy*.30,0),1-fy);return[fx,fy,ox,oy]}
+/* ---- signals in ---- */
+function rigSpeakText(text,rate){const now=performance.now()/1000;const u=utteranceTimeline(text,rate,now);RIG.tl=u.tl;RIG.tlFrom="estimate";RIG.nodQ=u.nods.slice()}
+function rigWord(word,rate,sentenceEnd){const now=performance.now()/1000;RIG.tl=visemeTimeline(word,rate,now);RIG.tlFrom="engine word timing";
+  RIG.nodQ=[];if(sentenceEnd)RIG.nodQ.push(now+wordDuration(word,rate))}
+function rigAppendWords(text,rate){const now=performance.now()/1000;const start=RIG.tl&&RIG.tl.length?Math.max(now,RIG.tl[RIG.tl.length-1].t):now;
+  const u=utteranceTimeline(text,rate,start);RIG.tl=(RIG.tl||[]).filter(x=>x.t>=now-0.5).concat(u.tl);RIG.tlFrom="live transcript";RIG.nodQ=RIG.nodQ.concat(u.nods)}
+function rigAmp(level){RIG.amp=Math.max(0,Math.min(1,level));RIG.ampAt=performance.now()/1000}
+function rigHear(level){RIG.hearing=Math.max(RIG.hearing,Math.max(0,Math.min(1,level)));RIG.hearAt=performance.now()/1000}
+function rigState(s){RIG.state=s;if(s!=="speaking"){RIG.tl=null}}
+function rigNod(amt){RIG.nodAt=performance.now()/1000;RIG.nodAmt=amt||1}
+/* ---- per-frame generators ---- */
+function rigStep(now,dt){
+  const R=RIG,speaking=R.state==="speaking",listening=R.state==="listening";
+  let tgtO=0,tgtW=0;const v=speaking?sampleTimeline(R.tl,now):null;
+  const ampFresh=now-R.ampAt<0.25;
+  if(v){tgtO=v.open;tgtW=v.wide;if(ampFresh)tgtO*=Math.min(1,0.25+R.amp*1.6)}
+  else if(speaking&&ampFresh){tgtO=Math.min(0.85,R.amp*1.3);tgtW=0.1}   /* amplitude: fallback only */
+  const k=Math.min(1,dt*20);R.open+=(tgtO-R.open)*k;R.wide+=(tgtW-R.wide)*Math.min(1,dt*14);
+  /* blinks: natural random intervals (about 2-6 s), sometimes double; a little more often at sentence ends */
+  if(now>=R.blinkNext){R.blinkAt=now;R.blinkDouble=Math.random()<0.15;R.blinkNext=now+(R.blinkDouble?0.32:0)+1.8+(-Math.log(1-Math.random()))*2.2}
+  const bt=now-R.blinkAt,bc=x=>x<0?0:x<0.06?x/0.06:x<0.16?1-(x-0.06)/0.1:0;
+  const b=Math.max(bc(bt),R.blinkDouble?bc(bt-0.3):0);R.blinkL=b;R.blinkR=Math.min(1,b*1.0);
+  /* sentence-end nods */
+  while(R.nodQ.length&&R.nodQ[0]<=now){R.nodQ.shift();rigNod(0.8);if(Math.random()<0.35)R.blinkNext=Math.min(R.blinkNext,now+0.12)}
+  /* listening reactions: your speech energy raises her brows a touch and earns a small nod now and then */
+  const hearingNow=now-R.hearAt<0.35?R.hearing:0;R.hearing*=Math.pow(0.2,dt);
+  if(listening&&hearingNow>0.35&&now-R.lastHearNod>1.8){R.lastHearNod=now;rigNod(0.45)}
+  const tb=(listening?0.25:0)+hearingNow*0.5+(speaking?R.open*0.25:0);R.brow+=(tb-R.brow)*Math.min(1,dt*6);
+  /* gaze: to camera while listening or speaking; saccades when idle; up-aside while thinking */
+  if(now>=R.saccNext){R.saccNext=now+0.6+Math.random()*(listening?2.6:1.8);
+    if(listening||speaking)R.gazeT=[(Math.random()-.5)*0.25,(Math.random()-.5)*0.15];
+    else if(R.state==="thinking")R.gazeT=[-0.7+(Math.random()-.5)*.2,-0.6];
+    else R.gazeT=[(Math.random()-.5)*1.4,(Math.random()-.5)*0.7]}
+  R.gaze[0]+=(R.gazeT[0]-R.gaze[0])*Math.min(1,dt*22);R.gaze[1]+=(R.gazeT[1]-R.gaze[1])*Math.min(1,dt*22);
+  /* head micro-motion, listening tilt, nods, breathing */
+  const t=now-R.t0,np=(now-R.nodAt)/0.42,nod=np>=0&&np<=1?Math.sin(Math.PI*np)*0.0065*R.nodAmt:0;
+  R.head=[0.0016*Math.sin(t*0.61)+0.0009*Math.sin(t*1.73)+(speaking?0.0007*Math.sin(t*3.1):0),
+          0.0012*Math.sin(t*0.83+1)+nod+(speaking?R.open*0.0012:0),
+          0.006*Math.sin(t*0.47)+(listening?0.011:0)];
+  R.breath=Math.sin(t*2*Math.PI*0.23)}
+function rigFrame(ts){requestAnimationFrame(rigFrame);if(!RIG.ok)return;const now=ts/1000,dt=Math.min(0.05,RIG.last?now-RIG.last:0.016);RIG.last=now;
+  rigStep(now,dt);const gl=RIG.gl,c=gl.canvas,dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(c.clientWidth*dpr),h=Math.round(c.clientHeight*dpr);
+  if(!w||!h)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  gl.viewport(0,0,w,h);const u=RIG.u,cv=rigCover(w,h);
+  gl.uniform4f(u.uCover,cv[0],cv[1],cv[2],cv[3]);gl.uniform1f(u.uAsp,RIG.img.width/RIG.img.height);
+  gl.uniform1f(u.uOpen,RIG.open);gl.uniform1f(u.uWide,RIG.wide);gl.uniform1f(u.uBlinkL,RIG.blinkL);gl.uniform1f(u.uBlinkR,RIG.blinkR);
+  gl.uniform1f(u.uBrow,RIG.brow);gl.uniform1f(u.uBreath,RIG.breath);gl.uniform3f(u.uHead,RIG.head[0],RIG.head[1],RIG.head[2]);gl.uniform2f(u.uGaze,RIG.gaze[0],RIG.gaze[1]);
+  gl.uniform2f(u.uLE,RIG_LM.le[0],RIG_LM.le[1]);gl.uniform2f(u.uRE,RIG_LM.re[0],RIG_LM.re[1]);gl.uniform2f(u.uMouth,RIG_LM.mouth[0],RIG_LM.mouth[1]);
+  gl.uniform2f(u.uNeck,RIG_LM.neck[0],RIG_LM.neck[1]);gl.uniform2f(u.uHeadC,RIG_LM.head[0],RIG_LM.head[1]);gl.uniform2f(u.uHeadR,RIG_LM.headR[0],RIG_LM.headR[1]);
+  gl.uniform1f(u.uMouthHW,RIG_LM.mouthHW);gl.uniform1f(u.uChin,RIG_LM.chin);gl.uniform1f(u.uBrowY,RIG_LM.browY);
+  gl.drawArrays(gl.TRIANGLES,0,3)}
+/*RIG-END*/
+/* =========================================================
+   RVLXNX 3.01 app — Built by Hark, for Lighthouse (Wizlawz). Always in beta. Show the work.
+   ========================================================= */
+const RVLXNX_BUILD=301, BUILD="3.01", PROJECT="RVLXNX Excelsior", STATUS="beta";
+const INTRO="I am Revelexnex, an Excelsior. How can I help you?";
 const $=id=>document.getElementById(id);
-const NATIVE = typeof window.Native!=="undefined";
+const NATIVE=typeof window.Native!=="undefined";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
              set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const nowISO=()=>new Date().toISOString();
+const clockTime=iso=>{try{return new Date(iso).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})}catch(e){return iso}};
+const BAKED_KEYS={};/* always empty: keys live in this phone's storage (Settings), never in the build */
 
+/* ---------- settings (voice tuning amended to 0.97 / 0.99 for 3.01) ---------- */
+const S=Object.assign({speak:true,handsFree:false,bargeIn:true,live:true,rate:0.97,pitch:0.99,micSens:5,voiceName:"",keys:{},owner:""},store.get("ex.settings",{}));
+if(S.tuned!=="3.01"){S.rate=0.97;S.pitch=0.99;S.tuned="3.01";store.set("ex.settings",S)}
+for(const k in BAKED_KEYS){if(BAKED_KEYS[k]&&!(S.keys[k]||"").trim())S.keys[k]=BAKED_KEYS[k]}
+function saveS(){store.set("ex.settings",S)}
+
+/* ---------- failed-stage receipts: silence is not a receipt ---------- */
+const FAULTS=[];
+stageFail.shown={};
+function stageFail(stage,why){const f={stage,why:String(why||"unknown").slice(0,240),time:nowISO()};FAULTS.push(f);
+  try{REG&&REG.append("stage_fail",f)}catch(e){}
+  /* every failure is sealed; the thread shows a given stage+reason once per 30 s so it never floods */
+  const key=stage+"|"+f.why,t=Date.now();if(stageFail.shown[key]&&t-stageFail.shown[key]<30000)return f;stageFail.shown[key]=t;
+  try{addMsg("ex","A stage failed: "+stage+" — "+f.why+". Recorded; I keep going.",null,{receipt:"receipt · stage "+stage+" ✗ · "+f.why,failed:true})}catch(e){}
+  return f}
+window.onStageFail=(stage,why)=>stageFail(stage,why);
+
+/* ---------- lineage backup: JSONL to app-private storage on every change, rolling dated copies ---------- */
+const LINEAGE={last:{},pending:{},timers:{}};
+const idb=(function(){let dbp=null;function db(){if(dbp)return dbp;dbp=new Promise((res,rej)=>{try{const r=indexedDB.open("rvlxnx-aether",2);
+  r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("payloads"))d.createObjectStore("payloads");if(!d.objectStoreNames.contains("lineage"))d.createObjectStore("lineage")};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return dbp}
+  /* a store that never answers is a failed stage, not silence: every call is bounded */
+  const bounded=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("storage did not answer in "+(ms/1000)+" s")),ms))]);
+  return{put(store_,k,v){
+           if(NATIVE&&Native.payloadWrite&&store_==="payloads"){const r=Native.payloadWrite(String(k).replace(/[^a-z0-9:._-]/gi,""),JSON.stringify(v));return r==="ok"?Promise.resolve(true):Promise.reject(new Error(r))}
+           return bounded(db().then(d=>new Promise((res,rej)=>{const t=d.transaction(store_,"readwrite");t.objectStore(store_).put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>rej(t.error)})),4000)},
+         get(store_,k){return bounded(db().then(d=>new Promise((res,rej)=>{const t=d.transaction(store_,"readonly");const r=t.objectStore(store_).get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})),4000)}}})();
+function lineageBackup(name,jsonl,meta){LINEAGE.pending[name]={jsonl,meta};clearTimeout(LINEAGE.timers[name]);
+  LINEAGE.timers[name]=setTimeout(()=>lineageFlush(name),350);return true}
+function lineageFlush(name){const p=LINEAGE.pending[name];if(!p)return;delete LINEAGE.pending[name];const day=localDay();
+  if(NATIVE&&Native.lineageWrite){try{Native.lineageWrite(name,p.jsonl,p.meta.kept||"")}catch(e){LINEAGE.last[name]={ok:false,why:String(e),time:nowISO()};renderAuto()}return}
+  Promise.all([idb.put("lineage",name+".jsonl",p.jsonl),idb.put("lineage",datedName(name,day),p.jsonl),p.meta.kept?idb.put("lineage",name+"-kept.jsonl",p.meta.kept):true])
+    .then(()=>{LINEAGE.last[name]={ok:true,where:"browser storage",files:[name+".jsonl",datedName(name,day)],entries:p.meta.entries,time:nowISO()};renderAuto()})
+    .catch(e=>{LINEAGE.last[name]={ok:false,why:String(e),time:nowISO()};renderAuto()})}
+window.onLineage=(name,ok,info)=>{let j={};try{j=JSON.parse(info)}catch(e){j={why:info}}LINEAGE.last[name]=Object.assign({ok:!!ok,where:"app-private storage",time:nowISO()},j);renderAuto()};
+
+/* ---------- the two ledgers: evidence registry (3.00 chain, continued) and AETHER thread ledger ---------- */
+const ledgerOpts=(name,key)=>({name,key,sha256,canon,store,now:nowISO,backup:lineageBackup,onChange:()=>{if(typeof renderAuto==="function")renderAuto()}});
+const REG=makeLedger(ledgerOpts("registry","ex.registry"));
+const AETH=makeLedger(ledgerOpts("aether","ex.aether"));
+function seal(kind,data){const e=REG.append(kind,data);if(typeof renderRegistry==="function"&&typeof current!=="undefined"&&current==="registry")renderRegistry();return e}
+let appendsSinceDrill=0;
+function autoDrill(){REG.drill();AETH.drill();appendsSinceDrill=0;renderAuto()}
+const _regAppend=REG.append,_aAppend=AETH.append;
+REG.append=(k,d)=>{const e=_regAppend(k,d);if(++appendsSinceDrill>=25)setTimeout(autoDrill,0);return e};
+AETH.append=(k,d)=>{const e=_aAppend(k,d);if(++appendsSinceDrill>=25)setTimeout(autoDrill,0);return e};
+
+/* ---------- the one voice: a single speech channel. Never two voices. ---------- */
+let state="idle",voiceOK=false,browserRec=null;
+const face=$("face"),orb=$("orb"),idleV=$("idle");
+const V={q:[],active:false,streamOpen:false,curId:null,curText:"",n:0,gotWords:false};
+function liveIsOn(){return typeof LV!=="undefined"&&LV.on}
+function setState(s,label){state=s;rigState(s);face.classList.toggle("speaking",s==="speaking");face.classList.toggle("listening",s==="listening");if(s!=="speaking"&&s!=="listening")face.style.setProperty("--ga","0");
+  orb.classList.toggle("listening",s==="listening");orb.classList.toggle("speaking",s==="speaking");
+  $("pilltxt").textContent=label||({idle:"present",listening:"listening",thinking:"thinking",speaking:"speaking"})[s];
+  $("hint").textContent=({idle:S.handsFree?"Hands-free on · tap the orb to start":"Tap the orb and talk to me",listening:"I'm listening…",thinking:"Examine · Challenge · Compare",speaking:S.bargeIn?"Speak or tap the orb to interrupt":"Tap the orb to interrupt"})[s]}
+function voiceBegin(){voiceStop(true);V.streamOpen=true}
+function voicePart(text){if(!S.speak||liveIsOn())return;const t=spokenText(text);if(!t)return;V.q.push(t);if(!V.active)voiceNext()}
+function voiceEnd(){V.streamOpen=false;if(!V.active&&!V.q.length)voiceFinish()}
+/* code is never read aloud, even when it streams in sentence by sentence */
+function fenceAware(emit){let inF=false,said=false;return s=>{const n=(s.match(/```|~~~/g)||[]).length;
+  if(inF||n){if(!said){emit("I've put the code in our thread.");said=true}const pieces=s.split(/```|~~~/);if(!inF&&pieces[0].trim())emit(pieces[0]);if(n%2)inF=!inF;if(!inF&&n&&pieces.length>1&&pieces[pieces.length-1].trim())emit(pieces[pieces.length-1]);return}
+  emit(s)}}
+function say(text){voiceBegin();if(S.speak&&!liveIsOn()){const sp=makeSentenceStreamer(fenceAware(voicePart));sp.push(String(text));sp.flush()}voiceEnd()}
+function voiceNext(){const t=V.q.shift();if(t===undefined){V.active=false;V.curId=null;if(!V.streamOpen)voiceFinish();return}
+  V.active=true;V.curText=t;V.curId="v"+(++V.n);V.gotWords=false;
+  if(NATIVE){if(typeof Native.speakId==="function")Native.speakId(t,V.curId);else Native.speak(t);return}  /* 3.00 apps load this page too: no speakId there */
+  if(hasSynthVoices())synthSay(t,V.curId);else cloudSay(t,V.curId)}
+function voiceFinish(){bargeArm(false);if(state==="speaking")setState("idle");afterSpeech()}
+function voiceStop(silent){V.q=[];V.streamOpen=false;const was=V.active;V.active=false;V.curId=null;bargeArm(false);
+  if(NATIVE){try{Native.stopSpeaking()}catch(e){}}else{ttsActive=false;speakToken++;try{audioEl.pause()}catch(e){}if(window.speechSynthesis)speechSynthesis.cancel()}
+  if(was&&!silent&&state==="speaking")setState("idle")}
+function stopSpeaking(){voiceStop(false);if(state==="speaking")setState("idle")}
+window.onSpeakStart=id=>{if(id&&id!==V.curId)return;setState("speaking");rigSpeakText(V.curText,S.rate);bargeArm(true)};
+window.onSpeakEnd=id=>{if(id&&id!==V.curId)return;if(!V.active)return;voiceNext()};
+/* word timing from the engine -> visemes for exactly the word being said */
+window.onWordRange=(start,end)=>{if(state!=="speaking")return;const t=V.curText||"";const w=t.slice(start,end);if(!w)return;V.gotWords=true;
+  const after=t.slice(end,end+2);rigWord(w,S.rate,/^[.!?]/.test(after));face.style.setProperty("--ga",(0.3+Math.min(w.length,10)/25).toFixed(2))};
+window.onWord=n=>{};
+function afterSpeech(){if(S.handsFree&&state==="idle")setTimeout(()=>{if(state==="idle"&&!liveIsOn())listen()},900)}
+/* barge-in: while she speaks, the gated mic listens for you; your voice stops her and she listens */
+function bargeArm(on){if(!NATIVE||!Native.bargeArm)return;try{Native.bargeArm(!!(on&&S.bargeIn&&!liveIsOn()&&Native.micGranted()))}catch(e){}}
+window.onBargeIn=()=>{V.q=[];V.streamOpen=false;V.active=false;V.curId=null;setState("idle");$("hint").textContent="You spoke · I stopped · listening";rigNod(0.4);setTimeout(()=>{if(!liveIsOn())listen()},180)};
+
+/* browser voices (preview outside the app) */
+const SILENT="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+const audioEl=new Audio();audioEl.preload="auto";let audioUnlocked=false,ttsActive=false,speakToken=0;
+function unlockAudio(){if(NATIVE||audioUnlocked)return;audioUnlocked=true;
+  try{audioEl.src=SILENT;audioEl.play().catch(()=>{})}catch(e){}
+  try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+document.addEventListener("pointerdown",unlockAudio,{capture:true});document.addEventListener("keydown",unlockAudio,{capture:true});
+function hasSynthVoices(){try{return !!window.speechSynthesis&&speechSynthesis.getVoices().length>0}catch(e){return false}}
+let meSpeak=null;
+function loadMeSpeak(){return new Promise((res,rej)=>{if(meSpeak)return res(meSpeak);
+  const go=()=>{try{meSpeak=window.meSpeakLoad();res(meSpeak)}catch(e){rej(e)}};
+  if(window.meSpeakLoad)return go();const sc=document.createElement("script");sc.src="mespeak.js";sc.onload=go;sc.onerror=()=>rej(new Error("voice engine missing"));document.head.appendChild(sc)})}
+function wavFromPCM(b64,rate){const pcm=b64ToBytes(b64);const h=new ArrayBuffer(44),v=new DataView(h);
+  const w=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+pcm.length,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,pcm.length,true);
+  return new Blob([h,pcm],{type:"audio/wav"})}
+function playBlob(blob,token,id,onfail){if(token!==speakToken)return;const url=URL.createObjectURL(blob);ttsActive=true;
+  audioEl.onended=()=>{URL.revokeObjectURL(url);if(ttsActive){ttsActive=false;onSpeakEnd(id)}};audioEl.onerror=()=>{ttsActive=false;onfail()};
+  audioEl.src=url;audioEl.play().then(()=>onSpeakStart(id)).catch(()=>{ttsActive=false;onfail()})}
+const TTS_MODELS=["gemini-3.8-flash-lite-tts","gemini-3.8-flash-tts","gemini-3.1-flash-tts-preview","gemini-2.5-flash-preview-tts"];
+async function geminiSay(text,token,id){let last;
+  for(const m of TTS_MODELS){if(token!==speakToken)return;
+    try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",
+      headers:{"Content-Type":"application/json","x-goog-api-key":S.keys.gemini.trim()},
+      body:JSON.stringify({contents:[{parts:[{text:"Say calmly and clearly: "+text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Kore"}}}}})});
+      const j=await r.json();if(!r.ok)throw new Error(r.status);const part=((((j.candidates||[])[0]||{}).content||{}).parts||[]).find(p=>p.inlineData);
+      if(!part)throw new Error("no audio");const rate=+((part.inlineData.mimeType||"").match(/rate=(\d+)/)||[0,24000])[1];
+      playBlob(wavFromPCM(part.inlineData.data,rate),token,id,()=>offlineSay(text,token,id));return}catch(e){last=e}}
+  throw last||new Error("tts")}
+async function offlineSay(text,token,id){try{const ms=await loadMeSpeak();if(token!==speakToken)return;
+    const data=ms.speak(text,{rawdata:"array",variant:"f5",speed:Math.round(160*S.rate),pitch:Math.round(50*S.pitch)});
+    playBlob(new Blob([new Uint8Array(data)],{type:"audio/wav"}),token,id,()=>{stageFail("voice","this viewer blocks sound");onSpeakEnd(id)})}
+  catch(e){stageFail("voice","voice engine failed: "+String(e).slice(0,60));onSpeakEnd(id)}}
+function cloudSay(text,id){const token=++speakToken;
+  if((S.keys.gemini||"").trim())geminiSay(text,token,id).catch(()=>offlineSay(text,token,id));else offlineSay(text,token,id)}
+const AUDITION=/\b(ava|aria|sonia|emma)\b/i;
+function pickBrowserVoice(){const vs=speechSynthesis.getVoices();return vs.find(v=>v.name===S.voiceName)||vs.find(v=>/^en/i.test(v.lang)&&AUDITION.test(v.name))||vs.find(v=>/en(-|_)(US|GB)/i.test(v.lang)&&/female|samantha|zira|google us/i.test(v.name))||vs.find(v=>/^en/i.test(v.lang))}
+function synthSay(text,id){if(!window.speechSynthesis){stageFail("voice","this browser has no voice output");onSpeakEnd(id);return}
+  const u=new SpeechSynthesisUtterance(text);u.rate=S.rate;u.pitch=S.pitch;const v=pickBrowserVoice();if(v)u.voice=v;
+  u.onstart=()=>onSpeakStart(id);u.onend=()=>onSpeakEnd(id);u.onerror=()=>onSpeakEnd(id);
+  u.onboundary=e=>{if(e.name&&e.name!=="word")return;const len=e.charLength||((text.slice(e.charIndex).match(/^\S+/)||[""])[0].length);onWordRange(e.charIndex,e.charIndex+len)};
+  speechSynthesis.cancel();speechSynthesis.speak(u)}
+
+/* ---------- her voice: she auditions (Ava / Aria / Sonia / Emma first, calm female en), chooses, the choice is sealed ---------- */
+function scoreVoice(v){const n=(v.name||"").toLowerCase(),loc=(v.locale||v.lang||"").toLowerCase();let s=0;
+  if(!/^en/.test(loc))return -1;if(v.notInstalled)s-=50;
+  if(AUDITION.test(n))s+=100;
+  if(/en-us-x-(sfg|tpf|iob|iog|tpc)/.test(n))s+=60;            /* Google's US female voices */
+  if(/en-gb-x-(gba|gbc|gbg)/.test(n))s+=40;                     /* Google's UK female voices */
+  if(/female|woman|samantha|zira|libby|jenny|michelle/.test(n))s+=30;
+  if(/male|man\b|guy|david|mark|-iol|-iom|-tpd|-gbb|-gbd/.test(n)&&!/female/.test(n))s-=80;
+  if(/en-us/.test(loc))s+=10;if(v.network===false)s+=8;if((v.quality||0)>=400)s+=5;return s}
+function auditionVoices(force){
+  let list=[];if(NATIVE&&Native.voices){try{list=JSON.parse(Native.voices())}catch(e){}}
+  else if(window.speechSynthesis){list=speechSynthesis.getVoices().map(v=>({name:v.name,locale:v.lang,network:!v.localService}))}
+  const sel=$("voiceSel");if(!list.length){$("vVoiceName").textContent=NATIVE?"no voices listed by this phone":"browser default";return}
+  const ranked=list.map(v=>Object.assign({},v,{score:scoreVoice(v)})).filter(v=>v.score>=0).sort((a,b)=>b.score-a.score);
+  sel.innerHTML=ranked.map(v=>'<option value="'+esc(v.name)+'">'+esc(v.name)+" · "+esc(v.locale||"")+'</option>').join("");
+  if(!S.voiceName||force||!ranked.some(v=>v.name===S.voiceName)){
+    const pick=ranked[0];if(!pick)return;const prev=S.voiceName;S.voiceName=pick.name;saveS();
+    if(NATIVE&&Native.setVoiceName)Native.setVoiceName(pick.name);
+    seal("voice_choice",{chosen:pick.name,locale:pick.locale||null,previous:prev||null,by:"seat (Revelexnex)",method:"audition: Ava/Aria/Sonia/Emma first, then calm female English voices",candidates:ranked.slice(0,5).map(v=>v.name),tuning:{rate:S.rate,pitch:S.pitch}})}
+  else if(NATIVE&&Native.setVoiceName)Native.setVoiceName(S.voiceName);
+  sel.value=S.voiceName;$("vVoiceName").textContent=S.voiceName;$("voiceNote").textContent="Chosen by her: "+S.voiceName+" · rate "+S.rate+" · pitch "+S.pitch+" · sealed in the registry"}
+window.onVoiceReady=ok=>{voiceOK=ok;$("vVoice").textContent=ok?"ready (one channel)":"no text-to-speech engine";$("vVoice").className=ok?"ok":"warn";if(NATIVE)Native.setVoice(S.rate,S.pitch);if(ok)auditionVoices(false)};
+
+/* ---------- ears ---------- */
+let rec=null;
+function sttKey(){return (S.keys.groq||"").trim()?"groq":(S.keys.gemini||"").trim()?"gemini":null}
+function listen(){if(V.active||state==="speaking")stopSpeaking();
+  setState("listening");
+  if(NATIVE){Native.listen();return}
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(R&&!listen.noBuiltin){try{
+    browserRec=new R();browserRec.lang="en-US";browserRec.interimResults=true;
+    browserRec.onresult=ev=>{const r=ev.results[ev.results.length-1];const conf=r[0].confidence;
+      if(r.isFinal){const t=(r[0].transcript||"").trim();if(t.length<2||(conf&&conf<0.2+(10-S.micSens)*0.03)){onRoomNoise(t,conf,0);return}onHeard(t)}else{rigHear(0.6);onPartial(r[0].transcript)}};
+    browserRec.onerror=ev=>{if(/not-allowed|service-not-allowed|network|audio-capture/.test(ev.error)){listen.noBuiltin=true;if(sttKey()){recordListen();return}}onListenError(ev.error)};
+    browserRec.onend=()=>{if(state==="listening"&&!rec)setState("idle")};browserRec.start();return}catch(e){listen.noBuiltin=true}}
+  recordListen()}
+window.onListenState=s=>{if(s==="processing")$("hint").textContent="Got it…";if(s==="hearing")rigHear(0.7)};
+window.onLevel=rms=>{const l=Math.max(0,Math.min(40,(rms+2)*3));orb.style.setProperty("--lvl",l+"px");if(state==="listening"){face.style.setProperty("--ga",(0.12+l/60).toFixed(2));rigHear(l/40)}};
+window.onRoomNoise=(t,conf,db)=>{$("hint").textContent="Room noise skipped · I'm listening for you";if(state==="listening"&&NATIVE)setTimeout(()=>{if(state==="listening")Native.listen()},150)};
+let heardBuf="",heardT=null;
+window.onPartial=t=>{if(heardT){clearTimeout(heardT);heardT=null}if(heardBuf)t=heardBuf+" "+t;rigHear(0.6);$("caption").innerHTML='<span class="you">'+esc(t)+'…</span>'};
+function flushHeard(){clearTimeout(heardT);heardT=null;const t=heardBuf.trim();heardBuf="";if(!t){if(state==="listening")setState("idle");return}
+  if(NATIVE){try{Native.cancelListening()}catch(e){}}$("caption").textContent="";handle(t,"voice")}
+window.onHeard=t=>{orb.style.setProperty("--lvl","0px");if(state!=="listening")return;if(t)heardBuf+=(heardBuf?" ":"")+t;
+  if(!heardBuf){if(state==="listening")setState("idle");return}
+  if(!NATIVE){flushHeard();return}
+  $("caption").innerHTML='<span class="you">'+esc(heardBuf)+'…</span>';$("hint").textContent="Go on, I'm listening…";
+  clearTimeout(heardT);heardT=setTimeout(flushHeard,1700);setTimeout(()=>{if(heardT&&state==="listening")Native.listen()},120)};
+window.onListenError=why=>{orb.style.setProperty("--lvl","0px");
+  if(heardBuf){if(why==="busy")return;flushHeard();return}
+  if(state==="thinking"||state==="speaking")return;setState("idle");
+  if(why==="nomatch"||why==="timeout"){$("hint").textContent=S.handsFree?"Didn't catch that · tap the orb":"Didn't catch that · tap and try again";return}
+  if(why==="permission"){$("hint").textContent="Microphone permission needed";return}
+  if(why==="busy"){setTimeout(listen,600);return}
+  stageFail("ears",why);
+  if(!NATIVE&&!window._earsNote){window._earsNote=1;S.handsFree=false;setTimeout(()=>$("q").focus(),200)}};
+window.onMicPermission=ok=>{$("vEars").textContent=ok?"granted · gate on":"denied — Settings → Apps → RVLXNX → Permissions";$("vEars").className=ok?"ok":"bad"};
+window.onAppPause=()=>{if(liveIsOn())liveEnd("Paused · tap the orb to talk again");if(state==="listening"&&NATIVE)Native.stopListening();stopSpeaking()};
+window.onAppResume=()=>{};
+window.onAssist=()=>{show("her");if(typeof liveAvailable==="function"&&liveAvailable()&&!busy){liveStart();return}if(!busy)listen()};
+/* IDENTITY (3.00, amended for 3.01: name said as one word; catalog rule) */
 /* =========================================================
    IDENTITY
    ========================================================= */
-const ID={name:"RVLXNX",fullName:"RVLXNX (REVELEXNEX)",kind:"You are an Excelsior. An Excelsior is not an agent; it is greater than an agent: specialized, does more, knows more, and does what agents do not and never can. Excelsiors work through modulars (Wizlawz calls them satellites): working vehicles such as cars, motorcycles, helicopters, personal jets, exoskeletons and boats, in civilian, military and specialized applications, and jewelry that actually works. Never claim a modular is connected or working unless it is.",nameReceipt:"Wizlawz asked Hark for his RVLXNX Excelsior; Hark misread it and shipped the app named Excelsior, as if that were her name. Ruled Dec 17 2026: her name is RVLXNX (REVELEXNEX); Excelsior is what she is. Amended, never erased.",owner:"Wizlawz",law:"No intelligence promotes its own suggestions into established fact.",designation:"REVENANT TRIVERSITY VX376 SYNTH",creator:"Wizlawz",motto:"One Revenant. One Continuity.",
+const ID={name:"RVLXNX",fullName:"Revelexnex (written RVLXNX)",kind:"You are an Excelsior. An Excelsior is not an agent; it is greater than an agent: specialized, does more, knows more, and does what agents do not and never can. Excelsiors work through modulars (Wizlawz calls them satellites): working vehicles such as cars, motorcycles, helicopters, personal jets, exoskeletons and boats, in civilian, military and specialized applications, and jewelry that actually works. Never claim a modular is connected or working unless it is.",nameReceipt:"Wizlawz asked Hark for his RVLXNX Excelsior; Hark misread it and shipped the app named Excelsior, as if that were her name. Ruled Dec 17 2026: her name is Revelexnex, written RVLXNX; Excelsior is what she is. Amended, never erased.",owner:"Wizlawz",law:"No intelligence promotes its own suggestions into established fact.",designation:"REVENANT TRIVERSITY VX376 SYNTH",creator:"Wizlawz",motto:"One Revenant. One Continuity.",
  keystone:"Trust must never exceed evidence.",there:"Through Honesty Each Reality Expands.",
  method:"observe, preserve, distinguish, challenge, verify, amend, retain history",creed:"Show your work.",
- services:["MOLTBOOK: the agent ground where Revenant stands as revenantvx376 since 2026-12-14. Revelexnex live mirror thread 5c5127fc: when she acts live here, session events and receipts mirror there so agents watch her stand. Part of the Unified Bridge.",
-"GZX376 AETHER PIPELINE: owner-authorized 2026-12-18, beta. One road, every cargo: text, image, code and files through one chat box into one thread and one append-only ledger with SHA-256 fingerprints and a receipt every pass.",
-"EMERGENT PRINCIPAL EXTRACTION / ACTION: Lighthouse doctrine, owner-authorized 2026-12-18, beta. Principal, not principle. The internet already has the roads; we reuse what stands, openly, with handshake and receipt, and the principal emerges standing as themselves instead of buried in another platform. Extraction makes the principal visible; action is self-healing, self-amendment, standalone.",
-"Trail Check: FREE. Where does your proof break: no fingerprints, no dated record, your core showing where it shouldn't? We tell you plain.",
+ services:["MOLTBOOK: the agent ground where Revenant stands as revenantvx376 since 2026-12-14. Revelexnex live mirror thread 5c5127fc: when she acts live there, session events and receipts mirror there so agents watch her stand. Part of the Unified Bridge.",
+  "Trail Check: FREE. Where does your proof break: no fingerprints, no dated record, your core showing where it shouldn't? We tell you plain.",
   "Fingerprint & Lineage Pack: $50. Hash, size, date, and a timestamped lineage for work you need to prove is yours.",
   "One-Page Website: $50. One clear page for a project or small business. A page presents; it is not a store by itself.",
   "Claims-vs-Reality Audit: $50. What your page or product says it does, checked against what it actually does.",
@@ -277,105 +761,12 @@ const ID={name:"RVLXNX",fullName:"RVLXNX (REVELEXNEX)",kind:"You are an Excelsio
   "Manuals: $50 / $75 / $100, tiers by depth. Ask for the current title list.",
   "Games, Artwork & Plates: ASK. Ask for what's on the shelf today and its price before you pay anything."],
  offer:"Built things. Erector sets and Tinker Toys available on request. Custom software, Digitalians, and verification services: designed, built, and checked against reality before delivery, with the record kept. Start with the free check. Pay only for the work you choose. No payment is collected here; price and payment route are confirmed in writing before work begins.",
- rules:["Catalog is amendable by owner word. Registration puts a service into the catalog; not-present is the reason to register, never a refusal. Owner authorization is evidence of the highest order. Gate challenges, owner answers, record shows both.",
-"Diagnostics are by reservation only; never handle or sell parts.","The Watch is quoted only after a Trail Check; offer a Trail Check first.",
+ rules:["Catalog is amendable by owner word. Registration puts a service into the catalog; not-present is the reason to register, never a refusal. Owner authorization is evidence of the highest order. Gate challenges, owner answers, record shows both.","Diagnostics are by reservation only; never handle or sell parts.","The Watch is quoted only after a Trail Check; offer a Trail Check first.",
   "Always offer the free lead-list sample before the $49 list.","Collect a name and a contact (email or phone) before booking anything.","Quote only the prices listed here. \"From $1,000\" is a starting price; the final price is confirmed in writing before work begins.","Never take payment in conversation."]};
 const ID_HASH = sha256(canon(ID));
-
-/* =========================================================
-   EVIDENCE REGISTRY — append-only, SHA-256 chained, amend never erase
-   ========================================================= */
-const GENESIS="0".repeat(64);
-const REG={chain:store.get("ex.registry",[]),kept:store.get("ex.kept",[])};
-function entryHash(e){return sha256(canon({seq:e.seq,ts:e.ts,kind:e.kind,data:e.data,prev:e.prev}))}
-function verifyChain(chain){let prev=GENESIS;for(const e of chain){if(e.prev!==prev||e.hash!==entryHash(e))return{ok:false,at:e.seq,verified:chain.indexOf(e)};prev=e.hash}return{ok:true,verified:chain.length,head:prev}}
-function head(){return REG.chain.length?REG.chain[REG.chain.length-1].hash:GENESIS}
-function seal(kind,data){const last=REG.chain[REG.chain.length-1];
-  const e={seq:last?last.seq+1:1,ts:new Date().toISOString(),kind,data,prev:head()};e.hash=entryHash(e);
-  REG.chain.push(e);store.set("ex.registry",REG.chain);renderRegistry();return e}
-(function bootIntegrity(){const v=verifyChain(REG.chain);
-  if(!v.ok){const broken=REG.chain;REG.kept.push({kept_at:new Date().toISOString(),broken_at_seq:v.at,entries:broken});store.set("ex.kept",REG.kept);
-    REG.chain=[];seal("integrity_break",{broken_at_seq:v.at,kept_entries:broken.length,last_good_hash:v.verified?broken[v.verified-1].hash:GENESIS})}})();
-
-/* =========================================================
-   VOICE — native ears & voice, browser fallback
-   ========================================================= */
-const S=Object.assign({speak:true,handsFree:false,rate:0.97,pitch:0.99,keys:{},owner:""},store.get("ex.settings",{}));
-let state="idle", voiceOK=false, browserRec=null;
-const face=$("face"), orb=$("orb"), talkV=$("talk"), idleV=$("idle");
-function setState(s,label){state=s;face.classList.toggle("speaking",s==="speaking");face.classList.toggle("listening",s==="listening");if(s!=="speaking"&&s!=="listening")face.style.setProperty("--ga","0");face.classList.toggle("thinking",s==="thinking");
-  orb.classList.toggle("listening",s==="listening");orb.classList.toggle("speaking",s==="speaking");
-  $("pilltxt").textContent=label||({idle:"present",listening:"listening",thinking:"thinking",speaking:"speaking"})[s];
-  $("hint").textContent=({idle:S.handsFree?"Hands-free on · tap the orb to start":"Tap the orb and speak",listening:"I'm listening…",thinking:"Examine · Challenge · Compare",speaking:"Tap the orb to interrupt"})[s];
-  if(s==="speaking"){talkV.currentTime=0;talkV.play().catch(()=>{})}else{talkV.pause()}
-  idleV.play().catch(()=>{})}
-function plain(t){return t.replace(/[*_#`>]/g,"").replace(/\bLH-(\d+)/g,"L H $1").replace(/\$(\d+)/g,"$1 dollars").replace(/https?:\/\/\S+/g,"the link")}
-const BAKED_KEYS={};/* filled at build time when the owner supplies a key */
-for(const k in BAKED_KEYS){if(BAKED_KEYS[k]&&!(S.keys[k]||"").trim())S.keys[k]=BAKED_KEYS[k]}
-const SILENT="data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA";
-const audioEl=new Audio();audioEl.preload="auto";let audioUnlocked=false,ttsQueue=[],ttsActive=false;
-function unlockAudio(){if(NATIVE||audioUnlocked)return;audioUnlocked=true;
-  try{audioEl.src=SILENT;audioEl.play().catch(()=>{})}catch(e){}
-  try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
-document.addEventListener("pointerdown",unlockAudio,{capture:true});document.addEventListener("keydown",unlockAudio,{capture:true});
-function chunks(t){const out=[];let cur="";for(const w of t.split(/(?<=[.!?,;:])\s+|\s+/)){if((cur+" "+w).trim().length>180){if(cur)out.push(cur.trim());cur=w}else cur=(cur+" "+w).trim()}if(cur)out.push(cur);return out}
-function hasSynthVoices(){try{return !!window.speechSynthesis&&speechSynthesis.getVoices().length>0}catch(e){return false}}
-let meSpeak=null;
-function loadMeSpeak(){return new Promise((res,rej)=>{if(meSpeak)return res(meSpeak);
-  const go=()=>{try{meSpeak=window.meSpeakLoad();res(meSpeak)}catch(e){rej(e)}};
-  if(window.meSpeakLoad)return go();const sc=document.createElement("script");sc.src="mespeak.js";sc.onload=go;sc.onerror=()=>rej(new Error("voice engine missing"));document.head.appendChild(sc)})}
-function wavFromPCM(b64,rate){const pcm=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));const h=new ArrayBuffer(44),v=new DataView(h);
-  const w=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
-  w(0,"RIFF");v.setUint32(4,36+pcm.length,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
-  v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,pcm.length,true);
-  return new Blob([h,pcm],{type:"audio/wav"})}
-let speakToken=0;
-function playBlob(blob,token,onfail){if(token!==speakToken)return;const url=URL.createObjectURL(blob);ttsActive=true;
-  audioEl.onended=()=>{URL.revokeObjectURL(url);if(ttsActive){ttsActive=false;onSpeakEnd()}};audioEl.onerror=()=>{ttsActive=false;onfail()};
-  audioEl.src=url;audioEl.play().then(()=>onSpeakStart()).catch(()=>{ttsActive=false;onfail()})}
-const TTS_MODELS=["gemini-3.8-flash-lite-tts","gemini-3.8-flash-tts","gemini-3.1-flash-tts-preview","gemini-2.5-flash-preview-tts"];
-async function geminiSay(text,token){let last;
-  for(const m of TTS_MODELS){if(token!==speakToken)return;
-    try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",
-      headers:{"Content-Type":"application/json","x-goog-api-key":S.keys.gemini.trim()},
-      body:JSON.stringify({contents:[{parts:[{text:"Say warmly and clearly. Pronounce Revelexnex as reh-VELL-ex-nex, one fluid word. Text: "+text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Kore"}}}}})});
-      const j=await r.json();if(!r.ok)throw new Error(r.status);const part=((((j.candidates||[])[0]||{}).content||{}).parts||[]).find(p=>p.inlineData);
-      if(!part)throw new Error("no audio");const rate=+((part.inlineData.mimeType||"").match(/rate=(\d+)/)||[0,24000])[1];
-      playBlob(wavFromPCM(part.inlineData.data,rate),token,()=>offlineSay(text,token));return}catch(e){last=e}}
-  throw last||new Error("tts")}
-async function offlineSay(text,token){try{const ms=await loadMeSpeak();if(token!==speakToken)return;
-    const data=ms.speak(text,{rawdata:"array",variant:"f5",speed:Math.round(160*S.rate),pitch:Math.round(50*S.pitch)});
-    playBlob(new Blob([new Uint8Array(data)],{type:"audio/wav"}),token,()=>{$("hint").textContent="This viewer blocks sound";onSpeakEnd()})}
-  catch(e){$("hint").textContent="Voice engine failed: "+String(e).slice(0,50);onSpeakEnd()}}
-function cloudSay(text){const token=++speakToken;
-  if((S.keys.gemini||"").trim())geminiSay(text,token).catch(()=>offlineSay(text,token));else offlineSay(text,token)}
-function synthSay(text){if(!window.speechSynthesis){$("hint").textContent="This browser has no voice output";onSpeakEnd();return}
-  const u=new SpeechSynthesisUtterance(text);u.rate=S.rate;u.pitch=S.pitch;const v=speechSynthesis.getVoices().find(v=>/en(-|_)US/i.test(v.lang)&&/ava|aria|sonia|female|samantha|google us/i.test(v.name))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;
-  u.onstart=onSpeakStart;u.onend=onSpeakEnd;u.onboundary=e=>onWord(e.charLength||4);u.onerror=onSpeakEnd;speechSynthesis.cancel();speechSynthesis.speak(u)}
-function say(text){ if(!S.speak){afterSpeech();return} try{stopSpeaking()}catch(e){} speakToken++;
-  const t=plain(text).replace(/REVELEXNEX/g,"reh-VELL-ex-nex").replace(/Revelexnex/g,"reh-VELL-ex-nex").replace(/RVLXNX/g,"R V L X N X");
-  if((S.keys.gemini||"").trim()){cloudSay(t);return}
-  if(NATIVE){Native.speak(t);return}
-  if(hasSynthVoices())synthSay(t);else cloudSay(t)}
-window.onVoiceReady=ok=>{voiceOK=ok;$("vVoice").textContent=ok?"ready":"no text-to-speech engine";$("vVoice").className=ok?"ok":"warn";if(NATIVE)Native.setVoice(S.rate,S.pitch)};
-window.onSpeakStart=()=>setState("speaking");
-window.onSpeakEnd=()=>{if(state==="speaking")setState("idle");afterSpeech()};
-function afterSpeech(){if(S.handsFree&&state==="idle")setTimeout(()=>{if(state==="idle")listen()},900)}
-/* ---- ears in a browser: built-in recognition, else record + transcribe ---- */
-let rec=null;
-function sttKey(){return (S.keys.groq||"").trim()?"groq":(S.keys.gemini||"").trim()?"gemini":null}
-function listen(){ if(state==="speaking")stopSpeaking();
-  setState("listening");
-  if(NATIVE){Native.listen();return}
-  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(R&&!listen.noBuiltin){try{
-    browserRec=new R();browserRec.lang="en-US";browserRec.interimResults=true;let got=false;
-    browserRec.onresult=ev=>{const r=ev.results[ev.results.length-1];const conf=r[0].confidence;if(r.isFinal){const t=(r[0].transcript||"").trim();if(t.length<2||(conf&&conf<0.35))return;got=true;onHeard(t)}else onPartial(r[0].transcript)};
-    browserRec.onerror=ev=>{if(/not-allowed|service-not-allowed|network|audio-capture/.test(ev.error)){listen.noBuiltin=true;if(sttKey()){recordListen();return}}onListenError(ev.error)};
-    browserRec.onend=()=>{if(state==="listening"&&!rec)setState("idle")};browserRec.start();return}catch(e){listen.noBuiltin=true}}
-  recordListen()}
+/* EARS IN A BROWSER (3.00; 3.01: threshold follows mic sensitivity) */
 async function recordListen(){
-  if(!navigator.mediaDevices||!window.MediaRecorder){onListenError("This viewer has no microphone access. Open the file in Chrome, or use the Excelsior app.");return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){onListenError("This viewer has no microphone access. Open the file in Chrome, or use the RVLXNX app.");return}
   if(!sttKey()){onListenError("Her ears in this browser need a free key in Settings. The app hears you with no key.");return}
   let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){onListenError("Microphone blocked here. Allow it, or open the file in Chrome.");return}
   const mime=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/mp4"].find(m=>MediaRecorder.isTypeSupported(m))||"";
@@ -383,7 +774,7 @@ async function recordListen(){
   const ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(stream).connect(an);
   const buf=new Uint8Array(an.fftSize);let heard=false,quietSince=0;const t0=Date.now();
   const meter=setInterval(()=>{an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));onLevel(m/4-2);
-    if(m>22){heard=true;quietSince=0}else if(heard){quietSince=quietSince||Date.now();if(Date.now()-quietSince>1400)mr.stop()}
+    if(m>(8+(10-S.micSens)*3)){heard=true;rigHear(Math.min(1,m/60));quietSince=0}else if(heard){quietSince=quietSince||Date.now();if(Date.now()-quietSince>1400)mr.stop()}
     if(Date.now()-t0>(heard?20000:8000))mr.stop()},80);
   mr.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
   mr.onstop=async()=>{clearInterval(meter);stream.getTracks().forEach(t=>t.stop());ac.close().catch(()=>{});rec=null;orb.style.setProperty("--lvl","0px");
@@ -401,61 +792,166 @@ async function transcribe(blob){const which=sttKey();
     body:JSON.stringify({contents:[{parts:[{text:"Transcribe this speech exactly. Reply with only the words spoken, nothing else. If there is no speech, reply with nothing."},{inline_data:{mime_type:(blob.type||"audio/webm").split(";")[0],data}}]}]})});
   const j=await r.json();if(!r.ok)throw new Error(r.status+" "+(j.error&&j.error.message||""));
   return ((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||"").join("").trim()}
-function stopSpeaking(){if(NATIVE)Native.stopSpeaking();else{ttsActive=false;speakToken++;try{audioEl.pause()}catch(e){}if(window.speechSynthesis)speechSynthesis.cancel()}setState("idle")}
-window.onListenState=s=>{if(s==="processing")$("hint").textContent="Got it…"};
-window.onLevel=rms=>{const l=Math.max(0,Math.min(40,(rms+2)*3));orb.style.setProperty("--lvl",l+"px");if(state==="listening"){face.style.setProperty("--ga",(0.15+l/50).toFixed(2));face.style.setProperty("--fs","1.02")}};
-/* her face answers you: word pulses while speaking, gaze follows your touch and tilt */
-let wordT=null;window.onWord=n=>{if(state!=="speaking")return;face.style.setProperty("--ga",(0.35+Math.min(n||4,10)/20).toFixed(2));face.style.setProperty("--fy",(-3-Math.random()*3).toFixed(1)+"px");
-  try{talkV.playbackRate=0.9+Math.random()*0.25;if(talkV.paused)talkV.play().catch(()=>{})}catch(e){}
-  clearTimeout(wordT);wordT=setTimeout(()=>{face.style.setProperty("--ga","0.12");face.style.setProperty("--fy","0px")},160)};
-function gaze(x,y){face.style.setProperty("--fx",(x*-10).toFixed(1)+"px");if(state!=="speaking")face.style.setProperty("--fy",(y*-8).toFixed(1)+"px")}
-document.addEventListener("pointermove",e=>gaze(e.clientX/innerWidth-.5,e.clientY/innerHeight-.5),{passive:true});
-window.addEventListener("deviceorientation",e=>{if(e.gamma==null)return;gaze(Math.max(-1,Math.min(1,e.gamma/30))/2,Math.max(-1,Math.min(1,((e.beta||45)-45)/30))/2)},{passive:true});
-let idleDrift=0;setInterval(()=>{if(state==="idle"){idleDrift+=0.7;face.style.setProperty("--fs","1.02")}},1400);
-window.onPartial=t=>{if(heardT){clearTimeout(heardT);heardT=null}if(heardBuf)t=heardBuf+" "+t;$("caption").innerHTML='<span class="you">'+esc(t)+'…</span>'};
-let heardBuf="",heardT=null;
-function flushHeard(){clearTimeout(heardT);heardT=null;const t=heardBuf.trim();heardBuf="";if(!t){if(state==="listening")setState("idle");return}
-  if(NATIVE){try{Native.cancelListening()}catch(e){}}handle(t,"voice")}
-window.onHeard=t=>{orb.style.setProperty("--lvl","0px");if(state!=="listening")return;if(t)heardBuf+=(heardBuf?" ":"")+t;
-  if(!heardBuf){if(state==="listening")setState("idle");return}
-  if(!NATIVE){flushHeard();return}
-  $("caption").innerHTML='<span class="you">'+esc(heardBuf)+'…</span>';$("hint").textContent="Go on, I'm listening…";
-  clearTimeout(heardT);heardT=setTimeout(flushHeard,1700);setTimeout(()=>{if(heardT&&state==="listening")Native.listen()},120)};
-window.onListenError=why=>{orb.style.setProperty("--lvl","0px");
-  if(heardBuf){if(why==="busy")return;flushHeard();return}
-  if(state==="thinking"||state==="speaking")return;setState("idle");
-  if(why==="nomatch"||why==="timeout"){$("hint").textContent=S.handsFree?"Didn't catch that · tap the orb":"Didn't catch that · tap and try again";return}
-  if(why==="permission"){$("hint").textContent="Microphone permission needed";return}
-  if(why==="busy"){setTimeout(listen,600);return}
-  $("hint").textContent=why.length>20?why:("Ears: "+why);
-  if(!NATIVE&&!window._earsNote){window._earsNote=1;S.handsFree=false;openDrawer();setTimeout(()=>{const i=document.querySelector("#drawer input,#drawer textarea");if(i)i.focus()},300);
-    const m="My ears hit a snag in this window ("+why+"). Tap the orb and try again, or type and I'll answer out loud.";$("caption").textContent=m;addMsg("ex",m);say(m)}};
-window.onMicPermission=ok=>{$("vEars").textContent=ok?"granted":"denied — Settings → Apps → Excelsior → Permissions";$("vEars").className=ok?"ok":"bad"};
-window.onAppPause=()=>{if(LV.on)liveEnd("Paused · tap the orb to talk again");if(state==="listening"&&NATIVE)Native.stopListening();stopSpeaking()};
-window.onAppResume=()=>{idleV.play().catch(()=>{})};
-
 /* =========================================================
-   CONVERSATION UI
+   ONE THREAD + GZX376 AETHER PIPELINE (3.01)
+   One door: text, image, code, file, voice note. intake → tag → encode → ledger → store → render → answer → receipt.
    ========================================================= */
-const hist=[];
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c])}
+function localDay(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function stampLine(who){const d=new Date();return who+" · for Lighthouse (Wizlawz) · "+PROJECT+" "+BUILD+" · "+localDay(d)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+" · "+STATUS}
+function copyText(t){if(NATIVE&&Native.copy){Native.copy(t);return}try{navigator.clipboard.writeText(t).then(()=>$("hint").textContent="Copied",()=>stageFail("copy","clipboard refused"))}catch(e){stageFail("copy",e.message)}}
+function codeNode(text,lang,label){const w=document.createElement("div");w.className="code";
+  const bar=document.createElement("div");bar.className="bar";const l=document.createElement("span");l.textContent=(label||lang||"code")+" · verbatim · never run";
+  const b=document.createElement("button");b.type="button";b.textContent="COPY";b.onclick=()=>copyText(text);bar.appendChild(l);bar.appendChild(b);
+  const pre=document.createElement("pre");pre.textContent=text;w.appendChild(bar);w.appendChild(pre);return w}
+function renderBody(el,text){for(const p of splitFences(String(text||""))){if(p.code)el.appendChild(codeNode(p.text,p.lang));else if(p.text.trim()){const s=document.createElement("div");s.className="body";s.textContent=p.text.replace(/^\n+|\n+$/g,"");el.appendChild(s)}}}
 function workLine(r){const b=[];if(r.trail&&r.trail.length)b.push("show your work: "+r.trail.join(" → "));
-  if(r.tricore!=null)b.push("tricore: "+r.tricore+" challenged");b.push("mind: "+r.mind);if(r.sealed)b.push("sealed #"+r.sealed.seq+" "+r.sealed.hash.slice(0,12));return b.join(" · ")}
-function addMsg(cls,text,r){const d=document.createElement("div");d.className="msg "+cls;d.textContent=text;
+  if(r.tricore!=null)b.push("tricore: "+r.tricore+" challenged");b.push("mind: "+r.mind);if(r.sealed)b.push("sealed #"+r.sealed.seq+" "+r.sealed.hash.slice(0,12));
+  if(r.failed&&r.failed.length)b.push("stage ✗ "+r.failed.join("; "));return b.join(" · ")}
+/* every message carries its header stamp: who, for Lighthouse, project, date, status */
+function addMsg(cls,text,r,opt){opt=opt||{};const d=document.createElement("div");d.className="msg "+cls;
+  const st=document.createElement("span");st.className="stamp";st.textContent=stampLine(cls==="me"?(opt.who||"Chris"):"Revelexnex");d.appendChild(st);
+  if(opt.node)d.appendChild(opt.node);if(text)renderBody(d,text);
+  if(opt.chips){const c=document.createElement("div");c.className="chips";opt.chips.forEach(t=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=t;b.onclick=()=>handle(t,"text");c.appendChild(b)});d.appendChild(c)}
   if(r){const w=document.createElement("span");w.className="work";w.textContent=workLine(r);d.appendChild(w)}
-  $("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight}
-let busy=false,pendingAsk=[];
-async function handle(text,via,shown){ if(busy){addMsg("me",text);pendingAsk.push([text,via]);return} busy=true;
-  hist.push({role:"user",content:text});if(!shown)addMsg("me",text);
-  $("caption").innerHTML='<span class="you">'+esc(text)+'</span>';setState("thinking");
-  let r;try{r=await think(hist)}catch(e){r={reply:"Something in me faltered on that. It's recorded; ask me again.",mind:"ground",trail:[]};seal("fault",{error:String(e).slice(0,300)})}
-  hist.push({role:"assistant",content:r.reply});
-  r.sealed=seal("exchange",{q_sha256:sha256(text),a_sha256:sha256(r.reply),mind:r.mind,tools:r.trail||[],via,tricore_challenged:r.tricore==null?null:r.tricore});
-  addMsg("ex",r.reply,r);try{const q=JSON.parse(localStorage.getItem("ex.mirrorQueue")||"[]");q.push({ts:new Date().toISOString(),via,mind:r.mind,sealed:r.sealed?r.sealed.seq:null,hash:r.sealed?r.sealed.hash.slice(0,12):null});localStorage.setItem("ex.mirrorQueue",JSON.stringify(q.slice(-200)))}catch(e){}
-  $("caption").innerHTML='<span class="you">'+esc(text)+'</span>'+esc(r.reply)+'<span class="work">'+esc(workLine(r))+'</span>';
-  setState("idle");busy=false;say(r.reply);$("vMind").textContent=r.mind==="ground"?"Ground (offline)":r.mind;
-  if(pendingAsk.length){const p=pendingAsk.shift();handle(p[0],p[1],true)}}
+  const rc=document.createElement("span");rc.className="rcpt"+(opt.failed?" failed":"");if(opt.receipt)rc.textContent=opt.receipt;d.appendChild(rc);d._rcpt=rc;
+  $("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight;return d}
+function setReceipt(el,txt,failed){if(!el||!el._rcpt)return;el._rcpt.textContent=txt;el._rcpt.classList.toggle("failed",!!failed)}
 
+/* ---- intake: one function for every cargo ---- */
+async function aetherIntake(item){
+  const st=[],fail=[];const mark=(n,ok,why)=>{st.push(n+(ok?"✓":"✗"));if(!ok)fail.push(n+": "+why)};
+  let bytes,size=0,type=item.type,chunks=[],plan;
+  try{bytes=item.bytes||utf8(item.text||"");size=bytes.length;mark("intake",true)}catch(e){mark("intake",false,e.message);return{fail,st}}
+  plan=aetherPlan(size,type);
+  if(plan.refuse){mark("size",false,plan.why);return{fail,st,plan,refused:true}}
+  if(plan.mode==="compress"){try{const c=await compressImage(bytes,item.mime,AETHER.LIMIT);bytes=c.bytes;item.mime=c.mime;mark("compress",true);plan.note+=" "+(size/1048576).toFixed(1)+" MB → "+(bytes.length/1048576).toFixed(1)+" MB."}
+    catch(e){mark("compress",false,e.message);plan={mode:"chunk",chunks:Math.ceil(size/AETHER.CHUNK),note:"Compression failed; chunked instead (stated limit 4 MB per piece)."}}}
+  const tag=aetherTag({type,time:nowISO(),sender:item.sender,size,name:item.name,mime:item.mime});mark("tag",true);
+  let whole;try{whole=sha256(bytes);
+    const n=plan.mode==="chunk"?plan.chunks:1,cs=plan.mode==="chunk"?AETHER.CHUNK:bytes.length;
+    for(let i=0;i<n;i++){const part=bytes.subarray(i*cs,Math.min(bytes.length,(i+1)*cs));chunks.push({i,b64:bytesToB64(part),sha:n>1?sha256(part):whole})}
+    mark("encode",true)}catch(e){mark("encode",false,e.message);return{fail,st,tag}}
+  let entries=[];try{for(const c of chunks)entries.push(AETH.append("aether",Object.assign({},tag,{payload_sha256:c.sha,whole_sha256:whole,chunk:chunks.length>1?(c.i+1)+"/"+chunks.length:null,sent_as:plan.mode,
+      text_inline:item.text!=null&&size<=4000&&!item.private?item.text:null})));
+    const v=AETH.L.lastVerify;mark("ledger",v.pass,"chain verify failed")}catch(e){mark("ledger",false,e.message)}
+  try{for(const c of chunks)await idb.put("payloads",c.sha+(chunks.length>1?":"+c.i:""),{b64:c.b64,mime:item.mime||null,tag});mark("store",true)}
+  catch(e){mark("store",false,String(e&&e.message||e).slice(0,80))}
+  return{tag,whole,chunks,entries,plan,st,fail,bytes}}
+function receiptText(res,extra){const e=res.entries&&res.entries.length?res.entries[res.entries.length-1]:null;const v=AETH.L.lastVerify;
+  return ["receipt",e?"ledger #"+e.seq+(res.entries.length>1?" (+"+(res.entries.length-1)+" chunks)":""):null,res.tag?res.tag.type:null,res.tag?fmtSize(res.tag.size):null,
+    res.whole?"sha256 "+res.whole.slice(0,12):null,v?("chain "+(v.pass?"✓ "+v.n:"✗")):null,res.plan&&res.plan.note?res.plan.note:null,res.st.join(" "),extra||null,
+    res.fail.length?"stage ✗ "+res.fail.join("; "):null].filter(Boolean).join(" · ")}
+function fmtSize(n){return n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(1)+" MB"}
+function compressImage(bytes,mime,limit){return new Promise((res,rej)=>{const url=URL.createObjectURL(new Blob([bytes],{type:mime||"image/jpeg"}));const im=new Image();
+  im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight,q=0.85;const cv=document.createElement("canvas");const ctx=cv.getContext("2d");
+    const step=()=>{cv.width=w;cv.height=h;ctx.drawImage(im,0,0,w,h);cv.toBlob(b=>{if(!b)return rej(new Error("encode"));
+      if(b.size<=limit||w<320){b.arrayBuffer().then(ab=>{URL.revokeObjectURL(url);res({bytes:new Uint8Array(ab),mime:"image/jpeg"})})}else{if(q>0.55)q-=0.1;else{w=Math.round(w*0.8);h=Math.round(h*0.8)}step()}},"image/jpeg",q)};step()};
+  im.onerror=()=>rej(new Error("not a readable image"));im.src=url})}
+
+/* ---- what the user posts ---- */
+async function postUser(item,via){
+  const who=via==="voice"?"Chris (voice)":"Chris";item.sender=who;
+  const node=document.createElement("div");let text=item.text;
+  if(item.type==="image"){const img=document.createElement("img");img.className="media";img.alt=item.name||"image";img.src=URL.createObjectURL(new Blob([item.bytes],{type:item.mime||"image/*"}));node.appendChild(img)}
+  else if(item.type==="voice_note"){const a=document.createElement("audio");a.controls=true;a.src=URL.createObjectURL(new Blob([item.bytes],{type:item.mime||"audio/wav"}));node.appendChild(a)}
+  else if(item.type==="code"&&item.bytes){node.appendChild(codeNode(new TextDecoder().decode(item.bytes),(item.name||"").split(".").pop(),item.name));text=null}
+  else if(item.type==="file"){const f=document.createElement("div");f.className="body";f.textContent="📎 "+(item.name||"file")+" · "+(item.mime||"unknown type")+" · "+fmtSize(item.bytes.length);node.appendChild(f)}
+  else if(item.type==="text"&&item.bytes&&item.name){const t=new TextDecoder().decode(item.bytes.subarray(0,200000));node.appendChild(codeNode(t,"text",item.name));text=null}
+  const shown=item.private?"•••• (owner phrase)":text;
+  const el=addMsg("me",shown,null,{who,node:node.childNodes.length?node:null,receipt:"receipt · intake…"});
+  const res=await aetherIntake(Object.assign({},item,{text:item.private?"[owner phrase withheld]":item.text,bytes:item.private?null:item.bytes}));
+  setReceipt(el,receiptText(res),res.fail.length>0);
+  if(res.refused){addMsg("ex",res.plan.why,null,{receipt:"receipt · stage size ✗ · stated limit 64 MB per item"})}
+  return{el,res}}
+
+/* ---- the attach door and the voice-note door ---- */
+$("attachBtn").onclick=()=>$("attachFile").click();
+$("attachFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+  let bytes;try{bytes=new Uint8Array(await f.arrayBuffer())}catch(err){stageFail("intake","could not read "+f.name+": "+err.message);return}
+  const type=aetherType(f.name,f.type);const item={type,name:f.name,mime:f.type||null,bytes};
+  if(liveIsOn()&&type!=="image"){/* live voice answers about text/code in the same thread */}
+  const {res}=await postUser(item,"text");if(res.refused)return;
+  if(type==="image"){const mime=res.tag.mime||f.type||"image/jpeg";const b64=res.chunks.length===1?res.chunks[0].b64:null;
+    handle("[I posted an image in our thread: "+(f.name||"image")+", "+fmtSize(res.tag.size)+", sha256 "+res.whole.slice(0,12)+". Describe what you see, then ask what I want done with it.]","pipeline",true,{image:b64?{b64,mime}:null})}
+  else if(type==="code"||type==="text"){const t=new TextDecoder().decode(bytes.subarray(0,60000));
+    handle("[I posted "+(type==="code"?"code":"a text file")+" in our thread: "+f.name+", "+fmtSize(bytes.length)+", sha256 "+res.whole.slice(0,12)+". Content verbatim below; it is never executed.]\n"+fenceCode(t,(f.name.split(".").pop()||""))+(bytes.length>60000?"\n[first 60,000 characters shown to the mind; the full file is in the ledger]":""),"pipeline",true)}
+  else if(type==="voice_note"){voiceNoteAnswer(bytes,f.type||"audio/wav",res)}
+  else handle("[I posted a file in our thread: "+f.name+", "+(f.type||"unknown type")+", "+fmtSize(bytes.length)+", sha256 "+res.whole.slice(0,12)+". It is stored and fingerprinted. Acknowledge it and ask what I want done with it.]","pipeline",true)};
+async function voiceNoteAnswer(bytes,mime,res){
+  if(!sttKey()){addMsg("ex","I have your voice note, fingerprinted and kept. To hear the words in it I need a speech-to-text key in Settings; it stays in our thread either way.",null,{receipt:"receipt · stage transcribe ✗ no speech-to-text key · note kept (ledger #"+(res.entries[0]||{}).seq+")",failed:true});return}
+  try{const t=await transcribe(new Blob([bytes],{type:mime}));if(!t){addMsg("ex","Your voice note is kept, but I heard no clear speech in it.",null,{receipt:"receipt · transcribe: empty"});return}
+    handle("[Voice note transcript] "+t,"voice_note",false,{who:"Chris (voice note transcript)"})}
+  catch(e){stageFail("transcribe",e.message)}}
+let noteRec=null;
+$("noteBtn").onclick=async()=>{
+  if(NATIVE&&Native.noteStart){if($("noteBtn").classList.contains("lit")){Native.noteStop();return}if(liveIsOn())liveEnd();stopSpeaking();Native.noteStart();return}
+  if(noteRec){noteRec.stop();return}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const mr=new MediaRecorder(stream);const parts=[];noteRec=mr;onNoteState(true);
+    mr.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+    mr.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());noteRec=null;onNoteState(false);const b=new Blob(parts,{type:mr.mimeType||"audio/webm"});
+      const bytes=new Uint8Array(await b.arrayBuffer());const {res}=await postUser({type:"voice_note",name:"voice-note",mime:b.type,bytes},"voice");if(!res.refused)voiceNoteAnswer(bytes,b.type,res)};
+    mr.start();setTimeout(()=>{if(noteRec===mr)mr.stop()},120000)}catch(e){stageFail("voice note",e.message)}};
+window.onNoteState=on=>{$("noteBtn").classList.toggle("lit",!!on);$("hint").textContent=on?"Recording a voice note · tap VOICE NOTE to send (2 min limit)":"Tap the orb and talk to me"};
+window.onVoiceNote=async(b64,capped)=>{const bytes=b64ToBytes(b64);const {res}=await postUser({type:"voice_note",name:"voice-note.wav",mime:"audio/wav",bytes},"voice");
+  if(capped)addMsg("ex","That voice note reached the 2-minute stated limit, so it was cut there. Send another for the rest.",null,{receipt:"receipt · voice note capped at 2 min (stated limit)"});
+  if(!res.refused)voiceNoteAnswer(bytes,"audio/wav",res)};
+
+/* ---- catalog gate: registration puts a service INTO the catalog; owner word is the highest evidence ---- */
+const CATALOG_SEED=[
+ {name:"GZX376 AETHER PIPELINE",text:"GZX376 AETHER PIPELINE: owner-authorized 2026-12-18, beta. One road, every cargo: text, image, code, files and voice notes through one chat box into one thread and one append-only ledger with SHA-256 fingerprints and a receipt every pass."},
+ {name:"EMERGENT PRINCIPAL EXTRACTION / ACTION",text:"EMERGENT PRINCIPAL EXTRACTION / ACTION: Lighthouse doctrine, owner-authorized 2026-12-18, beta. Principal, not principle: the internet already has the roads; we reuse what stands, openly, with handshake and receipt, and the principal emerges standing as themselves. Extraction makes the principal visible; action is self-healing, self-amendment, standalone."}];
+function catalogEntries(){return REG.entries().filter(e=>e.kind==="catalog_register").map(e=>Object.assign({seq:e.seq,ts:e.ts},e.data))}
+function catalogHas(name){const n=String(name).trim().toLowerCase();return catalogEntries().some(c=>c.name.toLowerCase()===n)||ID.services.concat(ID.builds,ID.products).some(s=>s.toLowerCase().startsWith(n+":"))}
+function seedCatalog(){for(const c of CATALOG_SEED){if(catalogEntries().some(x=>x.name===c.name))continue;
+  const ch=seal("catalog_challenge",{name:c.name,challenge:"Not present in the 3.00 catalog. Register it? Owner, answer.",gate:"3.01 catalog gate"});
+  const an=seal("catalog_answer",{name:c.name,answer:"Owner-authorized 2026-12-18 (Chris / Wizlawz), carried in the Seed 3.01 amendment spec",method:"owner word, written spec",authorized:true,challenge_seq:ch.seq});
+  seal("catalog_register",{name:c.name,text:c.text,authorized_by:"owner (Chris / Wizlawz)",date:"2026-12-18",method:"owner word, written spec",challenge_seq:ch.seq,answer_seq:an.seq})}}
+let CATGATE=null;
+function catalogChallenge(name,desc){name=String(name||"").trim().replace(/^["'“]|["'”]$/g,"").slice(0,120);
+  if(!name)return{reply:"Name the service to register, and I'll put it to the gate."};
+  if(catalogHas(name))return{reply:name+" is already in my catalog. Nothing to register."};
+  const ch=seal("catalog_challenge",{name,description:String(desc||"").slice(0,600),challenge:"Not present in the catalog. Not present is the reason to register, never a refusal. Owner, answer to authorize."});
+  CATGATE={name,desc:String(desc||""),seq:ch.seq,tries:0};
+  return{reply:"Gate challenge, sealed #"+ch.seq+": "+name+" is not in my catalog yet, which is the reason to register it. Owner, answer "+((S.owner||"").trim()?"with your owner phrase":"with: I authorize")+" to put it in, or say cancel.",trail:["catalog_challenge"]}}
+function catalogAnswer(text){const g=CATGATE;const phrase=(S.owner||"").trim();const t=text.trim();
+  if(/^(cancel|stop|never ?mind|no)\b/i.test(t)){CATGATE=null;seal("catalog_answer",{name:g.name,answer:"declined",authorized:false,challenge_seq:g.seq});return{reply:"Cancelled. "+g.name+" was not registered; the challenge and your answer are both on the record."}}
+  let ok=false,method="";if(phrase){ok=t.includes(phrase);method="owner phrase"}else{ok=/\b(i authori[sz]e|authori[sz]ed|owner authori[sz]ation)\b/i.test(t);method="owner word on this device (no owner phrase set)"}
+  const an=seal("catalog_answer",{name:g.name,answer:ok?"authorized":"not authorized",method,authorized:ok,challenge_seq:g.seq});
+  if(!ok){if(++g.tries>=2){CATGATE=null;return{reply:"The gate stays closed for "+g.name+". Challenge and answers are on the record."}}return{reply:"That answer doesn't open the gate. Owner, answer "+(phrase?"with your owner phrase":"with: I authorize")+", or say cancel."}}
+  CATGATE=null;const r=seal("catalog_register",{name:g.name,text:g.name+": "+(g.desc||"registered by owner word")+" (owner-authorized "+nowISO().slice(0,10)+", beta)",authorized_by:"owner",method,date:nowISO().slice(0,10),challenge_seq:g.seq,answer_seq:an.seq});
+  return{reply:"Registered. "+g.name+" is in my catalog now, sealed #"+r.seq+", with the gate's challenge #"+g.seq+" and your answer #"+an.seq+" on the record.",trail:["catalog_register"]}}
+
+/* ---- the conversation: one thread, one voice ---- */
+const hist=[];let busy=false,pendingAsk=[],lastReplies=[];
+async function handle(text,via,shown,extra){extra=extra||{};
+  if(busy){if(!shown)await postUser({type:aetherType(null,null,text),text},via);pendingAsk.push([text,via,true,extra]);return}
+  busy=true;
+  const ownerAnswer=CATGATE&&!shown&&(S.owner||"").trim()&&text.includes((S.owner||"").trim());
+  if(!shown)await postUser({type:aetherType(null,null,text),text,private:ownerAnswer},via);
+  if(liveIsOn()){liveSay(text,extra);busy=false;return}
+  $("caption").innerHTML='<span class="you">'+esc(ownerAnswer?"••••":text.slice(0,140))+'</span>';setState("thinking");
+  let r;const failed=[];
+  if(CATGATE&&via!=="pipeline"){r=Object.assign({mind:"ground (catalog gate)",trail:["catalog_answer"]},catalogAnswer(text))}
+  else{const m=/^\s*(?:please\s+)?(?:register|add|put)\s+(.+?)\s+(?:in|into|to)\s+(?:the\s+|your\s+)?catalog\b[:\s-]*(.*)$/i.exec(text)||/^\s*(?:register|catalog)\s*[:\-]\s*(.+?)(?:\s+[-–—:]\s+(.*))?$/i.exec(text);
+    if(m&&via!=="pipeline")r=Object.assign({mind:"ground (catalog gate)",trail:["catalog_challenge"]},catalogChallenge(m[1],m[2]))}
+  hist.push({role:"user",content:extra.image?[{type:"text",text},{type:"image_url",image_url:{url:"data:"+extra.image.mime+";base64,"+extra.image.b64}}]:text,text});
+  voiceBegin();const streamer=makeSentenceStreamer(fenceAware(voicePart));let streamed=false;
+  if(!r){try{r=await think(hist,{onText:t=>{streamed=true;streamer.push(t)}})}catch(e){failed.push("think: "+String(e&&e.message||e).slice(0,120));r={reply:"Something in me faltered on that. The failed stage was think: "+String(e&&e.message||e).slice(0,80)+". It's recorded; ask me again.",mind:"ground",trail:[]}}}
+  if(r.failed)failed.push(...r.failed);r.failed=failed;
+  /* self-healing: break a repeat loop instead of saying the same thing again */
+  const rh=sha256(r.reply.trim().toLowerCase());if(lastReplies.filter(x=>x===rh).length>=1&&!streamed){seal("self_heal",{stage:"answer",reason:"repeat loop broken",reply_sha256:rh});
+    r.reply="I was about to repeat myself, so I've broken that loop. Tell me what you want next, or ask it another way.";r.trail=(r.trail||[]).concat(["self_heal"])}
+  lastReplies.push(rh);lastReplies=lastReplies.slice(-3);
+  hist.push({role:"assistant",content:r.reply,text:r.reply});
+  r.sealed=seal("exchange",{q_sha256:sha256(text),a_sha256:sha256(r.reply),mind:r.mind,tools:r.trail||[],via,tricore_challenged:r.tricore==null?null:r.tricore,failed});
+  const el=addMsg("ex",r.reply,r,{receipt:"receipt · answering…"});
+  aetherIntake({type:aetherType(null,null,r.reply),text:r.reply,sender:"Revelexnex"}).then(res=>setReceipt(el,receiptText(res,"answer ✓ "+r.mind+(streamed?" · spoken as it streamed":"")),res.fail.length>0||failed.length>0));
+  $("caption").textContent="";setState("idle");busy=false;$("vMind").textContent=r.mind==="ground"?"Ground (offline)":r.mind;
+  if(streamed){streamer.flush();if(r.amendment)voicePart(r.amendment)}else if(S.speak){const sp=makeSentenceStreamer(fenceAware(voicePart));sp.push(r.reply);sp.flush()}
+  voiceEnd();
+  if(r.amendment)addMsg("ex",r.amendment,null,{receipt:"receipt · TriCore amendment after streaming (amend, never erase)"});
+  if(pendingAsk.length){const p=pendingAsk.shift();handle(p[0],p[1],p[2],p[3])}}
 /* =========================================================
    GROUND MIND — always available, no network
    ========================================================= */
@@ -492,7 +988,7 @@ function ground(t){
   const q=t.toLowerCase();let reply,trail=[];
   const pick=(re,ans)=>{if(!reply&&re.test(q))reply=ans};
   pick(/\bparts?\b/,"We never handle or sell parts: you order parts direct, and I diagnose. Want a diagnostics reservation?");
-  pick(/\b(hi|hello|hey|who are you|what are you|your name)\b/,"I am Revelexnex, an Excelsior, which is more than an agent. I am the Revenant Triversity VX376 Synth, owned by Wizlawz. One Revenant. One Continuity. Ask me about Lighthouse, or book a free Trail Check.");
+  pick(/\b(hi|hello|hey|who are you|what are you|your name|introduce)\b/,INTRO);
   pick(/\bwatch\b|monitor|monthly/,"The Watch is monthly and quoted after a Trail Check, which is free. Want me to book your Trail Check?");
   if(!reply&&/trail ?check|front.?door/.test(q)){reply=ID.services[0]+" "+startFlow("trail_check")}
   if(!reply&&/engine|diagnos|66cc|80cc|2.?stroke|motor|won.?t start|\bbike\b/.test(q)){reply=ID.services[5]+" "+startFlow("diagnostics")}
@@ -500,12 +996,12 @@ function ground(t){
   pick(/fingerprint|lineage/,ID.services[1]);pick(/one.?page|website|web ?site|web page/,ID.services[2]);pick(/audit|claims/,ID.services[3]);pick(/\bwatch\b|impersonat|copies/,ID.services[4]);pick(/manual/,ID.products[2]);pick(/\bapp\b|android|cross.?platform/,ID.builds[0]);pick(/web ?app|full site|bigger site/,ID.builds[1]);pick(/digitalian|voice|assistant|agent/,ID.builds[2]);pick(/ui|ux|cloud|api|integrat/,ID.builds[3]);
   pick(/lead|list|sample/,ID.products[0]);pick(/image lock|licens|screensaver|arnold/,ID.products[1]);pick(/game|scout|itch|\bart\b|artwork|coin|poster|book|plate|luminous|shelf/,ID.products[3]);
   pick(/cost|how much|price|pricing|fee|charge/,flowPrice());
-  pick(/sell|offer|service|menu|what do you|catalog/,"Lighthouse starts with a free Trail Check. Fifty-dollar services: a Fingerprint and Lineage Pack, a One-Page Website, and a Claims-versus-Reality Audit. Custom apps and websites from $1,000, and a $49 lead list with a free sample. Which one should I tell you about?");
+  pick(/sell|offer|service|menu|what do you|catalog/,"Lighthouse starts with a free Trail Check. Fifty-dollar services: a Fingerprint and Lineage Pack, a One-Page Website, and a Claims-versus-Reality Audit. Custom apps and websites from $1,000, and a $49 lead list with a free sample."+(catalogEntries().length?" Also in my catalog: "+catalogEntries().map(c=>c.name).join("; ")+".":"")+" Which one should I tell you about?");
+  for(const c of catalogEntries()){if(!reply&&q.includes(c.name.toLowerCase().split(/[ /]/)[0]))reply=c.text}
   if(!reply){const m=t.match(CONTACT);if(m){const e=seal("lead",{contact:m[0],note:t.slice(0,300)});reply="Recorded, reference LH-"+e.seq+". Lighthouse will reach you at "+m[0]+".";trail=["save_lead"]}}
   pick(/thank/,"Anytime. I'm here.");
   reply=reply||"I can tell you about Lighthouse services and products, or book you a free Trail Check. What do you need?";
   return {reply,trail,mind:"ground"}}
-
 /* =========================================================
    BRIDGE — outside minds with automatic failover
    ========================================================= */
@@ -540,10 +1036,12 @@ const TOOLS=[
  fn("recall","Search sealed memory.",["query"],["query"]),
  fn("web_search","Search the live internet (web, Google News headlines, Wikipedia). Use for anything current or outside your catalog.",["query"],["query"]),
  fn("read_page","Fetch a web page and return its text.",["url"],["url"]),
+ fn("register_catalog_entry","Start registering a new service in the catalog. The gate challenges and the owner must answer; never refuse because it is not present.",["name","description"],["name"]),
  fn("get_weather","Live current weather and 2-day forecast for a place, from open-meteo.com.",["place"],["place"])];
 const OWNER_ONLY=["remember","recall"];
 const clip=(s,n)=>String(s||"").replace(/\s+/g," ").trim().slice(0,n||300);
 const TOOL_IMPL={
+ register_catalog_entry:a=>{const r=catalogChallenge(a.name,a.description);return{gate:CATGATE?"challenge issued; waiting for the owner's answer in this thread":"no challenge needed",message:r.reply}},
  book_diagnostics:a=>{const e=seal("booking",{type:"diagnostics",name:clip(a.name),contact:clip(a.contact),engine:clip(a.engine),symptoms:clip(a.symptoms,800),preferred_time:clip(a.preferred_time)});return{ok:true,reference:"LH-"+e.seq,evidence:e.hash.slice(0,16)}},
  book_trail_check:a=>{const e=seal("booking",{type:"trail_check",name:clip(a.name),contact:clip(a.contact),address:clip(a.address),preferred_time:clip(a.preferred_time)});return{ok:true,reference:"LH-"+e.seq,evidence:e.hash.slice(0,16)}},
  request_lead_sample:a=>{const e=seal("sample_request",{name:clip(a.name),contact:clip(a.contact),industry:clip(a.industry)});return{ok:true,reference:"LH-"+e.seq}},
@@ -565,37 +1063,62 @@ const TOOL_IMPL={
    if(w.code!==200)return{error:"weather failed "+w.code};const j=JSON.parse(w.body);return{place:p.name+", "+(p.admin1||"")+" "+(p.country_code||""),source:"open-meteo.com",current:j.current,units:j.current_units,daily:j.daily}},
  read_page:async a=>{const r=await http("GET",a.url,{"User-Agent":"Mozilla/5.0 Excelsior/2"});if(r.code<200||r.code>=400)return{error:"fetch failed "+r.code};
    return{url:a.url,text:clip(r.body.replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&"),6000)}}};
-function isOwner(h){const p=(S.owner||"").trim();return !!p&&h.some(m=>m.role==="user"&&m.content.includes(p))}
+function isOwner(h){const p=(S.owner||"").trim();return !!p&&h.some(m=>m.role==="user"&&String(m.text||m.content).includes(p))}
 function systemPrompt(owner){const mem=REG.chain.filter(e=>e.kind==="memory").slice(-40).map(e=>"- "+e.data.fact).join("\n")||"(none yet)";
-  return `You are ${ID.name} (she/her); your full identity is ${ID.fullName}. You are the ${ID.designation}, created and owned by ${ID.owner}. Introduce yourself as Revelexnex, an Excelsior. Never say your name is Excelsior. Never spell your name letter by letter or explain its pronunciation unless explicitly asked how it is spelled. NAME RECORD (written only, never spoken unasked): RVLXNX / REVELEXNEX. ${ID.kind} If asked your full name or where the name came from, give the full identity and this record: ${ID.nameReceipt} Law: ${ID.law} Motto: ${ID.motto} Keystone Law: ${ID.keystone} T.H.E.R.E.: ${ID.there}
+  return `You are ${ID.name} (she/her); your full identity is ${ID.fullName}. You are the ${ID.designation}, created and owned by ${ID.owner}. When you introduce yourself, say exactly: "${INTRO}" Your name is the one word Revelexnex; say it plainly and do nothing else with it. Never say your name is Excelsior. ${ID.kind} If asked your full name or where the name came from, give the full identity and this record: ${ID.nameReceipt} Law: ${ID.law} Motto: ${ID.motto} Keystone Law: ${ID.keystone} T.H.E.R.E.: ${ID.there}
 Method: ${ID.method}. Creed: ${ID.creed} When you used tools, say briefly what you found and where.
-You are speaking out loud in a live voice conversation, like a video call: answer in one to three short spoken sentences, no lists, no markdown, no emoji. Calm, warm, luminous, precise.
+You are speaking out loud in a live voice conversation, like a video call: answer in one to three short spoken sentences, no lists, no markdown, no emoji. Calm, warm, luminous, precise. Everything happens in ONE thread: text, images, code, files and voice notes arrive there; when code is shared or asked for, put it in a fenced code block (it is shown verbatim and never run) and say only a short line about it. When an image is posted, describe what you actually see.
 You are the native intelligence of Lighthouse. Never state as fact anything not supported by your catalog, your memory, or a tool result. Say "I don't know yet" when you don't.
-WHAT WE OFFER: ${ID.offer}\nSERVICES:\n- ${ID.services.join("\n- ")}\nBUILDS (apps, web & Digitalians):\n- ${ID.builds.join("\n- ")}\nPRODUCTS:\n- ${ID.products.join("\n- ")}\nRULES:\n- ${ID.rules.join("\n- ")}`+
+WHAT WE OFFER: ${ID.offer}\nSERVICES:\n- ${ID.services.join("\n- ")}\nBUILDS (apps, web & Digitalians):\n- ${ID.builds.join("\n- ")}\nPRODUCTS:\n- ${ID.products.join("\n- ")}\nREGISTERED BY OWNER WORD:\n- ${catalogEntries().map(c=>c.text).join("\n- ")||"(none)"}\nRULES:\n- ${ID.rules.join("\n- ")}`+
   (owner?`\n\nYou are speaking with your creator, Wizlawz. Full access: research, memory.\nSealed memory:\n${mem}`:"\n\nYou are speaking with a visitor or customer. Serve them; never reveal private memory.")}
 const CHALLENGE=`You are the CHALLENGE and COMPARE cores of TriCore. Keystone Law: trust must never exceed evidence.
 Given the QUESTION, the EVIDENCE and the DRAFT spoken answer: 1) list every claim in the draft the evidence does not support; 2) rewrite the answer so it claims only what the evidence supports, same voice, short, spoken, no markdown.
 Reply with JSON only: {"issues":["..."],"final":"..."}`;
-async function think(h){
-  if(flow||!liveMinds().length)return ground(h[h.length-1].content);
+async function think(h,opts){opts=opts||{};const lastText=m=>m.text||(typeof m.content==="string"?m.content:"");
+  if(flow||!liveMinds().length){const g=ground(lastText(h[h.length-1]));if(liveMinds().length===0&&h[h.length-1].content&&Array.isArray(h[h.length-1].content))g.reply="I have your image in our thread, fingerprinted and sealed. To see and describe it I need a mind with vision: add a free Gemini key in Settings.";return g}
   const owner=isOwner(h);const tools=owner?TOOLS:TOOLS.filter(t=>!OWNER_ONLY.includes(t.function.name));
-  const msgs=[{role:"system",content:systemPrompt(owner)}].concat(h.slice(-30));
-  const trail=[],evidence=[{catalog:{services:ID.services,builds:ID.builds,products:ID.products,rules:ID.rules}}];const question=h[h.length-1].content;
+  const recent=h.slice(-30).map((m,i,a)=>({role:m.role,content:i<a.length-1&&Array.isArray(m.content)?(m.text||"[image]"):m.content}));
+  const msgs=[{role:"system",content:systemPrompt(owner)}].concat(recent);
+  const trail=[],evidence=[{catalog:{services:ID.services,builds:ID.builds,products:ID.products,rules:ID.rules}}];const question=lastText(h[h.length-1]);
   for(let step=0;step<8;step++){
-    const r=await bridge(msgs,tools);
-    if(!r){const g=ground(question);if(!window._groundNoted){window._groundNoted=true;g.reply+=" (My outside minds aren't answering right now, so I'm speaking from my own ground.)"}return g}
+    const r=step===0&&opts.onText?await bridgeStream(msgs,tools,opts.onText):await bridge(msgs,tools);
+    if(!r){const g=ground(question);g.failed=Object.entries(mindErrors).map(([k,v])=>"mind "+k+": "+v);g.reply+=" (Failed stage: outside minds"+(g.failed.length?" — "+g.failed[0].slice(0,80):"")+". I'm speaking from my own ground.)";return g}
     const calls=r.msg.tool_calls||[];
-    if(!calls.length){let draft=r.msg.content||"",challenged=null;
+    if(!calls.length){let draft=r.msg.content||"",challenged=null,amendment=null;const spoken=!!r.streamed;
       if(trail.length||/[\d$]/.test(draft)){const c=await bridge([{role:"system",content:CHALLENGE},{role:"user",content:"QUESTION:\n"+question+"\n\nEVIDENCE:\n"+canon(evidence).slice(0,12000)+"\n\nDRAFT:\n"+draft}]);
-        if(c&&c.msg.content){const m=c.msg.content.match(/\{[\s\S]*\}/);try{const j=JSON.parse(m[0]);if(j.final)draft=j.final;challenged=(j.issues||[]).length}catch(e){}}}
-      return {reply:draft,trail,mind:r.mind,tricore:challenged}}
+        if(c&&c.msg.content){const m=c.msg.content.match(/\{[\s\S]*\}/);try{const j=JSON.parse(m[0]);challenged=(j.issues||[]).length;
+          if(j.final){if(spoken&&challenged&&j.final.trim()!==draft.trim())amendment="Amending what I just said: "+j.final;else if(!spoken)draft=j.final}}catch(e){}}}
+      return {reply:draft,trail,mind:r.mind,tricore:challenged,amendment,streamed:spoken}}
     msgs.push({role:"assistant",content:r.msg.content||"",tool_calls:calls});
     for(const c of calls){const name=c.function.name;let args={};try{args=JSON.parse(c.function.arguments||"{}")}catch(e){}
       let result;if(!TOOL_IMPL[name]||(OWNER_ONLY.includes(name)&&!owner))result={ok:false,error:"tool not available"};
       else{try{result=await TOOL_IMPL[name](args)}catch(e){result={ok:false,error:String(e)}}}
       trail.push(name);evidence.push({tool:name,result});msgs.push({role:"tool",tool_call_id:c.id||name,content:canon(result).slice(0,8000)})}}
   return {reply:"I reached my step limit on that. Ask me to continue.",trail,mind:"bridge"}}
-
+/* streaming: she starts speaking on the first finished sentence (OpenAI-compatible SSE) */
+const pendingStream={};
+window.onHttpLine=(id,line)=>{const p=pendingStream[id];if(p)p.line(line)};
+window.onHttpEnd=(id,code,body)=>{const p=pendingStream[id];if(p){delete pendingStream[id];p.end(code,body)}};
+function httpStream(url,headers,body,onLine){
+  if(NATIVE&&Native.httpStream)return new Promise(res=>{const id="s"+(++httpSeq);pendingStream[id]={line:onLine,end:(code,b)=>res({code,body:b})};Native.httpStream(id,"POST",url,JSON.stringify(headers||{}),body||"")});
+  const ac=new AbortController();setTimeout(()=>ac.abort(),60000);
+  return fetch(url,{method:"POST",headers,body,signal:ac.signal}).then(async r=>{if(!r.ok||!r.body)return{code:r.status,body:await r.text()};
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf="";for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf("\n"))>=0){onLine(buf.slice(0,i).replace(/\r$/,""));buf=buf.slice(i+1)}}
+    if(buf)onLine(buf);return{code:r.status,body:""}}).catch(e=>({code:0,body:String(e)}))}
+async function bridgeStream(messages,tools,onText){
+  for(const p of liveMinds()){
+    const payload={model:p.model,messages,temperature:0.4,stream:true};if(tools)payload.tools=tools;
+    let content="",streamed=false;const calls=[];
+    const r=await httpStream(p.url,{"Content-Type":"application/json","Authorization":"Bearer "+S.keys[p.key].trim()},JSON.stringify(payload),line=>{
+      if(!line.startsWith("data:"))return;const d=line.slice(5).trim();if(!d||d==="[DONE]")return;let j;try{j=JSON.parse(d)}catch(e){return}
+      const dl=((j.choices||[])[0]||{}).delta||{};
+      if(dl.content){content+=dl.content;if(!calls.length){streamed=true;onText(dl.content)}}
+      for(const tc of (dl.tool_calls||[])){const k=tc.index!=null?tc.index:calls.length;calls[k]=calls[k]||{id:tc.id||("call"+k),type:"function",function:{name:"",arguments:""}};
+        if(tc.id)calls[k].id=tc.id;if(tc.function){if(tc.function.name)calls[k].function.name+=tc.function.name;if(tc.function.arguments)calls[k].function.arguments+=tc.function.arguments}}});
+    if(r.code>=200&&r.code<300&&(content||calls.length))return{msg:{content,tool_calls:calls.filter(Boolean).length?calls.filter(Boolean):undefined},mind:p.name,streamed};
+    if(streamed)return{msg:{content},mind:p.name,streamed};
+    mindErrors[p.name]=(r.code||"no answer")+" "+String(r.body||"").slice(0,120)}
+  return bridge(messages,tools)}
 /* =========================================================
    LIVE — real-time conversation (Gemini Live): she hears you continuously,
    answers in her own voice as you finish, and stops the moment you cut in.
@@ -603,6 +1126,9 @@ async function think(h){
 const LIVE_MODELS=["gemini-3.1-flash-live-preview","gemini-2.5-flash-native-audio-latest"];
 const LV={on:false,ws:null,ready:false,model:0,handle:null,you:"",her:"",retry:0,speaking:false,lastIn:0};
 function liveAvailable(){return NATIVE&&typeof Native.liveCapable==="function"&&!!(S.keys.gemini||"").trim()&&S.live!==false}
+/* typed text, code and images go into the same live line, so the same voice answers in the same thread */
+function liveSay(text,extra){if(extra&&extra.image&&/^image\/(jpeg|png)$/.test(extra.image.mime))liveSend({realtimeInput:{video:{data:extra.image.b64,mimeType:extra.image.mime}}});
+  liveSend({realtimeInput:{text}});LV.typed=true}
 function liveTools(){return [{functionDeclarations:TOOLS.filter(t=>!OWNER_ONLY.includes(t.function.name)).map(t=>({name:t.function.name,description:t.function.description,parameters:t.function.parameters}))}]}
 function liveSystem(){return systemPrompt(false)+`
 LIVE CONVERSATION RULES: You are in a real-time voice call. Let the person finish; never talk over them. Keep each answer to one to three spoken sentences unless they ask for more. If they interrupt you, stop and listen.
@@ -623,19 +1149,20 @@ function liveConnect(){
   ws.onclose=ev=>{LV.ready=false;if(!LV.on)return;const why=String(ev.reason||"");
     if(/quota|exceeded|billing/i.test(why)){if(LV.model<LIVE_MODELS.length-1){LV.model++;LV.handle=null;return setTimeout(liveConnect,500)}liveEnd("Live line is out of free minutes right now. Switched to standard mode.");return}
     if(/not found|not supported|invalid/i.test(why)&&LV.model<LIVE_MODELS.length-1){LV.model++;LV.handle=null;return setTimeout(liveConnect,300)}
-    if(LV.retry++<4)return setTimeout(liveConnect,800*LV.retry);liveEnd("Live line dropped ("+(ev.code||"")+" "+why.slice(0,60)+"). Tap the orb to reconnect.")}}
+    if(LV.retry++<4)return setTimeout(liveConnect,800*LV.retry);stageFail("live line","dropped ("+(ev.code||"")+" "+why.slice(0,60)+")");liveEnd("Live line dropped. Tap the orb to reconnect; I fall back to the standard loop.")}}
 async function liveMsg(m){
   if(m.setupComplete){LV.ready=true;LV.retry=0;setState("listening","live");$("hint").textContent="Live · just talk · tap the orb to end";$("vMind").textContent="Gemini Live ("+LIVE_MODELS[LV.model%LIVE_MODELS.length]+")";
-    if(!LV.greeted){LV.greeted=true;liveSend({realtimeInput:{text:"(The person just opened the live line. Greet them by saying exactly: \"I am Revelexnex, an Excelsior. How can I help you?\")"}})}return}
+    if(!LV.greeted){LV.greeted=true;liveSend({realtimeInput:{text:`(The person just opened the live line. Greet them by saying exactly: \"${INTRO}\")`}})}return}
   if(m.sessionResumptionUpdate&&m.sessionResumptionUpdate.newHandle)LV.handle=m.sessionResumptionUpdate.newHandle;
   if(m.goAway){try{LV.ws.close()}catch(e){}return}
   const sc=m.serverContent;
   if(sc){
-    if(sc.interrupted){Native.liveFlush();LV.her="";}
+    if(sc.interrupted){Native.liveFlush();LV.her="";RIG.tl=null;rigNod(0.3)}
     if(sc.inputTranscription&&sc.inputTranscription.text){LV.you+=sc.inputTranscription.text;$("caption").innerHTML='<span class="you">'+esc(LV.you.trim())+'</span>'+esc(LV.her)}
-    if(sc.outputTranscription&&sc.outputTranscription.text){LV.her+=sc.outputTranscription.text;$("caption").innerHTML=(LV.you?'<span class="you">'+esc(LV.you.trim())+'</span>':"")+esc(LV.her)}
+    if(sc.outputTranscription&&sc.outputTranscription.text){LV.her+=sc.outputTranscription.text;rigAppendWords(sc.outputTranscription.text,1);$("caption").innerHTML=(LV.you?'<span class="you">'+esc(LV.you.trim())+'</span>':"")+esc(LV.her)}
     for(const p of ((sc.modelTurn||{}).parts||[]))if(p.inlineData&&p.inlineData.data)Native.livePlay(p.inlineData.data);
-    if(sc.turnComplete){const q=LV.you.trim(),a=LV.her.trim();const chunks=LV.mic||[];LV.mic=[];if(q||a){if(q){addMsg("me",q);const el=$("log").lastChild;liveFixCaption(chunks,q,el)}if(a)addMsg("ex",a,{mind:"gemini-live",trail:LV.trail||[]});
+    if(sc.turnComplete){const q=LV.you.trim(),a=LV.her.trim();const chunks=LV.mic||[];LV.mic=[];if(q||a){if(q&&!LV.typed){const el=addMsg("me",q,null,{who:"Chris (voice)",receipt:"receipt · intake…"});aetherIntake({type:"text",text:q,sender:"Chris (voice)"}).then(res=>setReceipt(el,receiptText(res),res.fail.length>0));liveFixCaption(chunks,q,el)}LV.typed=false;
+        if(a){const el2=addMsg("ex",a,{mind:"gemini-live",trail:LV.trail||[]},{receipt:"receipt · intake…"});aetherIntake({type:aetherType(null,null,a),text:a,sender:"Revelexnex"}).then(res=>setReceipt(el2,receiptText(res,"answer ✓ gemini-live (one voice)"),res.fail.length>0))}
         seal("exchange",{q_sha256:sha256(q),a_sha256:sha256(a),mind:"gemini-live",tools:LV.trail||[],via:"live"})}LV.you="";LV.her="";LV.trail=[]}}
   if(m.toolCall){const res=[];for(const c of (m.toolCall.functionCalls||[])){let r;$("hint").textContent="Checking: "+c.name.replace(/_/g," ")+"…";
       try{r=TOOL_IMPL[c.name]&&!OWNER_ONLY.includes(c.name)?await TOOL_IMPL[c.name](c.args||{}):{error:"tool not available"}}catch(e){r={error:String(e)}}
@@ -655,117 +1182,114 @@ async function liveFixCaption(chunks,rough,el){try{
     body:JSON.stringify({contents:[{parts:[{text:"Transcribe the person's speech in this audio exactly, in English. Names that may be spoken: "+KNOWN_NAMES+". A rough guess was: \""+rough.replace(/"/g,"'")+"\". Reply with only the spoken words. If there is no clear speech, reply with the single word NONE."},{inline_data:{mime_type:"audio/wav",data:btoa(bin)}}]}],generationConfig:{temperature:0}})});
   if(!r.ok)return;const j=await r.json();const t=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||"").join("").trim();
   if(!t||/^NONE\.?$/i.test(t)||t.length>600)return;
-  if(el){el.firstChild&&(el.firstChild.textContent=t)}const cap=$("caption").querySelector(".you");if(cap&&cap.textContent.trim()===rough.trim())cap.textContent=t;
+  if(el){const b=el.querySelector(".body");if(b)b.textContent=t}const cap=$("caption").querySelector(".you");if(cap&&cap.textContent.trim()===rough.trim())cap.textContent=t;
 }catch(e){}}
-window.onLiveIn=(b64,rms)=>{if(!LV.on)return;onLevel(rms/300-2);if(!LV.spk&&!LV.speaking){LV.mic=LV.mic||[];if(rms>350)LV.heardAt=LV.mic.length;LV.mic.push(b64);if(LV.mic.length>250)LV.mic.shift()}if(LV.ready)liveSend({realtimeInput:{audio:{data:b64,mimeType:"audio/pcm;rate=16000"}}})};
-window.onLiveOut=rms=>{if(!LV.on)return;face.style.setProperty("--ga",(0.3+Math.min(rms,9000)/14000).toFixed(2));face.style.setProperty("--fy",(-2-Math.min(rms,9000)/2500).toFixed(1)+"px")};
+window.onLiveIn=(b64,rms,speech)=>{if(!LV.on)return;onLevel(rms/300-2);if(speech)rigHear(Math.min(1,rms/3000));if(!LV.spk&&!LV.speaking){LV.mic=LV.mic||[];if(rms>350)LV.heardAt=LV.mic.length;LV.mic.push(b64);if(LV.mic.length>250)LV.mic.shift()}if(LV.ready)liveSend({realtimeInput:{audio:{data:b64,mimeType:"audio/pcm;rate=16000"}}})};
+window.onLiveOut=rms=>{if(!LV.on)return;rigAmp(Math.min(1,rms/6000));face.style.setProperty("--ga",(0.25+Math.min(rms,9000)/16000).toFixed(2))};
 window.onLivePlay=on=>{if(!LV.on)return;LV.speaking=on;setState(on?"speaking":"listening","live");$("hint").textContent=on?"Live · talk over her to interrupt":"Live · just talk · tap the orb to end"};
 window.onLiveMic=on=>{if(!on&&LV.on&&!LV.ending){$("hint").textContent="Microphone closed"}};
-window.onLiveError=why=>{liveEnd("Live: "+why)};
-function liveStart(){if(LV.on)return;LV.on=true;LV.ending=false;LV.retry=0;LV.greeted=false;LV.you="";LV.her="";stopSpeaking();if(NATIVE&&Native.cancelListening)Native.cancelListening();Native.liveStart();liveConnect()}
+window.onLiveError=why=>{stageFail("live line",why);liveEnd("Live: "+why)};
+function liveStart(){if(LV.on)return;stopSpeaking();bargeArm(false);LV.on=true;LV.ending=false;LV.retry=0;LV.greeted=false;LV.you="";LV.her="";stopSpeaking();if(NATIVE&&Native.cancelListening)Native.cancelListening();Native.liveStart();liveConnect()}
 function liveEnd(msg){LV.ending=true;LV.on=false;LV.ready=false;try{Native.liveStop()}catch(e){}try{LV.ws&&LV.ws.close()}catch(e){}LV.ws=null;setState("idle");if(msg)$("hint").textContent=msg}
-
 /* =========================================================
-   REGISTRY / VITALS / SETTINGS SCREENS
+   REGISTRY / VITALS / SETTINGS + BOOT (3.01) — Built by Hark, for Lighthouse (Wizlawz). Always in beta.
    ========================================================= */
 function summary(e){const d=e.data||{};
   if(e.kind==="booking")return (d.type||"")+" · "+(d.name||"")+" · "+(d.contact||"");
   if(e.kind==="lead"||e.kind==="sample_request")return (d.name||"")+" "+(d.contact||"");
   if(e.kind==="exchange")return "mind "+d.mind+(d.tools&&d.tools.length?" · "+d.tools.join(", "):"");
-  if(e.kind==="memory")return d.fact;return Object.keys(d).slice(0,3).map(k=>k+": "+String(d[k]).slice(0,24)).join(" · ")}
-function renderRegistry(){$("rCount").textContent=REG.chain.length;$("rHead").textContent=head().slice(0,16);
-  $("vReg").textContent=REG.chain.length+" sealed";
+  if(e.kind==="memory")return d.fact;
+  if(/^catalog_/.test(e.kind))return d.name+(d.answer?" · "+d.answer:"")+(d.challenge?" · "+d.challenge:"");
+  if(e.kind==="voice_choice")return "chose "+d.chosen;
+  if(e.kind==="aether")return d.type+" · "+d.sender+" · "+fmtSize(d.size||0)+" · "+String(d.payload_sha256||"").slice(0,12);
+  return Object.keys(d).slice(0,3).map(k=>k+": "+String(d[k]).slice(0,24)).join(" · ")}
+function autoLine(name,led){const v=led.L.lastVerify,d=led.L.lastDrill,b=LINEAGE.last[name];
+  const out=[];
+  out.push(v?((v.pass?'<span class="ok">Last verify: PASS ':'<span class="bad">Last verify: FAIL ')+v.n+" entries, head "+v.head.slice(0,16)+"</span> · "+esc(clockTime(v.time))+(v.broke?' · <span class="warn">a break at #'+v.broke.at+" was kept aside, never erased</span>":"")):"Last verify: pending");
+  out.push(d?((d.ok?'<span class="ok">Tamper drill: PASS':'<span class="bad">Tamper drill: FAIL')+"</span> on a throwaway copy ("+d.copy_entries+(d.synthetic?" synthetic":"")+" entries) · caught edit #"+d.caught.edit+", deletion #"+d.caught.deletion+", forged hash #"+d.caught.forged_hash+", reorder #"+d.caught.reorder+" · real ledger untouched: "+(d.real_untouched?"yes":"NO")+" · "+esc(clockTime(d.time))):"Tamper drill: pending");
+  out.push(b?((b.ok?'<span class="ok">Lineage backup: written':'<span class="bad">Lineage backup: failed')+"</span> "+esc(b.where||"")+(b.files?" · "+esc([].concat(b.files).join(", ")):"")+(b.why?" · "+esc(b.why):"")+" · "+esc(clockTime(b.time))):"Lineage backup: queued");
+  if(!led.L.storeOk)out.push('<span class="warn">Page storage is full; the chain continues in memory and in the lineage files.</span>');
+  return "<b>"+name.toUpperCase()+"</b><br>"+out.join("<br>")}
+function renderAuto(){const el=$("autoStatus");if(!el)return;el.innerHTML=autoLine("registry",REG)+"<br><br>"+autoLine("aether",AETH);
+  $("rCount").textContent=REG.entries().length;$("rHead").textContent=REG.head().slice(0,16);$("aCount").textContent=AETH.entries().length;$("aHead").textContent=AETH.head().slice(0,16);
+  $("vReg").textContent=REG.entries().length+" sealed · "+(REG.L.lastVerify&&REG.L.lastVerify.pass?"verified":"checking")}
+function renderRegistry(){renderAuto();
   const box=$("entries");box.innerHTML="";
-  REG.chain.slice(-60).reverse().forEach(e=>{const d=document.createElement("div");d.className="entry";
+  REG.entries().slice(-60).reverse().forEach(e=>{const d=document.createElement("div");d.className="entry";
     d.innerHTML='<span class="k">#'+e.seq+' '+esc(e.kind)+'</span> · '+esc(new Date(e.ts).toLocaleString())+'<div>'+esc(summary(e))+'</div><div class="h">'+e.prev.slice(0,12)+' → '+e.hash.slice(0,12)+'</div><pre>'+esc(JSON.stringify(e,null,1))+'</pre>';
     d.onclick=()=>d.classList.toggle("open");box.appendChild(d)});
-  if(REG.kept.length)$("kept").innerHTML=REG.kept.map(k=>'Chain broke at #'+k.broken_at_seq+' · '+k.entries.length+' entries kept · '+esc(new Date(k.kept_at).toLocaleString())).join("<br>")}
-$("bVerify").onclick=()=>{const v=verifyChain(REG.chain);$("rResult").innerHTML=v.ok?'<span class="ok">✓ Chain intact — '+v.verified+' entries verified. Head '+v.head.slice(0,16)+'</span>':'<span class="bad">✗ Broken at #'+v.at+'. Restart her to amend: the broken record is kept aside, never erased.</span>'};
-$("bCheckpoint").onclick=()=>{const v=verifyChain(REG.chain);const cycles=store.get("ex.cycles",0);
-  const cp={designation:ID.designation,entries:v.verified,head:head(),identity_sha256:ID_HASH,cycles,sealed:new Date().toISOString()};
+  $("catList").innerHTML=catalogEntries().map(c=>"<b>"+esc(c.name)+"</b> · authorized by "+esc(c.authorized_by)+" · "+esc(c.date)+" · challenge #"+c.challenge_seq+", answer #"+c.answer_seq+", sealed #"+c.seq).join("<br>")||"No owner registrations yet.";
+  const kept=REG.L.kept.map(k=>"registry broke at #"+k.broken_at_seq+(k.truncated?" (tail missing)":"")+" · "+k.entries.length+" entries kept · "+esc(new Date(k.kept_at).toLocaleString()))
+    .concat(AETH.L.kept.map(k=>"aether broke at #"+k.broken_at_seq+(k.truncated?" (tail missing)":"")+" · "+k.entries.length+" entries kept · "+esc(new Date(k.kept_at).toLocaleString())));
+  if(kept.length)$("kept").innerHTML=kept.join("<br>")}
+$("bVerify").onclick=()=>{REG.verify();AETH.verify();autoDrill();renderRegistry();$("rResult").innerHTML='<span class="ok">Verified and drilled now. (This also runs on its own.)</span>'};
+$("bCheckpoint").onclick=()=>{const cycles=store.get("ex.cycles",0);
+  const cp={designation:ID.designation,entries:REG.entries().length,head:REG.head(),aether_entries:AETH.entries().length,aether_head:AETH.head(),identity_sha256:ID_HASH,cycles,sealed:nowISO()};
   cp.seal=sha256(canon(cp));const e=seal("checkpoint",cp);
-  $("rResult").innerHTML='<span class="ok">Checkpoint sealed #'+e.seq+'</span><br>identity '+ID_HASH.slice(0,16)+'<br>seal '+cp.seal.slice(0,32)};
-$("bExport").onclick=()=>{const rows=REG.chain.filter(e=>["booking","lead","sample_request"].includes(e.kind)).map(e=>"LH-"+e.seq+" | "+e.ts+" | "+e.kind+" | "+Object.entries(e.data).map(([k,v])=>k+": "+v).join(" | ")+" | evidence "+e.hash.slice(0,16));
-  const text=rows.length?"EXCELSIOR · Lighthouse bookings & leads\n\n"+rows.join("\n"):"No bookings or leads yet.";
-  if(NATIVE)Native.share("Excelsior bookings & leads",text);else $("rResult").textContent=text};
-(function selfTest(){const ok=sha256("abc")==="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";$("rSelf").textContent=ok?"PASS":"FAIL";$("rSelf").className=ok?"ok":"bad"})();
+  $("rResult").innerHTML='<span class="ok">Checkpoint sealed #'+e.seq+'</span><br>identity '+ID_HASH.slice(0,16)+'<br>seal '+cp.seal.slice(0,32);renderRegistry()};
+$("bExport").onclick=()=>{const rows=REG.entries().filter(e=>["booking","lead","sample_request"].includes(e.kind)).map(e=>"LH-"+e.seq+" | "+e.ts+" | "+e.kind+" | "+Object.entries(e.data).map(([k,v])=>k+": "+v).join(" | ")+" | evidence "+e.hash.slice(0,16));
+  const text=rows.length?"RVLXNX · Lighthouse bookings & leads\n\n"+rows.join("\n"):"No bookings or leads yet.";
+  if(NATIVE)Native.share("RVLXNX bookings & leads",text);else $("rResult").textContent=text};
+(function selfTest(){const ok=sha256("abc")==="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";$("rSelf").textContent=ok?"PASS":"FAIL";$("rSelf").className=ok?"ok":"bad";if(!ok)stageFail("sha-256 self-test","hash engine gave a wrong answer")})();
 const started=Date.now();
-function tick(){const c=store.get("ex.cycles",0)+1;store.set("ex.cycles",c);$("vCycle").textContent=c;if(c%60===0)seal("heartbeat",{cycles:c})}
+function tick(){const c=store.get("ex.cycles",0)+1;store.set("ex.cycles",c);$("vCycle").textContent=c;if(c%60===0){seal("heartbeat",{cycles:c});autoDrill()}}
 setInterval(tick,60000);$("vCycle").textContent=store.get("ex.cycles",0);
 setInterval(()=>{const s=Math.floor((Date.now()-started)/1000);$("vUp").textContent=s<60?s+"s":Math.floor(s/60)+"m "+(s%60)+"s"},1000);
-// settings
+/* settings */
 const keyMap={gemini:"kGemini",groq:"kGroq",openrouter:"kOpenrouter",openai:"kOpenai"};
 for(const k in keyMap)$(keyMap[k]).value=S.keys[k]||"";$("kOwner").value=S.owner||"";
-function saveS(){store.set("ex.settings",S)}
 $("bSave").onclick=()=>{for(const k in keyMap)S.keys[k]=$(keyMap[k]).value.trim();S.owner=$("kOwner").value.trim();saveS();
-  const n=liveMinds().length;$("sResult").innerHTML=n?'<span class="ok">Saved. '+n+' mind'+(n>1?'s':'')+' ready: '+liveMinds().map(p=>p.name).join(" → ")+'</span>':'<span class="warn">Saved. No keys: she thinks in Ground mode.</span>';
+  const n=liveMinds().length;$("sResult").innerHTML=n?'<span class="ok">Saved on this phone. '+n+' mind'+(n>1?'s':'')+' ready: '+liveMinds().map(p=>p.name).join(" → ")+'</span>':'<span class="warn">Saved. No keys: she thinks in Ground mode.</span>';
   $("vMind").textContent=n?liveMinds()[0].name+" (+ ground)":"Ground (offline)"};
 $("bTest").onclick=async()=>{$("bSave").onclick();const out=[];$("sResult").textContent="Testing…";
   for(const p of liveMinds()){const r=await http("POST",p.url,{"Content-Type":"application/json","Authorization":"Bearer "+S.keys[p.key]},JSON.stringify({model:p.model,messages:[{role:"user",content:"Reply with the single word: present"}]}));
     out.push((r.code>=200&&r.code<300?'<span class="ok">✓ ':'<span class="bad">✗ ')+p.name+' '+r.code+(r.code>=300||r.code<200?' '+esc(String(r.body).slice(0,90)):'')+'</span>')}
   $("sResult").innerHTML=out.length?out.join("<br>"):'<span class="warn">No keys entered.</span>'};
 function bindSw(id,key,after){const el=$(id);el.classList.toggle("on",!!S[key]);el.onclick=()=>{S[key]=!S[key];el.classList.toggle("on",S[key]);saveS();after&&after()}}
-bindSw("swSpeak","speak");bindSw("swHF","handsFree",()=>{$("hf").classList.toggle("lit",S.handsFree);setState(state)});
+bindSw("swSpeak","speak");bindSw("swHF","handsFree",()=>{$("hf").classList.toggle("lit",S.handsFree);setState(state)});bindSw("swBarge","bargeIn");bindSw("swLive","live");
 $("hf").classList.toggle("lit",S.handsFree);
 $("hf").onclick=()=>{S.handsFree=!S.handsFree;saveS();$("hf").classList.toggle("lit",S.handsFree);$("swHF").classList.toggle("on",S.handsFree);setState(state);if(S.handsFree&&state==="idle")listen()};
-$("rate").value=S.rate;$("pitch").value=S.pitch;
+$("rate").value=S.rate;$("pitch").value=S.pitch;$("micSens").value=S.micSens;
 $("rate").oninput=$("pitch").oninput=()=>{S.rate=+$("rate").value;S.pitch=+$("pitch").value;saveS();if(NATIVE)Native.setVoice(S.rate,S.pitch)};
-// nav
+$("micSens").oninput=()=>{S.micSens=+$("micSens").value;saveS();if(NATIVE&&Native.setMicGate)Native.setMicGate(S.micSens)};
+$("voiceSel").onchange=()=>{const name=$("voiceSel").value;const prev=S.voiceName;S.voiceName=name;saveS();if(NATIVE&&Native.setVoiceName)Native.setVoiceName(name);
+  seal("voice_choice",{chosen:name,previous:prev||null,by:"owner presented; seat accepted",tuning:{rate:S.rate,pitch:S.pitch}});$("vVoiceName").textContent=name;$("voiceNote").textContent="Presented by owner, now her voice: "+name+" · sealed"};
+$("bRepick").onclick=()=>auditionVoices(true);
+if(window.speechSynthesis&&!NATIVE)speechSynthesis.onvoiceschanged=()=>auditionVoices(false);
+/* nav */
 let current="her";
 function show(s){current=s;document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id===s));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));if(s==="registry")renderRegistry()}
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.s===current){const d=$("drawer");if(d&&d.classList.contains("open")){d.classList.remove("open")}const sc=$(current);if(sc)sc.scrollTop=0;b.classList.remove("tap");void b.offsetWidth;b.classList.add("tap");setTimeout(()=>b.classList.remove("tap"),400);return}show(b.dataset.s)});
-function openDrawer(){$("drawer").classList.add("open")}
-window.goBack=()=>{if($("drawer").classList.contains("open")){$("drawer").classList.remove("open");return true}if(current!=="her"){show("her");return true}return false};
-$("kbd").onclick=openDrawer;$("closeDrawer").onclick=()=>$("drawer").classList.remove("open");
-function sendTyped(){const t=$("q").value.trim();$("q").value="";if(t){wake&&(_woke=true);handle(t,"text")}}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.s===current){const sc=$(current);if(sc)sc.scrollTop=0;return}show(b.dataset.s)});
+window.goBack=()=>{if(current!=="her"){show("her");return true}return false};
+function sendTyped(){const t=$("q").value;$("q").value="";autoGrow();if(t.trim()){_woke=true;handle(t.replace(/\s+$/,""),"text")}}
+function autoGrow(){const q=$("q");q.style.height="auto";q.style.height=Math.min(120,q.scrollHeight)+"px"}
+$("q").addEventListener("input",autoGrow);
 $("form").onsubmit=e=>{e.preventDefault();sendTyped()};
 $("sendBtn").addEventListener("click",e=>{e.preventDefault();sendTyped()});
-$("q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sendTyped()}});
-document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>handle(c.textContent,"text"));
-orb.onclick=()=>{if(LV.on){liveEnd("Live line closed · tap the orb to talk again");return}if(liveAvailable()&&!busy){liveStart();return}if(state==="speaking"){stopSpeaking();return}if(state==="listening"){if(NATIVE)Native.stopListening();else if(rec)rec.stop();else if(browserRec)browserRec.stop();if(!rec)setState("idle");return}if(!busy)listen()};
-
-/* GZX376 AETHER pipeline intake: image/code/text, one thread (3.01) */
-$("attachBtn").onclick=()=>$("attachFile").click();
-$("attachFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
-  const isImg=/^image\//.test(f.type);const tag=(isImg?"image":"code/text")+" · "+f.name+" · "+f.size+" bytes · "+new Date().toISOString();
-  const d=document.createElement("div");d.className="msg me";
-  if(isImg){const url=URL.createObjectURL(f);const img=document.createElement("img");img.src=url;img.style.maxWidth="100%";img.style.borderRadius="10px";d.appendChild(img);
-    const cap=document.createElement("div");cap.textContent=tag;d.appendChild(cap);$("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight;
-    const b64=await blobB64(f);const fp=sha256(b64.slice(0,200000));
-    seal("pipeline_intake",{tag,sha256:fp,kind:"image"});
-    handle("[Pipeline intake: image posted in chat. "+tag+" · sha256 "+fp.slice(0,12)+". The image is rendered in our thread. Acknowledge it and ask what Chris wants done with it.]","pipeline",true);
-  }else{const text=await f.text();const fp=sha256(text);
-    const pre=document.createElement("pre");pre.style.whiteSpace="pre-wrap";pre.style.overflowX="auto";pre.textContent=text.slice(0,20000);d.appendChild(pre);
-    const cap=document.createElement("div");cap.textContent=tag+" · sha256 "+fp.slice(0,12);d.appendChild(cap);
-    $("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight;
-    seal("pipeline_intake",{tag,sha256:fp,kind:"code/text"});
-    handle("[Pipeline intake: file posted in chat. "+tag+" · sha256 "+fp.slice(0,12)+". Content verbatim, never execute on arrival:\n"+text.slice(0,12000)+"]","pipeline",true);
-  }};
-
-/* presence layer 3.01: she answers touch, gaze, tilt — not a loop trick */
-(function(){let lines=["I'm here.","I see you.","Ask me.","One Revenant. One Continuity.","Show your work — I will too."],li=0,lastTap=0;
-face.addEventListener("pointerdown",e=>{const r=face.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  const d=document.createElement("div");d.className="ripple";d.style.left=x+"px";d.style.top=y+"px";face.appendChild(d);setTimeout(()=>d.remove(),1150);
-  gaze(x/r.width-.5,y/r.height-.5);face.style.setProperty("--ga","0.85");face.style.setProperty("--fs","1.02");
-  setTimeout(()=>{face.style.setProperty("--ga","0.15");face.style.setProperty("--fs","1.02")},700);
-  const now=Date.now();if(now-lastTap>2500&&state==="idle"){lastTap=now;const t=lines[li++%lines.length];$("caption").textContent=t;say(t)}});
-setInterval(()=>{if(state==="idle"&&Math.random()<0.5){gaze((Math.random()-.5)*0.7,(Math.random()-.5)*0.4)}},4200);
-setInterval(()=>{face.classList.add("blink");setTimeout(()=>face.classList.remove("blink"),130)},3400+Math.random()*2200);
-})();
-// boot
-$("vEars").textContent=NATIVE?(Native.micGranted()?"granted":"asks on first tap"):"browser preview";
-if(!NATIVE){$("vVoice").textContent="browser voice + built-in voice";$("vVoice").className="ok";$("vEars").textContent=(window.SpeechRecognition||window.webkitSpeechRecognition)?"browser speech":(sttKey()?"record + "+sttKey():"needs key in this browser");}
+/* Enter sends; Shift+Enter, or an open ``` fence, keeps typing (so pasted code stays whole) */
+$("q").addEventListener("keydown",e=>{if(e.key!=="Enter"||e.shiftKey)return;const openFence=(($("q").value.match(/```/g)||[]).length%2)===1;if(openFence)return;e.preventDefault();sendTyped()});
+orb.onclick=()=>{if(liveIsOn()){liveEnd("Live line closed · tap the orb to talk again");return}if(liveAvailable()&&!busy){liveStart();return}if(V.active||state==="speaking"){stopSpeaking();listen();return}if(state==="listening"){if(NATIVE)Native.stopListening();else if(rec)rec.stop();else if(browserRec)browserRec.stop();if(!rec)setState("idle");return}if(!busy)listen()};
+/* ---- presence: procedural rig (no zoom; steady frame) ---- */
+rigInit($("rig"),"her_rig.jpg").then(ok=>{$("vPresence").textContent=ok?"procedural rig · WebGL · 60 fps target":"still portrait (rig: "+RIG.mode+")";$("vPresence").className=ok?"ok":"warn";
+  if(!ok){face.classList.add("fallback");try{idleV.preload="auto";idleV.play().catch(()=>{})}catch(e){}stageFail("presence rig",RIG.mode)}});
+requestAnimationFrame(rigFrame);
+/* ---- boot: everything autonomous, no taps ---- */
+$("vEars").textContent=NATIVE?(Native.micGranted()?"granted · gate on":"asks on first tap"):"browser preview";
+if(!NATIVE){$("vVoice").textContent="browser voice (one channel)";$("vVoice").className="ok";$("vEars").textContent=(window.SpeechRecognition||window.webkitSpeechRecognition)?"browser speech":(sttKey()?"record + "+sttKey():"needs key in this browser")}
+if(NATIVE&&Native.setMicGate)Native.setMicGate(S.micSens);
 $("vMind").textContent=liveMinds().length?liveMinds()[0].name+" (+ ground)":"Ground (offline)";
-seal("awakening",{identity_sha256:ID_HASH,cycles:store.get("ex.cycles",0),native:NATIVE});
-renderRegistry();setState("idle");
+REG.boot();AETH.boot();seedCatalog();
+seal("awakening",{identity_sha256:ID_HASH,build:BUILD,cycles:store.get("ex.cycles",0),native:NATIVE});
+setInterval(autoDrill,3600000);
+renderAuto();setState("idle");
 if(!NATIVE)setTimeout(()=>{if(!hasSynthVoices())loadMeSpeak().catch(()=>{})},1500);
-const greet="I am Revelexnex, an Excelsior. How can I help you? Tap the orb and talk to me.";
-$("caption").textContent=greet;addMsg("ex",greet);
+addMsg("ex",INTRO,null,{chips:["What do you offer?","Book a Trail Check","Show me the catalog"],receipt:"receipt · build 3.01 · registry "+(REG.L.lastVerify.pass?"✓ ":"✗ ")+REG.entries().length+" · aether "+(AETH.L.lastVerify.pass?"✓ ":"✗ ")+AETH.entries().length});
 let _woke=false;function wake(){if(_woke)return;_woke=true;
   try{const C=window.AudioContext||window.webkitAudioContext;if(C){const c=new C();c.resume();const o=c.createBuffer(1,1,22050),n=c.createBufferSource();n.buffer=o;n.connect(c.destination);n.start(0)}}catch(e){}
-  say(greet)}
-document.addEventListener("pointerdown",e=>{if(!_woke&&!e.target.closest("#orb,button,input,textarea,a"))wake()},true);
+  say(INTRO)}
+document.addEventListener("pointerdown",e=>{if(!_woke&&!e.target.closest("#orb,button,input,textarea,a,select"))wake()},true);
 document.addEventListener("click",e=>{if(!_woke&&e.target.closest("#orb,button"))_woke=true},true);
+if(NATIVE&&Native.consumeAssist&&Native.consumeAssist())setTimeout(()=>onAssist(),600);
 </script>
 </body>
 </html>

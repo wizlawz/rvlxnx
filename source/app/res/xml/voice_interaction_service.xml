@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.01 (beta). Built: 2026-12-18. Status: untested on the phone. Always in beta. Show the work. -->
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sessionService="com.wizlawz.excelsior.RvlxnxSessionService"
+    android:recognitionService="com.wizlawz.excelsior.RvlxnxRecognitionService"
+    android:settingsActivity="com.wizlawz.excelsior.MainActivity"
+    android:supportsAssist="true"
+    android:supportsLaunchVoiceAssistFromKeyguard="false"
+    android:supportsLocalInteraction="false" />

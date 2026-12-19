@@ -1,0 +1,35 @@
+### apksigner verify --verbose --print-certs
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Signer #1 certificate DN: CN=Wizlawz, O=Lighthouse, C=US
+Signer #1 certificate SHA-256 digest: f653dd40302c4ecf82e71ad65848dcfb6c8405699a31ed935d208e05becaa6b1
+3.00 signer: f653dd40302c4ecf82e71ad65848dcfb6c8405699a31ed935d208e05becaa6b1
+
+### aapt dump badging
+package: name='com.wizlawz.excelsior' versionCode='35' versionName='3.01' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+application-label:'RVLXNX Revelexnex'
+
+### manifest entries (aapt dump xmltree)
+            A: android:name(0x01010003)="android.intent.action.ASSIST"
+            A: android:name(0x01010003)="android.intent.action.VOICE_COMMAND"
+        A: android:name(0x01010003)=".RvlxnxVoiceInteractionService"
+        A: android:permission(0x01010006)="android.permission.BIND_VOICE_INTERACTION"
+          A: android:name(0x01010003)="android.voice_interaction"
+            A: android:name(0x01010003)="android.service.voice.VoiceInteractionService"
+        A: android:name(0x01010003)=".RvlxnxSessionService"
+        A: android:permission(0x01010006)="android.permission.BIND_VOICE_INTERACTION"
+        A: android:name(0x01010003)=".RvlxnxRecognitionService"
+          A: android:name(0x01010003)="android.speech"
+
+### res/xml/voice_interaction_service.xml
+N: android=http://schemas.android.com/apk/res/android
+  E: voice-interaction-service (line=3)
+    A: android:settingsActivity(0x01010225)="com.wizlawz.excelsior.MainActivity"
+    A: android:sessionService(0x0101043d)="com.wizlawz.excelsior.RvlxnxSessionService"
+    A: android:recognitionService(0x0101049c)="com.wizlawz.excelsior.RvlxnxRecognitionService"
+    A: android:supportsAssist(0x010104f0)=(type 0x12)0xffffffff
+    A: android:supportsLaunchVoiceAssistFromKeyguard(0x010104f1)=(type 0x12)0x0
+    A: android:supportsLocalInteraction(0x0101050f)=(type 0x12)0x0
+### sha256
+b5cc076dfc44b0b829c41b767da48323f61e0426284782680ecb553e79e3a340  RVLXNX-v3.01.apk

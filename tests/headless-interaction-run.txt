@@ -1,0 +1,12 @@
+Headless Chromium 412x892, final 3.01 page, scripted: hello / pasted code / image / catalog register + owner answer
+imgReceipt : receipt · ledger #5 · image · 281 B · sha256 9f9451a85aad · chain ✓ 5 · intake✓ tag✓ encode✓ ledger✓ store✓
+catalog : ['GZX376 AETHER PIPELINE', 'EMERGENT PRINCIPAL EXTRACTION / ACTION', 'Ledger Watch']
+aeth : 9
+reg : 22
+chainOK : True
+codeBlocks : ["console.log('never run');\ndocument.body.innerHTML='PWNED';"]
+pwned : False
+stamps : 11/11
+spokenIntro : I am Revelexnex, an Excelsior. How can I help you?
+page errors: []
+presence: procedural rig · WebGL · 60 fps target

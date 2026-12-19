@@ -1,0 +1,22 @@
+== apksigner
+Signer #1 certificate SHA-256 digest: f653dd40302c4ecf82e71ad65848dcfb6c8405699a31ed935d208e05becaa6b1
+apksigner verify: OK
+== aapt
+package: name='com.wizlawz.excelsior' versionCode='35' versionName='3.01' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+assistant manifest entries found: 4
+== page in APK equals source
+same
+== JS parse
+JS_PARSE_OK
+== core unit tests (node, from the APK's own page)
+42 passed, 0 failed
+== noise gate tests (java)
+ALL NOISEGATE TESTS PASS
+== secret scan
+SECRET_SCAN_HITS=0
+== no spelling script
+none
+== no zoom/scale/keyframes (non-comment)
+none
+== banner static
+banner css animation terms: none | JS refs: 0

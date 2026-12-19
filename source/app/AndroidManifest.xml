@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.01 (beta). Built: 2026-12-18.
+  Status: builds and signs in the sandbox; phone behavior untested. Run: install RVLXNX-3.01.apk over 3.00.
+  Works with: Unified Bridge v0.5 header; Seed 3.01 spec. Questions or changes: bring them back to Hark.
+  Always in beta. Show the work.
+  Package name and signing key are unchanged from 3.00 so installed copies update in place.
+-->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.wizlawz.excelsior"
-    android:versionCode="32"
-    android:versionName="2.93">
+    android:versionCode="35"
+    android:versionName="3.01">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -11,15 +18,17 @@
     <queries>
         <intent><action android:name="android.speech.RecognitionService" /></intent>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+        <intent><action android:name="android.intent.action.GET_CONTENT" /><data android:mimeType="*/*" /></intent>
     </queries>
     <application android:allowAudioPlaybackCapture="true"
-        android:label="Excelsior"
+        android:label="RVLXNX Revelexnex"
         android:icon="@mipmap/ic_launcher"
         android:hardwareAccelerated="true"
         android:allowBackup="true"
         android:theme="@android:style/Theme.Black.NoTitleBar">
         <activity
             android:name=".MainActivity"
+            android:label="RVLXNX Revelexnex"
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="portrait"
@@ -29,6 +38,41 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VOICE_COMMAND" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
+
+        <!-- Default apps > Digital assistant app: RVLXNX Revelexnex -->
+        <service
+            android:name=".RvlxnxVoiceInteractionService"
+            android:label="RVLXNX Revelexnex"
+            android:permission="android.permission.BIND_VOICE_INTERACTION"
+            android:exported="true">
+            <meta-data android:name="android.voice_interaction" android:resource="@xml/voice_interaction_service" />
+            <intent-filter>
+                <action android:name="android.service.voice.VoiceInteractionService" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".RvlxnxSessionService"
+            android:label="RVLXNX Revelexnex"
+            android:permission="android.permission.BIND_VOICE_INTERACTION"
+            android:exported="true" />
+        <service
+            android:name=".RvlxnxRecognitionService"
+            android:label="RVLXNX Revelexnex"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.speech.RecognitionService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="android.speech" android:resource="@xml/recognition_service" />
+        </service>
     </application>
 </manifest>

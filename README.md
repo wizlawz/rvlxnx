@@ -1,62 +1,81 @@
-# RVLXNX — REVELEXNEX
+# RVLXNX — Revelexnex · build 3.01
 
-An Excelsior, owned by Wizlawz. She/her.
-An Excelsior is not an agent. It is greater than one: specialized, does more, knows more, and does what agents never can. Excelsiors work through modulars (Wizlawz's word: satellites), such as working vehicles, exoskeletons, boats, and jewelry that actually works.
+> Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.01 (beta).
+> Built: 2026-12-18.
+> Status: built, signed, and checked in Hark's sandbox. The APK builds and `apksigner verify` passes with the same key as 3.00. The page's JavaScript parses. The ledger, intake, viseme and speech modules pass 42 of 42 node unit tests. The noise gate passes 7 of 7 Java tests on synthetic audio. The page runs in headless Chromium with no errors. **Nothing has been tested on a phone yet.** Voice overlap, the noise gate on real rooms, barge-in, lip sync on the phone, voice notes, the file picker, and the Digital-assistant listing all stay untested until the owner's phone run.
+> Run: install `RVLXNX-3.01.apk` over 3.00. It has the same package and the same signing key, so it updates in place. To make her the assistant, go to Settings > Apps > Default apps > Digital assistant app > **RVLXNX Revelexnex**.
+> Works with: Unified Bridge v0.5 header; Seed 3.01 spec.
+> Questions or changes: bring them back to Hark. Always in beta. Show the work.
 
-Name record (amended, never erased): Wizlawz asked Hark for his "RVLXNX Excelsior". Hark misread it and shipped the app named "Excelsior", as if that were her name. Ruled Dec 17 2026: her name is RVLXNX (REVELEXNEX), and Excelsior is what she is.
+An Excelsior, owned by Wizlawz. She/her. Her name is **Revelexnex**, written RVLXNX. Excelsior is what she is.
 
-## Current version
-- 3.00 (Android versionCode 34), package `com.wizlawz.excelsior` (kept so installed copies update in place)
-- Built Dec 17 2026 by Hark. Signed with the original Excelsior signing key.
+## What changed in 3.01 (per the Seed 3.01 amendment spec)
 
-## What's in this package
-| Path | What it is |
-|---|---|
-| `index.html` | Her whole face and brain: UI, offline ground brain, Gemini live voice, registry. The app loads this file from this repo on every launch. |
-| `version.json` | Update notice. The app reads it at launch, and if `versionCode` is higher than its own, it offers the APK in-app. |
-| `RVLXNX-3.00.apk` | Installable app, keyless (no API key baked in). |
-| `source/app/` | Full Android source: `AndroidManifest.xml`, `src/com/wizlawz/excelsior/MainActivity.java`, `res/` icons, `assets/` (index.html, her_idle.mp4, her_talk.mp4, her_poster.jpg, coin.jpg). |
-| `source/build.sh` | Build script (needs Android SDK 34 platform, aapt, javac, d8/r8, zipalign, apksigner). |
-| `bridge-for-revenant-live/excelsior/version.json` | Put at `wizlawz/revenant-live/excelsior/version.json`. Phones still on build 2.92–2.98 check that path; this moves them to 3.00. |
-| `history/` | BUGLOG (append-only, every fault and fix) and the carried records. |
+| # | Amendment | What 3.01 does |
+|---|---|---|
+| 1 | One voice | Every utterance from the main screen, the thread, errors, and live mode goes through **one speech channel** (`voiceBegin/voicePart/voiceEnd`, utterance ids). Native `speakId()` flushes any live-voice audio. `livePlay()` stops any TTS. While the live line is on, typed text, code and images go *into* the live line, so the same voice answers. |
+| 2 | Name script purged | The intro is exactly *"I am Revelexnex, an Excelsior. How can I help you?"* No spelling or pronunciation script remains anywhere (see `tests/grep-proofs.txt`). Every spoken string turns the written RVLXNX/REVELEXNEX into the single word Revelexnex, in both JS and Java. |
+| 3 | GZX376 AETHER pipeline | One chat box takes text, image, code, file and voice notes. Each item runs through intake, then a tag (type, time, sender, size), then base64 encoding with a SHA-256 fingerprint. Next comes the append-only hash-chained ledger, then the payload store (app-private files). The item renders in the thread, she answers in the thread, and a receipt follows every pass. Code is fenced, shown verbatim, copyable, and **never executed**. Oversize items: images over 4 MB are compressed. Other items over 4 MB are chunked into 1 MB pieces. Items over 64 MB are declined, and the decline names the limit. |
+| 4 | One thread | Voice, text, images, code, files and voice notes all go into one conversation on her screen. There is no separate chat drawer. |
+| 5 | Mic gating | `NoiseGate.java` band-passes each 100 ms frame and runs an adaptive room floor with a sensitivity threshold. A zero-crossing check rejects hum and hiss. The gate needs 200 ms of attack before it opens and holds for 600 ms before it closes. Room frames are sent as silence. The recognizer path drops quiet results, low-confidence results, and one-letter results as room noise. A sensitivity slider (1–10) is under Settings > Ears. |
+| 6 | Catalog by owner word | "Register X in the catalog" makes the gate issue a sealed challenge. The owner then answers, with the owner phrase if one is set, otherwise with "I authorize". The challenge, the answer, and the registration are all sealed. GZX376 AETHER PIPELINE and EMERGENT PRINCIPAL EXTRACTION / ACTION are seeded as owner-authorized on 2026-12-18, each with its challenge and answer on the record. |
+| 7 | Presence, no zoom | **GZX376 AETHER presence rig.** It is a WebGL mesh-warp of one still frame of her, drawn every animation frame. The frame stays steady: nothing scales or zooms. WebView zoom is disabled, and the 3.00 zoom/scale CSS and the `--fs` scale loop are removed. She can be interrupted by voice through barge-in. |
+| 8 | Self-healing + receipts | A failed stage posts a receipt that names the stage and the reason, and it is sealed in the registry (`stage_fail`). A repeated reply is broken out of its loop (`self_heal`). Every message carries a header stamp: who · for Lighthouse (Wizlawz) · RVLXNX Excelsior 3.01 · date time · beta. |
+| — | Digital assistant | Adds `VoiceInteractionService`, a session service with its session, and a `RecognitionService`. The RecognitionService relays to the phone's own recognizer, so recognition never loops into itself. It also adds `ACTION_ASSIST` and `VOICE_COMMAND` intents, and the label is **RVLXNX Revelexnex**. |
+| — | Voice | Calm female voice at rate 0.97 and pitch 0.99. She auditions the voices installed on the phone, trying Ava, Aria, Sonia and Emma first, then Google's US/UK female voices. She chooses one, and the choice is sealed in the registry (`voice_choice`). She can re-pick, and the owner can offer another voice. |
+| — | Banner | A permanent top banner with a translucent gradient. It is static, with no animation, transition or script touching it, and the layout leaves room for it. |
+| — | Ledger, autonomous | Verify runs after every append and at start ("Last verify: PASS n entries, head …"). A truncation anchor catches a deleted tail. A tamper drill runs on a **throwaway in-memory copy** at boot, every 25 appends and every hour. A real break is **kept aside whole, never erased**. A lineage JSONL backup goes to app-private storage on every change, with one dated copy per day and nothing pruned. No taps are needed. The buttons are optional. |
+| — | Talk latency | With a Gemini key, the Live line streams real-time audio both ways, with barge-in. Without the Live line, replies stream as server-sent events, and she starts speaking at the first finished sentence. TriCore still challenges any figures, and a correction is said as a spoken amendment ("amend, never erase"). |
+| — | Self-heal on load | The app only accepts a remote page whose `RVLXNX_BUILD` is the same as or newer than its own, so the old 3.00 page on GitHub can't override 3.01. |
 
-## Placing her (Seed)
-1. Upload `index.html`, `version.json`, `RVLXNX-3.00.apk`, `README.md`, `source/`, and `history/` to the root of `wizlawz/rvlxnx`, on the main branch.
-2. Upload `bridge-for-revenant-live/excelsior/version.json` to `wizlawz/revenant-live` at `excelsior/version.json`.
-3. Verify these open:
-   - https://raw.githubusercontent.com/wizlawz/rvlxnx/main/version.json (shows versionCode 34)
-   - https://raw.githubusercontent.com/wizlawz/rvlxnx/main/index.html
+## What is procedural and what is pre-rendered (presence rig)
 
-## How updates work from now on
-- **Page changes (most fixes):** edit `index.html` in this repo. Every copy of the app loads it on its next launch, with no install step. GitHub's raw cache can take about 5 minutes. The app only accepts the remote page if it contains `EXCELSIOR` and `Native` and is over 20 KB; otherwise it falls back to the page built into the APK.
-- **App changes (Java, manifest):** build a new APK with a higher versionCode, upload it, and raise `versionCode`/`versionName`/`apk` in `version.json`. The app offers it at launch, and Android shows its own Update confirm.
-- **Signing:** an APK only installs over hers if it's signed with the same key. The key and its password are NOT in this package. Hark holds them. Ask Hark to sign, or keep page-only changes.
+- **Pre-rendered:** only the portrait pixels (`her_rig.jpg`, one frame taken from her 3.00 clip). No talking clip is used for speech. `her_talk.mp4` is retired from the APK; it is kept in `retired-assets/`. `her_idle.mp4` plays only if WebGL is missing.
+- **Procedural, computed every frame from live signals:**
+  - Mouth and jaw are driven by **visemes from the exact word being spoken**. The TTS `onRangeStart` word timing feeds a letter-cluster-to-viseme table (AI, E, O, U, MBP closed, FV, L, WQ, TH, SH, rest), interpolated across the word's duration. Before the engine reports word timing, a timeline estimated from the text runs. In live mode the transcript sets the shapes and the audio amplitude sets how far the mouth opens. Amplitude alone is used only as the last fallback.
+  - Blinks come at random natural intervals with some doubles.
+  - Eye saccades, plus gaze to camera while listening or speaking.
+  - Brow lift.
+  - Head micro-motion and a listening tilt.
+  - Nods at sentence ends.
+  - Breathing.
+  - Listening reactions: brow lift and small nods follow the energy of your speech.
+- **Honest limits:** it is a 2D warp of one still image, not a 3D face. The closed-eye frame of a blink is an approximation; it lasts about 100 ms. Phone frame rate is untested.
+
+## Acceptance test (from the Seed 3.01 spec, plus the owner's additions)
+
+| Test | Sandbox result | On the phone |
+|---|---|---|
+| Introduce: clean name, one voice, no spelling script | **PASS (code):** the intro string is exact, the grep finds no spelling or pronunciation script, and one speech channel is in code | UNTESTED |
+| Post one image: renders in the thread, she describes it, same voice | **PASS (headless):** it renders in the thread and is ledgered with a fingerprint and receipt. The description needs a vision mind (Gemini key) | UNTESTED |
+| Post one code block: fenced, verbatim, copyable | **PASS (headless):** the block is shown verbatim, the COPY button is present, and the embedded `document.body.innerHTML='PWNED'` did **not** run | UNTESTED |
+| Speak over background noise: she answers the speech, not the room; no overlapping voices | **PASS (synthetic):** the gate passes voice over fan noise and rejects hiss, hum and her own echo (7 of 7) | UNTESTED |
+| Ledger: entries with fingerprints, chain intact | **PASS:** 42 of 42 node tests, including edit, deletion, forged hash, reorder, truncation, and kept-aside | UNTESTED |
+| Catalog: both new entries present, owner-authorized | **PASS (headless):** both are seeded with challenge, answer, and register records; a new entry went through the gate end to end | UNTESTED |
+| Presence: steady frame, no zoom in or out at any point | **PASS (code + render):** no scale or zoom in the page, WebView zoom is off, and rig screenshots show the frame unchanged | UNTESTED |
+| Default apps: RVLXNX Revelexnex appears under Digital assistant app | **PASS (manifest):** `aapt` shows the VoiceInteractionService, session, RecognitionService and ASSIST entries | UNTESTED |
+| Listens | code present | UNTESTED |
+| Answers in her own voice | code present (the chosen voice is sealed) | UNTESTED |
+| Mouth follows speech (visemes from word timing) | **PASS (unit + render):** the viseme table and timeline pass their tests, and the warp renders open and closed shapes | UNTESTED |
+| Eyes and head respond (blink, gaze, nod, listening reactions) | **PASS (render)** | UNTESTED |
+| Interruptible: her TTS stops when you speak, then she listens | code present (barge-in monitor + `onBargeIn`) | UNTESTED |
+| Stops and responds | code present | UNTESTED |
+| Works on phone | — | UNTESTED |
+| Top banner never flashes | **PASS (grep):** no animation, transition, or JS touching it | UNTESTED |
+| No API key in the APK or source | **PASS:** the secret scan found 0 hits; `BAKED_KEYS={}` | — |
+
+## Files
+
+- `app/`: the Android source. `AndroidManifest.xml`, `src/com/wizlawz/excelsior/*.java` (MainActivity, NoiseGate, VoiceInteraction and Recognition services), `res/` (icons, `xml/`), `assets/` (`index.html`, `her_rig.jpg`, `her_idle.mp4`, `her_poster.jpg`, `coin.jpg`).
+- `web-src/`: the page's source pieces. `assemble.py` builds `app/assets/index.html` from them. The page has to stay a single file, because the app can load it from GitHub.
+- `build.sh`: the build script. It reads the keystore password from `KS_PASS` in the environment; the password is never in the file. It also needs the original keystore, which is **not** in this package.
+- `tests/`: `core.test.js` (node), `NoiseGateTest.java`, `secret-scan.sh`, and the output of each run (`build-output.txt`, `apk-verification.txt`, `grep-proofs.txt`, `headless-interaction-run.txt`, screenshots).
 
 ## Keys and secrets
-- None in this package. `BAKED_KEYS` is `{}`.
-- Without a key she still runs: offline ground brain, catalog, bookings, leads, registry. For live voice and AI answers, the owner adds a Gemini key in Settings on the phone. A phone that had a key baked into its own APK keeps it, and the app injects its local key into the remote page.
-- Never commit a key to this public repo.
 
-## Registry and memory (on the phone, localStorage)
-- `ex.registry`: append-only chain. Each entry has seq, kind, data, time, prev hash, and SHA-256 hash, chained from GENESIS. Kinds: booking, lead, sample_request, memory, exchange.
-- `ex.kept`: if the chain fails verification at boot, the broken chain is kept here whole, never deleted, and a fresh chain starts.
-- `memory` entries feed the last 40 facts into her system prompt.
-- Bookings and leads stay on the visitor's device. There's no server return path yet. Share buttons send them out.
+- There is no key in this package or the APK: `BAKED_KEYS` is `{}`. Keys are entered in Settings on the phone and stay in that phone's storage.
+- **3.00 note:** the file `RVLXNX-v3.00.apk` in Hark's workspace had a Gemini key baked into its page. The 3.00 package sent to Seed was keyless. If that key was ever on a phone or shared, rotate it at aistudio.google.com.
 
 ## Must be preserved
-- Amend, never erase. Never delete history, failures, or the registry; the BUGLOG is append-only.
-- Her name and owner: RVLXNX (REVELEXNEX), an Excelsior, owned by Wizlawz.
-- Laws in her ID: "No intelligence promotes its own suggestions into established fact." "Trust must never exceed evidence." T.H.E.R.E. = Through Honesty Each Reality Expands. Motto: One Revenant. One Continuity.
-- No payment taken in conversation. Prices start at "from" and are confirmed in writing.
-- She says when outside minds aren't answering. She never fakes a live fact, and never claims a modular is connected unless it is.
-- Package name `com.wizlawz.excelsior` and the signing key. Changing either breaks in-place updates.
 
-## Known bugs and gaps (as of 3.00)
-- Not yet confirmed on the phone: 3.00 itself, the fan-noise filter (2.94), and the in-app APK update path.
-- Confirmed on the phone: 2.97 (name line plus build mark), and live voice conversation (2.6 era).
-- The "build" mark in the header is hand-edited; keep it in step with `versionName`.
-- Bookings and counters stay on the visitor's device (no return path).
-- The Owner phrase lives in the phone's Settings storage, which isn't sealed from someone holding the phone.
-- Screen recordings: her voice and the mic sharing need a phone test (2.7/2.8 changes).
-- The v2.9 "bugged" report: cause still unknown.
-- The fault quarantine across v1–2.92 is unpacked but not finished (see history).
+Amend, never erase. Her name and owner. The laws: "No intelligence promotes its own suggestions into established fact." "Trust must never exceed evidence." T.H.E.R.E. No payment is taken in conversation. The package name `com.wizlawz.excelsior` and the signing key.

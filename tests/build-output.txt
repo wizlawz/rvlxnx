@@ -1,0 +1,25 @@
++ set -euo pipefail
+++ dirname build.sh
++ cd .
++ KS=keys/excelsior.jks
++ AJ=plat/android-34-ext12/android.jar
++ OUT=build/RVLXNX-3.01.apk
++ rm -rf build
++ mkdir -p build/classes build/dex build/gen
++ cd app
++ aapt package -f -m -J ../build/gen -M AndroidManifest.xml -S res -I ../plat/android-34-ext12/android.jar
+++ find app/src -name '*.java'
++ javac --release 11 -nowarn -d build/classes -classpath plat/android-34-ext12/android.jar build/gen/com/wizlawz/excelsior/R.java app/src/com/wizlawz/excelsior/MainActivity.java app/src/com/wizlawz/excelsior/NoiseGate.java app/src/com/wizlawz/excelsior/RvlxnxRecognitionService.java app/src/com/wizlawz/excelsior/RvlxnxSession.java app/src/com/wizlawz/excelsior/RvlxnxSessionService.java app/src/com/wizlawz/excelsior/RvlxnxVoiceInteractionService.java
+Note: app/src/com/wizlawz/excelsior/MainActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+++ find build/classes -name '*.class'
++ java -cp r8.jar com.android.tools.r8.D8 --release --min-api 24 --lib plat/android-34-ext12/android.jar --output build/dex 'build/classes/com/wizlawz/excelsior/MainActivity$1.class' 'build/classes/com/wizlawz/excelsior/MainActivity$2.class' 'build/classes/com/wizlawz/excelsior/MainActivity$3.class' 'build/classes/com/wizlawz/excelsior/MainActivity$4.class' 'build/classes/com/wizlawz/excelsior/MainActivity$Bridge.class' build/classes/com/wizlawz/excelsior/MainActivity.class build/classes/com/wizlawz/excelsior/NoiseGate.class 'build/classes/com/wizlawz/excelsior/R$attr.class' 'build/classes/com/wizlawz/excelsior/R$mipmap.class' 'build/classes/com/wizlawz/excelsior/R$xml.class' build/classes/com/wizlawz/excelsior/R.class 'build/classes/com/wizlawz/excelsior/RvlxnxRecognitionService$1.class' build/classes/com/wizlawz/excelsior/RvlxnxRecognitionService.class build/classes/com/wizlawz/excelsior/RvlxnxSession.class build/classes/com/wizlawz/excelsior/RvlxnxSessionService.class build/classes/com/wizlawz/excelsior/RvlxnxVoiceInteractionService.class
++ cd app
++ aapt package -f -M AndroidManifest.xml -S res -A assets -I ../plat/android-34-ext12/android.jar -F ../build/unsigned.apk -0 mp4
++ cd build
++ cp dex/classes.dex .
++ aapt add unsigned.apk classes.dex
++ zipalign -f -p 4 unsigned.apk aligned.apk
++ apksigner verify build/RVLXNX-3.01.apk
++ echo 'APK_OK build/RVLXNX-3.01.apk'
+APK_OK build/RVLXNX-3.01.apk

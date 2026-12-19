@@ -1,0 +1,8 @@
+PASS fan/hiss room (5 s white noise) mostly gated  open frames 0/50, floor 300
+PASS mains hum 60/120 Hz gated  open 0/50
+PASS voice over fan passes  open 29/30
+PASS gate closes after voice (hang 600 ms)  open 4/30
+PASS faint echo of her own voice cannot interrupt  open 0/30
+PASS real voice over her can interrupt within 500 ms  gate opened at frame 2 (100 ms frames)
+PASS sensitivity knob orders (soft voice: s10 passes more than s1)  s1 open 0, s10 open 29
+ALL NOISEGATE TESTS PASS

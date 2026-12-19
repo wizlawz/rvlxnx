@@ -1,0 +1,10 @@
+assets/her_rig.jpg: saturated-red pixels 0.00%
+assets/coin.jpg: saturated-red pixels 0.00%
+assets/her_poster.jpg: saturated-red pixels 0.00%
+res/mipmap-hdpi/ic_launcher.png: saturated-red pixels 0.00%
+res/mipmap-mdpi/ic_launcher.png: saturated-red pixels 0.00%
+res/mipmap-xhdpi/ic_launcher.png: saturated-red pixels 0.00%
+res/mipmap-xxhdpi/ic_launcher.png: saturated-red pixels 0.00%
+res/mipmap-xxxhdpi/ic_launcher.png: saturated-red pixels 0.00%
+CSS/JS red names: none
+red-ish hex colors in page: none
