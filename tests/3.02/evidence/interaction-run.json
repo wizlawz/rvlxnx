@@ -1,0 +1,65 @@
+{
+ "intro_caption": "I am Revelexnex, an Excelsior. How can I help you?",
+ "after_hello_caption": "How can I help you?",
+ "after_chip_caption": "Fifty-dollar services: a Fingerprint and Lineage Pack, a One-Page Website, and a Claims-versus-Reality Audit.",
+ "pwned": false,
+ "after_image_caption": "I can't look at pictures in this version, so tell me what it shows or what you'd like done with it, and I'll help.",
+ "after_orb_caption": "The microphone is off for this page. Allow it to talk, or type to me below.",
+ "state_after_orb": "idle",
+ "thread_badge": "4",
+ "thread_open": true,
+ "bubbles": [
+  "Revelexnex \u00b7 03:51\nI am Revelexnex, an Excelsior. How can I help you?",
+  "You \u00b7 03:51\nhello",
+  "Revelexnex \u00b7 03:52\nI am Revelexnex, an Excelsior. How can I help you?",
+  "You \u00b7 03:52\nWhat do you offer?",
+  "Revelexnex \u00b7 03:52\nLighthouse starts with a free Trail Check. Fifty-dollar services: a Fingerprint and Lineage Pack, a One-Page Website, and a Claims-versus-Reality Audit. Custom apps and websites from $1,000, and a $49 lead list with a free sample. Also in my catalog: GZX376 AETHER PIPELINE; EMERGENT PRINCIPAL EXTRACTION / ACTION. Which one should I tell you about?",
+  "You \u00b7 03:52\njs \u00b7 verbatim \u00b7 never run\nCOPY\nconsole.log('never run');\ndocument.body.innerHTML='PWNED';",
+  "Revelexnex \u00b7 03:52\nI can tell you about Lighthouse services and products, or book you a free Trail Check. What do you need?",
+  "You \u00b7 03:52",
+  "Revelexnex \u00b7 03:52\nI have your image, kept safely in our conversation. I can't look at pictures in this version, so tell me what it shows or what you'd like done with it, and I'll help."
+ ],
+ "bubble_count": 9,
+ "fail_or_tech_in_thread": [],
+ "stamps": [
+  "Revelexnex \u00b7 03:51",
+  "You \u00b7 03:51",
+  "Revelexnex \u00b7 03:52",
+  "You \u00b7 03:52",
+  "Revelexnex \u00b7 03:52",
+  "You \u00b7 03:52",
+  "Revelexnex \u00b7 03:52",
+  "You \u00b7 03:52",
+  "Revelexnex \u00b7 03:52"
+ ],
+ "code_blocks": [
+  "console.log('never run');\ndocument.body.innerHTML='PWNED';"
+ ],
+ "images_in_thread": 1,
+ "receipts_logged": 9,
+ "receipt_sample": [
+  {
+   "stamp": "Revelexnex \u00b7 for Lighthouse (Wizlawz) \u00b7 RVLXNX Excelsior 3.02 \u00b7 2026-12-19 03:52 \u00b7 beta",
+   "text": "receipt \u00b7 ledger #8 \u00b7 text \u00b7 166 B \u00b7 sha256 986a43efb994 \u00b7 chain \u2713 8 \u00b7 intake\u2713 tag\u2713 encode\u2713 ledger\u2713 store\u2713 \u00b7 answer \u2713 ground \u00b7 mind: ground \u00b7 sealed #12 29a6f38334b0 \u00b7 stage \u2717 vision: no vision mind connected",
+   "time": "2026-12-19T03:52:07.353Z"
+  },
+  {
+   "stamp": "You \u00b7 for Lighthouse (Wizlawz) \u00b7 RVLXNX Excelsior 3.02 \u00b7 2026-12-19 03:52 \u00b7 beta",
+   "text": "receipt \u00b7 ledger #7 \u00b7 image \u00b7 140 B \u00b7 sha256 3ac066a09ea0 \u00b7 chain \u2713 7 \u00b7 intake\u2713 tag\u2713 encode\u2713 ledger\u2713 store\u2713",
+   "time": "2026-12-19T03:52:07.344Z"
+  },
+  {
+   "stamp": "Revelexnex \u00b7 for Lighthouse (Wizlawz) \u00b7 RVLXNX Excelsior 3.02 \u00b7 2026-12-19 03:52 \u00b7 beta",
+   "text": "receipt \u00b7 ledger #6 \u00b7 text \u00b7 104 B \u00b7 sha256 9de155850ca0 \u00b7 chain \u2713 6 \u00b7 intake\u2713 tag\u2713 encode\u2713 ledger\u2713 store\u2713 \u00b7 answer \u2713 ground \u00b7 mind: ground \u00b7 sealed #11 1ae142bc1c06 \u00b7 stage \u2717 vision: no vision mind connected",
+   "time": "2026-12-19T03:52:04.843Z"
+  }
+ ],
+ "faults": [
+  "voice: browser voice did not start (synthesis-failed)",
+  "drill: synthetic failure for the 3.02 test",
+  "ears: microphone permission refused"
+ ],
+ "faults_sealed": 3,
+ "chain_ok": true,
+ "page_errors": []
+}

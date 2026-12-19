@@ -71,14 +71,14 @@ const CHALLENGE=`You are the CHALLENGE and COMPARE cores of TriCore. Keystone La
 Given the QUESTION, the EVIDENCE and the DRAFT spoken answer: 1) list every claim in the draft the evidence does not support; 2) rewrite the answer so it claims only what the evidence supports, same voice, short, spoken, no markdown.
 Reply with JSON only: {"issues":["..."],"final":"..."}`;
 async function think(h,opts){opts=opts||{};const lastText=m=>m.text||(typeof m.content==="string"?m.content:"");
-  if(flow||!liveMinds().length){const g=ground(lastText(h[h.length-1]));if(liveMinds().length===0&&h[h.length-1].content&&Array.isArray(h[h.length-1].content))g.reply="I have your image in our thread, fingerprinted and sealed. To see and describe it I need a mind with vision: add a free Gemini key in Settings.";return g}
+  if(flow||!liveMinds().length){const g=ground(lastText(h[h.length-1]));if(liveMinds().length===0&&h[h.length-1].content&&Array.isArray(h[h.length-1].content))g.reply="I have your image, kept safely in our conversation. I can't look at pictures in this version, so tell me what it shows or what you'd like done with it, and I'll help.";g.failed=["vision: no vision mind connected"];return g}
   const owner=isOwner(h);const tools=owner?TOOLS:TOOLS.filter(t=>!OWNER_ONLY.includes(t.function.name));
   const recent=h.slice(-30).map((m,i,a)=>({role:m.role,content:i<a.length-1&&Array.isArray(m.content)?(m.text||"[image]"):m.content}));
   const msgs=[{role:"system",content:systemPrompt(owner)}].concat(recent);
   const trail=[],evidence=[{catalog:{services:ID.services,builds:ID.builds,products:ID.products,rules:ID.rules}}];const question=lastText(h[h.length-1]);
   for(let step=0;step<8;step++){
     const r=step===0&&opts.onText?await bridgeStream(msgs,tools,opts.onText):await bridge(msgs,tools);
-    if(!r){const g=ground(question);g.failed=Object.entries(mindErrors).map(([k,v])=>"mind "+k+": "+v);g.reply+=" (Failed stage: outside minds"+(g.failed.length?" — "+g.failed[0].slice(0,80):"")+". I'm speaking from my own ground.)";return g}
+    if(!r){const g=ground(question);g.failed=Object.entries(mindErrors).map(([k,v])=>"mind "+k+": "+v);g.failed.unshift("outside minds unavailable; answered from ground");return g}
     const calls=r.msg.tool_calls||[];
     if(!calls.length){let draft=r.msg.content||"",challenged=null,amendment=null;const spoken=!!r.streamed;
       if(trail.length||/[\d$]/.test(draft)){const c=await bridge([{role:"system",content:CHALLENGE},{role:"user",content:"QUESTION:\n"+question+"\n\nEVIDENCE:\n"+canon(evidence).slice(0,12000)+"\n\nDRAFT:\n"+draft}]);

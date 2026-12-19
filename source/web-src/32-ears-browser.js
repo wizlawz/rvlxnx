@@ -1,8 +1,7 @@
 /* EARS IN A BROWSER (3.00; 3.01: threshold follows mic sensitivity) */
 async function recordListen(){
-  if(!navigator.mediaDevices||!window.MediaRecorder){onListenError("This viewer has no microphone access. Open the file in Chrome, or use the RVLXNX app.");return}
-  if(!sttKey()){onListenError("Her ears in this browser need a free key in Settings. The app hears you with no key.");return}
-  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){onListenError("Microphone blocked here. Allow it, or open the file in Chrome.");return}
+  if(!navigator.mediaDevices||!window.MediaRecorder||!sttKey()){setState("idle");stageFail("ears","no microphone path in this viewer","Voice isn't available here. Type to me below, or open this page in Chrome.");return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){onListenError("permission");return}
   const mime=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/mp4"].find(m=>MediaRecorder.isTypeSupported(m))||"";
   const mr=new MediaRecorder(stream,mime?{mimeType:mime}:{});const parts=[];rec=mr;
   const ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(stream).connect(an);
@@ -13,8 +12,8 @@ async function recordListen(){
   mr.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
   mr.onstop=async()=>{clearInterval(meter);stream.getTracks().forEach(t=>t.stop());ac.close().catch(()=>{});rec=null;orb.style.setProperty("--lvl","0px");
     if(!heard){onListenError("timeout");return}
-    $("hint").textContent="Got it…";const blob=new Blob(parts,{type:mr.mimeType||"audio/webm"});
-    try{const t=await transcribe(blob);onHeard(t)}catch(e){onListenError("Couldn't transcribe: "+String(e).slice(0,60))}};
+    setHint("Got it…");const blob=new Blob(parts,{type:mr.mimeType||"audio/webm"});
+    try{const t=await transcribe(blob);onHeard(t)}catch(e){stageFail("transcribe",String(e).slice(0,120));onListenError("nomatch")}};
   mr.start(250)}
 function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(b)})}
 async function transcribe(blob){const which=sttKey();

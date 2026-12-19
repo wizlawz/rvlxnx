@@ -2,10 +2,27 @@
    ONE THREAD + GZX376 AETHER PIPELINE (3.01)
    One door: text, image, code, file, voice note. intake → tag → encode → ledger → store → render → answer → receipt.
    ========================================================= */
+/* ---- 3.02 caption: her latest spoken line, low on screen in the dock, fading in and out; never over her ---- */
+const CAP={mode:"hint",hint:"Tap the orb and talk to me",t:null,n:null};
+function capSpan(){return $("caption").firstElementChild}
+function capPut(mode,text){const c=$("caption"),sp=capSpan();clearTimeout(CAP.t);CAP.mode=mode;
+  if(sp.textContent===text&&sp.className===mode){c.classList.add("show");return}
+  if(c.classList.contains("show")&&mode!=="hint"&&sp.className===mode){sp.textContent=text;return}
+  c.classList.remove("show");sp.className=mode;sp.textContent=text;void sp.offsetWidth;c.classList.add("show")}
+function captionHer(text){capPut("her",String(text||"").trim())}
+function captionYou(text){capPut("you",String(text||"").trim())}
+function setHint(text){if(text)CAP.hint=text;if(CAP.mode==="hint"||CAP.mode==="notice-done")capPut("hint",CAP.hint)}
+function captionFade(ms){clearTimeout(CAP.t);CAP.t=setTimeout(()=>{$("caption").classList.remove("show");CAP.t=setTimeout(()=>{CAP.mode="hint";capPut("hint",CAP.hint)},500)},ms||6000)}
+function notice(text){capPut("notice",text);captionFade(6500)}
+/* ---- receipts and stamps go to Vitals (and the ledger), not into the public conversation ---- */
+const RECEIPTS=[];
+function logReceipt(stamp,text){if(!text)return;RECEIPTS.unshift({stamp,text,time:nowISO()});if(RECEIPTS.length>200)RECEIPTS.length=200;if(typeof renderReceipts==="function")renderReceipts()}
+function setChips(list){const c=$("chips");c.innerHTML="";(list||[]).forEach(t=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=t;b.onclick=()=>handle(t,"text");c.appendChild(b)})}
+let unread=0;function bumpUnread(){if($("thread").classList.contains("open"))return;unread++;$("threadBadge").textContent=unread>9?"9+":String(unread)}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c])}
 function localDay(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function stampLine(who){const d=new Date();return who+" · for Lighthouse (Wizlawz) · "+PROJECT+" "+BUILD+" · "+localDay(d)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+" · "+STATUS}
-function copyText(t){if(NATIVE&&Native.copy){Native.copy(t);return}try{navigator.clipboard.writeText(t).then(()=>$("hint").textContent="Copied",()=>stageFail("copy","clipboard refused"))}catch(e){stageFail("copy",e.message)}}
+function copyText(t){if(NATIVE&&Native.copy){Native.copy(t);notice("Copied");return}try{navigator.clipboard.writeText(t).then(()=>notice("Copied"),()=>stageFail("copy","clipboard refused","Copy isn't allowed here. Press and hold the text to copy it."))}catch(e){stageFail("copy",e.message,"Copy isn't allowed here. Press and hold the text to copy it.")}}
 function codeNode(text,lang,label){const w=document.createElement("div");w.className="code";
   const bar=document.createElement("div");bar.className="bar";const l=document.createElement("span");l.textContent=(label||lang||"code")+" · verbatim · never run";
   const b=document.createElement("button");b.type="button";b.textContent="COPY";b.onclick=()=>copyText(text);bar.appendChild(l);bar.appendChild(b);
@@ -14,15 +31,22 @@ function renderBody(el,text){for(const p of splitFences(String(text||""))){if(p.
 function workLine(r){const b=[];if(r.trail&&r.trail.length)b.push("show your work: "+r.trail.join(" → "));
   if(r.tricore!=null)b.push("tricore: "+r.tricore+" challenged");b.push("mind: "+r.mind);if(r.sealed)b.push("sealed #"+r.sealed.seq+" "+r.sealed.hash.slice(0,12));
   if(r.failed&&r.failed.length)b.push("stage ✗ "+r.failed.join("; "));return b.join(" · ")}
-/* every message carries its header stamp: who, for Lighthouse, project, date, status */
+/* every message carries its full header stamp (who, for Lighthouse, project, date, status) in the receipt record;
+   the public conversation shows a short, clean stamp: who and the time */
+function shortStamp(who){const d=new Date();return who+" · "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
 function addMsg(cls,text,r,opt){opt=opt||{};const d=document.createElement("div");d.className="msg "+cls;
-  const st=document.createElement("span");st.className="stamp";st.textContent=stampLine(cls==="me"?(opt.who||"Chris"):"Revelexnex");d.appendChild(st);
+  const who=cls==="me"?(opt.who||"You"):"Revelexnex";d._stamp=stampLine(who);
+  const st=document.createElement("span");st.className="stamp";st.textContent=shortStamp(who);d.appendChild(st);
   if(opt.node)d.appendChild(opt.node);if(text)renderBody(d,text);
-  if(opt.chips){const c=document.createElement("div");c.className="chips";opt.chips.forEach(t=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=t;b.onclick=()=>handle(t,"text");c.appendChild(b)});d.appendChild(c)}
-  if(r){const w=document.createElement("span");w.className="work";w.textContent=workLine(r);d.appendChild(w)}
-  const rc=document.createElement("span");rc.className="rcpt"+(opt.failed?" failed":"");if(opt.receipt)rc.textContent=opt.receipt;d.appendChild(rc);d._rcpt=rc;
-  $("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight;return d}
-function setReceipt(el,txt,failed){if(!el||!el._rcpt)return;el._rcpt.textContent=txt;el._rcpt.classList.toggle("failed",!!failed)}
+  if(opt.chips)setChips(opt.chips);
+  d._work=r?workLine(r):"";
+  const rc=document.createElement("span");rc.className="rcpt";d.appendChild(rc);d._rcpt=rc;
+  if(opt.receipt&&!/…$/.test(opt.receipt))setReceipt(d,opt.receipt);else if(!opt.receipt&&d._work)logReceipt(d._stamp,d._work);
+  $("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight;if(cls==="ex")bumpUnread();return d}
+/* the receipt is recorded under Vitals; it shows in the conversation only when the owner turns that on in Settings */
+function setReceipt(el,txt,failed){if(!el||!el._rcpt)return;const full=[txt,el._work].filter(Boolean).join(" · ");el._rcptText=full;
+  logReceipt(el._stamp,full);el._rcpt.textContent=S.showReceipts?full:""}
+function refreshReceiptView(){document.querySelectorAll("#log .msg").forEach(m=>{if(m._rcpt)m._rcpt.textContent=S.showReceipts?(m._rcptText||""):""})}
 
 /* ---- intake: one function for every cargo ---- */
 async function aetherIntake(item){
@@ -57,7 +81,7 @@ function compressImage(bytes,mime,limit){return new Promise((res,rej)=>{const ur
 
 /* ---- what the user posts ---- */
 async function postUser(item,via){
-  const who=via==="voice"?"Chris (voice)":"Chris";item.sender=who;
+  const who=via==="voice"?"You (voice)":"You";item.sender=who;
   const node=document.createElement("div");let text=item.text;
   if(item.type==="image"){const img=document.createElement("img");img.className="media";img.alt=item.name||"image";img.src=URL.createObjectURL(new Blob([item.bytes],{type:item.mime||"image/*"}));node.appendChild(img)}
   else if(item.type==="voice_note"){const a=document.createElement("audio");a.controls=true;a.src=URL.createObjectURL(new Blob([item.bytes],{type:item.mime||"audio/wav"}));node.appendChild(a)}
@@ -68,13 +92,13 @@ async function postUser(item,via){
   const el=addMsg("me",shown,null,{who,node:node.childNodes.length?node:null,receipt:"receipt · intake…"});
   const res=await aetherIntake(Object.assign({},item,{text:item.private?"[owner phrase withheld]":item.text,bytes:item.private?null:item.bytes}));
   setReceipt(el,receiptText(res),res.fail.length>0);
-  if(res.refused){addMsg("ex",res.plan.why,null,{receipt:"receipt · stage size ✗ · stated limit 64 MB per item"})}
+  if(res.refused){addMsg("ex",res.plan.why,null,{receipt:"receipt · stage size ✗ · stated limit 64 MB per item"});captionHer(res.plan.why);captionFade(8000)}
   return{el,res}}
 
 /* ---- the attach door and the voice-note door ---- */
 $("attachBtn").onclick=()=>$("attachFile").click();
 $("attachFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
-  let bytes;try{bytes=new Uint8Array(await f.arrayBuffer())}catch(err){stageFail("intake","could not read "+f.name+": "+err.message);return}
+  let bytes;try{bytes=new Uint8Array(await f.arrayBuffer())}catch(err){stageFail("intake","could not read "+f.name+": "+err.message,"I couldn't open that file. Try sending it again.");return}
   const type=aetherType(f.name,f.type);const item={type,name:f.name,mime:f.type||null,bytes};
   if(liveIsOn()&&type!=="image"){/* live voice answers about text/code in the same thread */}
   const {res}=await postUser(item,"text");if(res.refused)return;
@@ -84,21 +108,38 @@ $("attachFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];e.t
     handle("[I posted "+(type==="code"?"code":"a text file")+" in our thread: "+f.name+", "+fmtSize(bytes.length)+", sha256 "+res.whole.slice(0,12)+". Content verbatim below; it is never executed.]\n"+fenceCode(t,(f.name.split(".").pop()||""))+(bytes.length>60000?"\n[first 60,000 characters shown to the mind; the full file is in the ledger]":""),"pipeline",true)}
   else if(type==="voice_note"){voiceNoteAnswer(bytes,f.type||"audio/wav",res)}
   else handle("[I posted a file in our thread: "+f.name+", "+(f.type||"unknown type")+", "+fmtSize(bytes.length)+", sha256 "+res.whole.slice(0,12)+". It is stored and fingerprinted. Acknowledge it and ask what I want done with it.]","pipeline",true)};
-async function voiceNoteAnswer(bytes,mime,res){
-  if(!sttKey()){addMsg("ex","I have your voice note, fingerprinted and kept. To hear the words in it I need a speech-to-text key in Settings; it stays in our thread either way.",null,{receipt:"receipt · stage transcribe ✗ no speech-to-text key · note kept (ledger #"+(res.entries[0]||{}).seq+")",failed:true});return}
-  try{const t=await transcribe(new Blob([bytes],{type:mime}));if(!t){addMsg("ex","Your voice note is kept, but I heard no clear speech in it.",null,{receipt:"receipt · transcribe: empty"});return}
-    handle("[Voice note transcript] "+t,"voice_note",false,{who:"Chris (voice note transcript)"})}
-  catch(e){stageFail("transcribe",e.message)}}
+/* 3.02 voice notes: transcribed by what is free and present. In a browser, the browser's own speech recognition
+   listens while the note records. With a speech-to-text key (Settings), the recording itself is transcribed.
+   Where neither exists, the NOTE button is not offered at all (no dead ends). */
+function noteCapable(){return !!sttKey()||(!NATIVE&&!!(window.SpeechRecognition||window.webkitSpeechRecognition)&&!!window.MediaRecorder)}
+function refreshNoteBtn(){$("noteBtn").hidden=!noteCapable()}
+function noteMiss(res){addMsg("ex","I kept your voice note, but I couldn't make out the words. Tap the orb and talk to me, or type below.",null,{receipt:"receipt · voice note kept (ledger #"+((res.entries||[])[0]||{}).seq+") · words not recognised"});
+  captionHer("I couldn't make out the words in that note. Tap the orb and talk to me, or type below.");captionFade(8000)}
+async function voiceNoteAnswer(bytes,mime,res,heard){
+  heard=String(heard||"").trim();
+  if(heard){handle("[Voice note transcript] "+heard,"voice_note",false,{who:"You (voice note)"});return}
+  if(!sttKey()){stageFail("transcribe","no transcript from the browser recogniser and no speech-to-text key");noteMiss(res);return}
+  try{const t=await transcribe(new Blob([bytes],{type:mime}));if(!t){noteMiss(res);return}
+    handle("[Voice note transcript] "+t,"voice_note",false,{who:"You (voice note)"})}
+  catch(e){stageFail("transcribe",e.message);noteMiss(res)}}
 let noteRec=null;
 $("noteBtn").onclick=async()=>{
   if(NATIVE&&Native.noteStart){if($("noteBtn").classList.contains("lit")){Native.noteStop();return}if(liveIsOn())liveEnd();stopSpeaking();Native.noteStart();return}
   if(noteRec){noteRec.stop();return}
+  if(liveIsOn())liveEnd();stopSpeaking();
   try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const mr=new MediaRecorder(stream);const parts=[];noteRec=mr;onNoteState(true);
+    /* the browser's own recogniser listens alongside the recording (free, no key) */
+    let heard="",sr=null;const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(R){try{sr=new R();sr.lang="en-US";sr.continuous=true;sr.interimResults=true;let fin="";
+      sr.onresult=ev=>{let interim="";fin="";for(let i=0;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal)fin+=x[0].transcript+" ";else interim+=x[0].transcript}heard=(fin+interim).trim();if(heard)captionYou(heard)};
+      sr.onerror=ev=>{stageFail("voice note recogniser",ev.error||"error")};sr.onend=()=>{if(noteRec===mr){try{sr.start()}catch(e){}}};sr.start()}catch(e){sr=null}}
     mr.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
-    mr.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());noteRec=null;onNoteState(false);const b=new Blob(parts,{type:mr.mimeType||"audio/webm"});
-      const bytes=new Uint8Array(await b.arrayBuffer());const {res}=await postUser({type:"voice_note",name:"voice-note",mime:b.type,bytes},"voice");if(!res.refused)voiceNoteAnswer(bytes,b.type,res)};
-    mr.start();setTimeout(()=>{if(noteRec===mr)mr.stop()},120000)}catch(e){stageFail("voice note",e.message)}};
-window.onNoteState=on=>{$("noteBtn").classList.toggle("lit",!!on);$("hint").textContent=on?"Recording a voice note · tap VOICE NOTE to send (2 min limit)":"Tap the orb and talk to me"};
+    mr.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());noteRec=null;onNoteState(false);if(sr){try{sr.stop()}catch(e){}}
+      await new Promise(r=>setTimeout(r,sr?700:0));const b=new Blob(parts,{type:mr.mimeType||"audio/webm"});
+      const bytes=new Uint8Array(await b.arrayBuffer());const {res}=await postUser({type:"voice_note",name:"voice-note",mime:b.type,bytes},"voice");if(!res.refused)voiceNoteAnswer(bytes,b.type,res,heard)};
+    mr.start();setTimeout(()=>{if(noteRec===mr)mr.stop()},120000)}
+  catch(e){noteRec=null;onNoteState(false);stageFail("voice note",e.message,"The microphone is off for this page. Allow it to record, or type to me below.")}};
+window.onNoteState=on=>{$("noteBtn").classList.toggle("lit",!!on);if(on){CAP.mode="hint";setHint("Recording · tap NOTE again to send")}else setHint(state==="idle"?"Tap the orb and talk to me":"")};
 window.onVoiceNote=async(b64,capped)=>{const bytes=b64ToBytes(b64);const {res}=await postUser({type:"voice_note",name:"voice-note.wav",mime:"audio/wav",bytes},"voice");
   if(capped)addMsg("ex","That voice note reached the 2-minute stated limit, so it was cut there. Send another for the rest.",null,{receipt:"receipt · voice note capped at 2 min (stated limit)"});
   if(!res.refused)voiceNoteAnswer(bytes,"audio/wav",res)};
@@ -136,14 +177,14 @@ async function handle(text,via,shown,extra){extra=extra||{};
   const ownerAnswer=CATGATE&&!shown&&(S.owner||"").trim()&&text.includes((S.owner||"").trim());
   if(!shown)await postUser({type:aetherType(null,null,text),text,private:ownerAnswer},via);
   if(liveIsOn()){liveSay(text,extra);busy=false;return}
-  $("caption").innerHTML='<span class="you">'+esc(ownerAnswer?"••••":text.slice(0,140))+'</span>';setState("thinking");
+  if(via!=="pipeline")captionYou(ownerAnswer?"••••":text.slice(0,140));setState("thinking");
   let r;const failed=[];
   if(CATGATE&&via!=="pipeline"){r=Object.assign({mind:"ground (catalog gate)",trail:["catalog_answer"]},catalogAnswer(text))}
   else{const m=/^\s*(?:please\s+)?(?:register|add|put)\s+(.+?)\s+(?:in|into|to)\s+(?:the\s+|your\s+)?catalog\b[:\s-]*(.*)$/i.exec(text)||/^\s*(?:register|catalog)\s*[:\-]\s*(.+?)(?:\s+[-–—:]\s+(.*))?$/i.exec(text);
     if(m&&via!=="pipeline")r=Object.assign({mind:"ground (catalog gate)",trail:["catalog_challenge"]},catalogChallenge(m[1],m[2]))}
   hist.push({role:"user",content:extra.image?[{type:"text",text},{type:"image_url",image_url:{url:"data:"+extra.image.mime+";base64,"+extra.image.b64}}]:text,text});
   voiceBegin();const streamer=makeSentenceStreamer(fenceAware(voicePart));let streamed=false;
-  if(!r){try{r=await think(hist,{onText:t=>{streamed=true;streamer.push(t)}})}catch(e){failed.push("think: "+String(e&&e.message||e).slice(0,120));r={reply:"Something in me faltered on that. The failed stage was think: "+String(e&&e.message||e).slice(0,80)+". It's recorded; ask me again.",mind:"ground",trail:[]}}}
+  if(!r){try{r=await think(hist,{onText:t=>{streamed=true;streamer.push(t)}})}catch(e){failed.push("think: "+String(e&&e.message||e).slice(0,120));r={reply:"Sorry, I lost that thought. Could you ask me again?",mind:"ground",trail:[]}}}
   if(r.failed)failed.push(...r.failed);r.failed=failed;
   /* self-healing: break a repeat loop instead of saying the same thing again */
   const rh=sha256(r.reply.trim().toLowerCase());if(lastReplies.filter(x=>x===rh).length>=1&&!streamed){seal("self_heal",{stage:"answer",reason:"repeat loop broken",reply_sha256:rh});
@@ -153,7 +194,7 @@ async function handle(text,via,shown,extra){extra=extra||{};
   r.sealed=seal("exchange",{q_sha256:sha256(text),a_sha256:sha256(r.reply),mind:r.mind,tools:r.trail||[],via,tricore_challenged:r.tricore==null?null:r.tricore,failed});
   const el=addMsg("ex",r.reply,r,{receipt:"receipt · answering…"});
   aetherIntake({type:aetherType(null,null,r.reply),text:r.reply,sender:"Revelexnex"}).then(res=>setReceipt(el,receiptText(res,"answer ✓ "+r.mind+(streamed?" · spoken as it streamed":"")),res.fail.length>0||failed.length>0));
-  $("caption").textContent="";setState("idle");busy=false;$("vMind").textContent=r.mind==="ground"?"Ground (offline)":r.mind;
+  setState("idle");busy=false;if(!(S.speak&&!liveIsOn())){captionHer(spokenText(r.reply.replace(/```[\s\S]*?```/g," (code is in our thread) ")));captionFade(9000)}$("vMind").textContent=r.mind==="ground"?"Ground (offline)":r.mind;
   if(streamed){streamer.flush();if(r.amendment)voicePart(r.amendment)}else if(S.speak){const sp=makeSentenceStreamer(fenceAware(voicePart));sp.push(r.reply);sp.flush()}
   voiceEnd();
   if(r.amendment)addMsg("ex",r.amendment,null,{receipt:"receipt · TriCore amendment after streaming (amend, never erase)"});

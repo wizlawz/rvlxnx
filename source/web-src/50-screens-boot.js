@@ -1,5 +1,5 @@
 /* =========================================================
-   REGISTRY / VITALS / SETTINGS + BOOT (3.01) — Built by Hark, for Lighthouse (Wizlawz). Always in beta.
+   REGISTRY / VITALS / SETTINGS + BOOT (3.01; amended 3.02) — Built by Hark, for Lighthouse (Wizlawz). Always in beta.
    ========================================================= */
 function summary(e){const d=e.data||{};
   if(e.kind==="booking")return (d.type||"")+" · "+(d.name||"")+" · "+(d.contact||"");
@@ -20,6 +20,11 @@ function autoLine(name,led){const v=led.L.lastVerify,d=led.L.lastDrill,b=LINEAGE
 function renderAuto(){const el=$("autoStatus");if(!el)return;el.innerHTML=autoLine("registry",REG)+"<br><br>"+autoLine("aether",AETH);
   $("rCount").textContent=REG.entries().length;$("rHead").textContent=REG.head().slice(0,16);$("aCount").textContent=AETH.entries().length;$("aHead").textContent=AETH.head().slice(0,16);
   $("vReg").textContent=REG.entries().length+" sealed · "+(REG.L.lastVerify&&REG.L.lastVerify.pass?"verified":"checking")}
+function onVitals(){try{return current==="vitals"}catch(e){return false}}
+function renderReceipts(){const el=$("receiptList");if(!el||!onVitals())return;
+  el.innerHTML=RECEIPTS.length?RECEIPTS.slice(0,60).map(r=>'<div style="margin-bottom:8px"><span style="color:var(--ice)">'+esc(r.stamp)+'</span><br><span style="color:var(--gold)">'+esc(r.text)+'</span></div>').join(""):"None yet."}
+function renderFaults(){const el=$("faultList");if(!el||!onVitals())return;
+  el.innerHTML=FAULTS.length?FAULTS.slice().reverse().slice(0,60).map(f=>'<div style="margin-bottom:6px"><span class="warn">'+esc(f.stage)+'</span> · '+esc(f.why)+' · '+esc(clockTime(f.time))+'</div>').join("")+'<div class="note">Each is sealed in the registry as stage_fail.</div>':"None this session."}
 function renderRegistry(){renderAuto();
   const box=$("entries");box.innerHTML="";
   REG.entries().slice(-60).reverse().forEach(e=>{const d=document.createElement("div");d.className="entry";
@@ -47,13 +52,13 @@ const keyMap={gemini:"kGemini",groq:"kGroq",openrouter:"kOpenrouter",openai:"kOp
 for(const k in keyMap)$(keyMap[k]).value=S.keys[k]||"";$("kOwner").value=S.owner||"";
 $("bSave").onclick=()=>{for(const k in keyMap)S.keys[k]=$(keyMap[k]).value.trim();S.owner=$("kOwner").value.trim();saveS();
   const n=liveMinds().length;$("sResult").innerHTML=n?'<span class="ok">Saved on this phone. '+n+' mind'+(n>1?'s':'')+' ready: '+liveMinds().map(p=>p.name).join(" → ")+'</span>':'<span class="warn">Saved. No keys: she thinks in Ground mode.</span>';
-  $("vMind").textContent=n?liveMinds()[0].name+" (+ ground)":"Ground (offline)"};
+  $("vMind").textContent=n?liveMinds()[0].name+" (+ ground)":"Ground (offline)";refreshNoteBtn()};
 $("bTest").onclick=async()=>{$("bSave").onclick();const out=[];$("sResult").textContent="Testing…";
   for(const p of liveMinds()){const r=await http("POST",p.url,{"Content-Type":"application/json","Authorization":"Bearer "+S.keys[p.key]},JSON.stringify({model:p.model,messages:[{role:"user",content:"Reply with the single word: present"}]}));
     out.push((r.code>=200&&r.code<300?'<span class="ok">✓ ':'<span class="bad">✗ ')+p.name+' '+r.code+(r.code>=300||r.code<200?' '+esc(String(r.body).slice(0,90)):'')+'</span>')}
   $("sResult").innerHTML=out.length?out.join("<br>"):'<span class="warn">No keys entered.</span>'};
 function bindSw(id,key,after){const el=$(id);el.classList.toggle("on",!!S[key]);el.onclick=()=>{S[key]=!S[key];el.classList.toggle("on",S[key]);saveS();after&&after()}}
-bindSw("swSpeak","speak");bindSw("swHF","handsFree",()=>{$("hf").classList.toggle("lit",S.handsFree);setState(state)});bindSw("swBarge","bargeIn");bindSw("swLive","live");
+bindSw("swSpeak","speak");bindSw("swReceipts","showReceipts",refreshReceiptView);bindSw("swHF","handsFree",()=>{$("hf").classList.toggle("lit",S.handsFree);setState(state)});bindSw("swBarge","bargeIn");bindSw("swLive","live");
 $("hf").classList.toggle("lit",S.handsFree);
 $("hf").onclick=()=>{S.handsFree=!S.handsFree;saveS();$("hf").classList.toggle("lit",S.handsFree);$("swHF").classList.toggle("on",S.handsFree);setState(state);if(S.handsFree&&state==="idle")listen()};
 $("rate").value=S.rate;$("pitch").value=S.pitch;$("micSens").value=S.micSens;
@@ -65,9 +70,12 @@ $("bRepick").onclick=()=>auditionVoices(true);
 if(window.speechSynthesis&&!NATIVE)speechSynthesis.onvoiceschanged=()=>auditionVoices(false);
 /* nav */
 let current="her";
-function show(s){current=s;document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id===s));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));if(s==="registry")renderRegistry()}
+function show(s){current=s;document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id===s));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));if(s==="registry")renderRegistry();if(s==="vitals"){renderReceipts();renderFaults()}if(s==="her")sizeStage()}
+/* the conversation, behind a tap */
+function threadOpen(on){$("thread").classList.toggle("open",!!on);$("threadBtn").classList.toggle("lit",!!on);if(on){unread=0;$("threadBadge").textContent="";$("log").scrollTop=$("log").scrollHeight}}
+$("threadBtn").onclick=()=>threadOpen(!$("thread").classList.contains("open"));$("threadClose").onclick=()=>threadOpen(false);$("caption").onclick=()=>threadOpen(true);
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.s===current){const sc=$(current);if(sc)sc.scrollTop=0;return}show(b.dataset.s)});
-window.goBack=()=>{if(current!=="her"){show("her");return true}return false};
+window.goBack=()=>{if($("thread").classList.contains("open")){threadOpen(false);return true}if(current!=="her"){show("her");return true}return false};
 function sendTyped(){const t=$("q").value;$("q").value="";autoGrow();if(t.trim()){_woke=true;handle(t.replace(/\s+$/,""),"text")}}
 function autoGrow(){const q=$("q");q.style.height="auto";q.style.height=Math.min(120,q.scrollHeight)+"px"}
 $("q").addEventListener("input",autoGrow);
@@ -76,21 +84,30 @@ $("sendBtn").addEventListener("click",e=>{e.preventDefault();sendTyped()});
 /* Enter sends; Shift+Enter, or an open ``` fence, keeps typing (so pasted code stays whole) */
 $("q").addEventListener("keydown",e=>{if(e.key!=="Enter"||e.shiftKey)return;const openFence=(($("q").value.match(/```/g)||[]).length%2)===1;if(openFence)return;e.preventDefault();sendTyped()});
 orb.onclick=()=>{if(liveIsOn()){liveEnd("Live line closed · tap the orb to talk again");return}if(liveAvailable()&&!busy){liveStart();return}if(V.active||state==="speaking"){stopSpeaking();listen();return}if(state==="listening"){if(NATIVE)Native.stopListening();else if(rec)rec.stop();else if(browserRec)browserRec.stop();if(!rec)setState("idle");return}if(!busy)listen()};
-/* ---- presence: procedural rig (no zoom; steady frame) ---- */
-rigInit($("rig"),"her_rig.jpg").then(ok=>{$("vPresence").textContent=ok?"procedural rig · WebGL · 60 fps target":"still portrait (rig: "+RIG.mode+")";$("vPresence").className=ok?"ok":"warn";
-  if(!ok){face.classList.add("fallback");try{idleV.preload="auto";idleV.play().catch(()=>{})}catch(e){}stageFail("presence rig",RIG.mode)}});
+/* ---- presence (3.02): the full figure, sized once to the stage height. The keyboard opening never rescales her
+   (only a real width/orientation change or a taller stage re-sizes the frame): no zoom, ever. ---- */
+let _stageW=0,_ph=0;
+function sizeStage(){const st=$("stage");if(!st)return;const w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;
+  const typing=/^(TEXTAREA|INPUT|SELECT)$/.test((document.activeElement||{}).tagName||"");
+  if(w!==_stageW||!_ph||h>_ph||!typing){_stageW=w;_ph=h;face.style.setProperty("--ph",h+"px")}}
+window.addEventListener("resize",sizeStage);if(window.ResizeObserver)new ResizeObserver(()=>sizeStage()).observe($("stage"));window.addEventListener("orientationchange",()=>{_ph=0;setTimeout(sizeStage,250)});sizeStage();
+$("still").src=HER_RIG_DATA;
+function onRigRestored(){face.classList.remove("fallback");$("vPresence").textContent="procedural rig · WebGL (restored)";$("vPresence").className="ok"}
+rigInit($("rig"),HER_RIG_DATA).then(ok=>{$("vPresence").textContent=ok?"procedural rig · WebGL · 60 fps target":"still portrait ("+RIG.mode+")";$("vPresence").className=ok?"ok":"warn";
+  if(!ok){face.classList.add("fallback");stageFail("presence rig",RIG.mode+(RIG.detail?": "+RIG.detail:""))}});
 requestAnimationFrame(rigFrame);
 /* ---- boot: everything autonomous, no taps ---- */
 $("vEars").textContent=NATIVE?(Native.micGranted()?"granted · gate on":"asks on first tap"):"browser preview";
-if(!NATIVE){$("vVoice").textContent="browser voice (one channel)";$("vVoice").className="ok";$("vEars").textContent=(window.SpeechRecognition||window.webkitSpeechRecognition)?"browser speech":(sttKey()?"record + "+sttKey():"needs key in this browser")}
+if(!NATIVE){$("vVoice").textContent="browser voice (one channel)";$("vVoice").className="ok";$("vEars").textContent=(window.SpeechRecognition||window.webkitSpeechRecognition)?"browser speech recognition (free)":(sttKey()?"record + "+sttKey():"not available in this browser")}
+refreshNoteBtn();$("swReceipts").classList.toggle("on",!!S.showReceipts);
 if(NATIVE&&Native.setMicGate)Native.setMicGate(S.micSens);
 $("vMind").textContent=liveMinds().length?liveMinds()[0].name+" (+ ground)":"Ground (offline)";
 REG.boot();AETH.boot();seedCatalog();
 seal("awakening",{identity_sha256:ID_HASH,build:BUILD,cycles:store.get("ex.cycles",0),native:NATIVE});
 setInterval(autoDrill,3600000);
 renderAuto();setState("idle");
-if(!NATIVE)setTimeout(()=>{if(!hasSynthVoices())loadMeSpeak().catch(()=>{})},1500);
-addMsg("ex",INTRO,null,{chips:["What do you offer?","Book a Trail Check","Show me the catalog"],receipt:"receipt · build 3.01 · registry "+(REG.L.lastVerify.pass?"✓ ":"✗ ")+REG.entries().length+" · aether "+(AETH.L.lastVerify.pass?"✓ ":"✗ ")+AETH.entries().length});
+addMsg("ex",INTRO,null,{chips:["What do you offer?","Book a Trail Check","Show me the catalog"],receipt:"receipt · build "+BUILD+" · registry "+(REG.L.lastVerify.pass?"✓ ":"✗ ")+REG.entries().length+" · aether "+(AETH.L.lastVerify.pass?"✓ ":"✗ ")+AETH.entries().length});
+unread=0;$("threadBadge").textContent="";captionHer(INTRO);captionFade(9000);
 let _woke=false;function wake(){if(_woke)return;_woke=true;
   try{const C=window.AudioContext||window.webkitAudioContext;if(C){const c=new C();c.resume();const o=c.createBuffer(1,1,22050),n=c.createBufferSource();n.buffer=o;n.connect(c.destination);n.start(0)}}catch(e){}
   say(INTRO)}

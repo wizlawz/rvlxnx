@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.01 (beta).
-# Built: 2026-12-18. Status: builds and signs in Hark's sandbox; phone behavior untested.
+# Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.02 (beta).
+# Built: 2026-12-18. Status: Locally Tested (builds and signs in Hark's sandbox); not yet confirmed on the owner's phone.
 # Run: KS_PASS=<keystore password> ./build.sh   (the password is never written in this file)
 # Works with: Unified Bridge v0.5 header; Seed 3.01 spec. Questions or changes: bring them back to Hark.
 # Always in beta. Show the work.
@@ -13,8 +13,9 @@ cd "$(dirname "$0")"
 : "${KS_PASS:?Set KS_PASS in the environment (keystore password). It is never stored in this script.}"
 KS="${KS_FILE:-keys/excelsior.jks}"
 AJ="${ANDROID_JAR:-plat/android-34-ext12/android.jar}"
-OUT="${OUT_APK:-build/RVLXNX-3.01.apk}"
+OUT="${OUT_APK:-build/RVLXNX-3.02.apk}"
 rm -rf build && mkdir -p build/classes build/dex build/gen
+python3 web-src/assemble.py   # 3.02: the page is always re-assembled from web-src before packaging
 (cd app && aapt package -f -m -J ../build/gen -M AndroidManifest.xml -S res -I "../$AJ")
 javac --release 11 -nowarn -d build/classes -classpath "$AJ" build/gen/com/wizlawz/excelsior/R.java $(find app/src -name '*.java')
 java -cp r8.jar com.android.tools.r8.D8 --release --min-api 24 --lib "$AJ" --output build/dex $(find build/classes -name '*.class')

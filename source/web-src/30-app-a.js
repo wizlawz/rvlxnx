@@ -1,7 +1,7 @@
 /* =========================================================
-   RVLXNX 3.01 app — Built by Hark, for Lighthouse (Wizlawz). Always in beta. Show the work.
+   RVLXNX 3.02 app (amended from 3.01) — Built by Hark, for Lighthouse (Wizlawz). Always in beta. Show the work.
    ========================================================= */
-const RVLXNX_BUILD=301, BUILD="3.01", PROJECT="RVLXNX Excelsior", STATUS="beta";
+const RVLXNX_BUILD=302, BUILD="3.02", PROJECT="RVLXNX Excelsior", STATUS="beta";
 const INTRO="I am Revelexnex, an Excelsior. How can I help you?";
 const $=id=>document.getElementById(id);
 const NATIVE=typeof window.Native!=="undefined";
@@ -12,20 +12,23 @@ const clockTime=iso=>{try{return new Date(iso).toLocaleTimeString([],{hour:"2-di
 const BAKED_KEYS={};/* always empty: keys live in this phone's storage (Settings), never in the build */
 
 /* ---------- settings (voice tuning amended to 0.97 / 0.99 for 3.01) ---------- */
-const S=Object.assign({speak:true,handsFree:false,bargeIn:true,live:true,rate:0.97,pitch:0.99,micSens:5,voiceName:"",keys:{},owner:""},store.get("ex.settings",{}));
+const S=Object.assign({speak:true,handsFree:false,bargeIn:true,live:true,rate:0.97,pitch:0.99,micSens:5,voiceName:"",keys:{},owner:"",showReceipts:false},store.get("ex.settings",{}));
 if(S.tuned!=="3.01"){S.rate=0.97;S.pitch=0.99;S.tuned="3.01";store.set("ex.settings",S)}
 for(const k in BAKED_KEYS){if(BAKED_KEYS[k]&&!(S.keys[k]||"").trim())S.keys[k]=BAKED_KEYS[k]}
 function saveS(){store.set("ex.settings",S)}
 
-/* ---------- failed-stage receipts: silence is not a receipt ---------- */
+/* ---------- failed-stage receipts: silence is not a receipt, and the public thread is not a log ----------
+   3.02: every failure is sealed in the registry (stage_fail) and listed under Vitals > Stage failures.
+   The conversation never shows a failure bubble. When a failure actually affects the person, they get at most
+   one quiet, human line in the caption area (notice), never a raw error string. */
 const FAULTS=[];
-stageFail.shown={};
-function stageFail(stage,why){const f={stage,why:String(why||"unknown").slice(0,240),time:nowISO()};FAULTS.push(f);
+function stageFail(stage,why,notice){const f={stage,why:String(why||"unknown").slice(0,240),time:nowISO()};FAULTS.push(f);
   try{REG&&REG.append("stage_fail",f)}catch(e){}
-  /* every failure is sealed; the thread shows a given stage+reason once per 30 s so it never floods */
-  const key=stage+"|"+f.why,t=Date.now();if(stageFail.shown[key]&&t-stageFail.shown[key]<30000)return f;stageFail.shown[key]=t;
-  try{addMsg("ex","A stage failed: "+stage+" — "+f.why+". Recorded; I keep going.",null,{receipt:"receipt · stage "+stage+" ✗ · "+f.why,failed:true})}catch(e){}
+  try{if(typeof renderFaults==="function")renderFaults()}catch(e){}
+  if(notice)noticeOnce(stage,notice);
   return f}
+const _noticed={};
+function noticeOnce(key,text){const t=Date.now();if(_noticed[key]&&t-_noticed[key]<60000)return;_noticed[key]=t;notice(text)}
 window.onStageFail=(stage,why)=>stageFail(stage,why);
 
 /* ---------- lineage backup: JSONL to app-private storage on every change, rolling dated copies ---------- */
@@ -61,13 +64,12 @@ AETH.append=(k,d)=>{const e=_aAppend(k,d);if(++appendsSinceDrill>=25)setTimeout(
 
 /* ---------- the one voice: a single speech channel. Never two voices. ---------- */
 let state="idle",voiceOK=false,browserRec=null;
-const face=$("face"),orb=$("orb"),idleV=$("idle");
+const face=$("face"),orb=$("orb");
 const V={q:[],active:false,streamOpen:false,curId:null,curText:"",n:0,gotWords:false};
 function liveIsOn(){return typeof LV!=="undefined"&&LV.on}
 function setState(s,label){state=s;rigState(s);face.classList.toggle("speaking",s==="speaking");face.classList.toggle("listening",s==="listening");if(s!=="speaking"&&s!=="listening")face.style.setProperty("--ga","0");
   orb.classList.toggle("listening",s==="listening");orb.classList.toggle("speaking",s==="speaking");
-  $("pilltxt").textContent=label||({idle:"present",listening:"listening",thinking:"thinking",speaking:"speaking"})[s];
-  $("hint").textContent=({idle:S.handsFree?"Hands-free on · tap the orb to start":"Tap the orb and talk to me",listening:"I'm listening…",thinking:"Examine · Challenge · Compare",speaking:S.bargeIn?"Speak or tap the orb to interrupt":"Tap the orb to interrupt"})[s]}
+  if(s!=="speaking")setHint(({idle:S.handsFree?"Hands-free is on · tap the orb to start":"Tap the orb and talk to me",listening:"I'm listening…",thinking:"Thinking…",speaking:""})[s]||"")}
 function voiceBegin(){voiceStop(true);V.streamOpen=true}
 function voicePart(text){if(!S.speak||liveIsOn())return;const t=spokenText(text);if(!t)return;V.q.push(t);if(!V.active)voiceNext()}
 function voiceEnd(){V.streamOpen=false;if(!V.active&&!V.q.length)voiceFinish()}
@@ -77,10 +79,11 @@ function fenceAware(emit){let inF=false,said=false;return s=>{const n=(s.match(/
   emit(s)}}
 function say(text){voiceBegin();if(S.speak&&!liveIsOn()){const sp=makeSentenceStreamer(fenceAware(voicePart));sp.push(String(text));sp.flush()}voiceEnd()}
 function voiceNext(){const t=V.q.shift();if(t===undefined){V.active=false;V.curId=null;if(!V.streamOpen)voiceFinish();return}
-  V.active=true;V.curText=t;V.curId="v"+(++V.n);V.gotWords=false;
+  V.active=true;V.curText=t;V.curId="v"+(++V.n);V.gotWords=false;captionHer(t);
   if(NATIVE){if(typeof Native.speakId==="function")Native.speakId(t,V.curId);else Native.speak(t);return}  /* 3.00 apps load this page too: no speakId there */
-  if(hasSynthVoices())synthSay(t,V.curId);else cloudSay(t,V.curId)}
-function voiceFinish(){bargeArm(false);if(state==="speaking")setState("idle");afterSpeech()}
+  /* 3.02: Chrome lists its voices late; speak through the browser voice whenever speechSynthesis exists */
+  if(window.speechSynthesis&&!window._noSound)synthSay(t,V.curId);else cloudSay(t,V.curId)}
+function voiceFinish(){bargeArm(false);if(state==="speaking")setState("idle");captionFade(7000);afterSpeech()}
 function voiceStop(silent){V.q=[];V.streamOpen=false;const was=V.active;V.active=false;V.curId=null;bargeArm(false);
   if(NATIVE){try{Native.stopSpeaking()}catch(e){}}else{ttsActive=false;speakToken++;try{audioEl.pause()}catch(e){}if(window.speechSynthesis)speechSynthesis.cancel()}
   if(was&&!silent&&state==="speaking")setState("idle")}
@@ -94,7 +97,7 @@ window.onWord=n=>{};
 function afterSpeech(){if(S.handsFree&&state==="idle")setTimeout(()=>{if(state==="idle"&&!liveIsOn())listen()},900)}
 /* barge-in: while she speaks, the gated mic listens for you; your voice stops her and she listens */
 function bargeArm(on){if(!NATIVE||!Native.bargeArm)return;try{Native.bargeArm(!!(on&&S.bargeIn&&!liveIsOn()&&Native.micGranted()))}catch(e){}}
-window.onBargeIn=()=>{V.q=[];V.streamOpen=false;V.active=false;V.curId=null;setState("idle");$("hint").textContent="You spoke · I stopped · listening";rigNod(0.4);setTimeout(()=>{if(!liveIsOn())listen()},180)};
+window.onBargeIn=()=>{V.q=[];V.streamOpen=false;V.active=false;V.curId=null;setState("idle");setHint("I'm listening…");rigNod(0.4);setTimeout(()=>{if(!liveIsOn())listen()},180)};
 
 /* browser voices (preview outside the app) */
 const SILENT="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
@@ -128,15 +131,24 @@ async function geminiSay(text,token,id){let last;
   throw last||new Error("tts")}
 async function offlineSay(text,token,id){try{const ms=await loadMeSpeak();if(token!==speakToken)return;
     const data=ms.speak(text,{rawdata:"array",variant:"f5",speed:Math.round(160*S.rate),pitch:Math.round(50*S.pitch)});
-    playBlob(new Blob([new Uint8Array(data)],{type:"audio/wav"}),token,id,()=>{stageFail("voice","this viewer blocks sound");onSpeakEnd(id)})}
-  catch(e){stageFail("voice","voice engine failed: "+String(e).slice(0,60));onSpeakEnd(id)}}
+    playBlob(new Blob([new Uint8Array(data)],{type:"audio/wav"}),token,id,()=>{stageFail("voice","this viewer blocks sound","Sound is off here, so I'll answer in text.");onSpeakEnd(id)})}
+  catch(e){stageFail("voice","voice engine failed: "+String(e).slice(0,60),"Sound is off here, so I'll answer in text.");onSpeakEnd(id)}}
 function cloudSay(text,id){const token=++speakToken;
-  if((S.keys.gemini||"").trim())geminiSay(text,token,id).catch(()=>offlineSay(text,token,id));else offlineSay(text,token,id)}
+  /* 3.02: the 5.5 MB offline voice engine is not shipped on the web; without browser voices she answers in text */
+  /* no sound here: record it once, then pace the caption at a reading speed so each line can be read */
+  const noSound=()=>{if(!window._noSound){window._noSound=true;stageFail("voice","no browser voices here","Sound is off here, so I'll answer in text.")}
+    setTimeout(()=>onSpeakEnd(id),Math.max(1400,Math.min(6000,text.length*55)))};
+  if(window._noSound&&!(S.keys.gemini||"").trim()){noSound();return}
+  if((S.keys.gemini||"").trim())geminiSay(text,token,id).catch(()=>window.meSpeakLoad?offlineSay(text,token,id):noSound());else if(window.meSpeakLoad)offlineSay(text,token,id);else noSound()}
 const AUDITION=/\b(ava|aria|sonia|emma)\b/i;
 function pickBrowserVoice(){const vs=speechSynthesis.getVoices();return vs.find(v=>v.name===S.voiceName)||vs.find(v=>/^en/i.test(v.lang)&&AUDITION.test(v.name))||vs.find(v=>/en(-|_)(US|GB)/i.test(v.lang)&&/female|samantha|zira|google us/i.test(v.name))||vs.find(v=>/^en/i.test(v.lang))}
-function synthSay(text,id){if(!window.speechSynthesis){stageFail("voice","this browser has no voice output");onSpeakEnd(id);return}
+function synthSay(text,id){if(!window.speechSynthesis){stageFail("voice","this browser has no voice output","Sound is off here, so I'll answer in text.");onSpeakEnd(id);return}
   const u=new SpeechSynthesisUtterance(text);u.rate=S.rate;u.pitch=S.pitch;const v=pickBrowserVoice();if(v)u.voice=v;
-  u.onstart=()=>onSpeakStart(id);u.onend=()=>onSpeakEnd(id);u.onerror=()=>onSpeakEnd(id);
+  let started=false;const pace=why=>{if(started)return;started=true;clearTimeout(wd);if(!window._noSound){window._noSound=true;stageFail("voice","browser voice did not start ("+why+")","Sound is off here, so I'll answer in text.")}
+    setTimeout(()=>onSpeakEnd(id),Math.max(1400,Math.min(6000,text.length*55)))};
+  const wd=setTimeout(()=>{try{speechSynthesis.cancel()}catch(e){}pace("no start in 4 s")},4000);
+  u.onstart=()=>{if(started)return;started=true;clearTimeout(wd);onSpeakStart(id)};u.onend=()=>{clearTimeout(wd);if(started)onSpeakEnd(id);else pace("ended before start")};
+  u.onerror=ev=>{clearTimeout(wd);const er=(ev&&ev.error)||"error";if(er==="interrupted"||er==="canceled"){if(started)onSpeakEnd(id);return}if(started)onSpeakEnd(id);else pace(er)};
   u.onboundary=e=>{if(e.name&&e.name!=="word")return;const len=e.charLength||((text.slice(e.charIndex).match(/^\S+/)||[""])[0].length);onWordRange(e.charIndex,e.charIndex+len)};
   speechSynthesis.cancel();speechSynthesis.speak(u)}
 
@@ -170,34 +182,38 @@ function listen(){if(V.active||state==="speaking")stopSpeaking();
   setState("listening");
   if(NATIVE){Native.listen();return}
   const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R&&!sttKey()){setState("idle");stageFail("ears","no speech recognition in this browser","Voice isn't available in this browser. Type to me below, or open this page in Chrome.");return}
   if(R&&!listen.noBuiltin){try{
     browserRec=new R();browserRec.lang="en-US";browserRec.interimResults=true;
     browserRec.onresult=ev=>{const r=ev.results[ev.results.length-1];const conf=r[0].confidence;
       if(r.isFinal){const t=(r[0].transcript||"").trim();if(t.length<2||(conf&&conf<0.2+(10-S.micSens)*0.03)){onRoomNoise(t,conf,0);return}onHeard(t)}else{rigHear(0.6);onPartial(r[0].transcript)}};
-    browserRec.onerror=ev=>{if(/not-allowed|service-not-allowed|network|audio-capture/.test(ev.error)){listen.noBuiltin=true;if(sttKey()){recordListen();return}}onListenError(ev.error)};
+    browserRec.onerror=ev=>{const er=ev.error||"";browserRec._err=er;
+      if(er==="no-speech"||er==="aborted"){onListenError("nomatch");return}
+      if(/not-allowed|service-not-allowed|audio-capture/.test(er)){if(sttKey()){listen.noBuiltin=true;recordListen();return}onListenError("permission");return}
+      if(er==="network"){if(sttKey()){listen.noBuiltin=true;recordListen();return}setState("idle");stageFail("ears","browser speech service: network","Voice needs a connection right now. You can type to me below.");return}
+      onListenError(er)};
     browserRec.onend=()=>{if(state==="listening"&&!rec)setState("idle")};browserRec.start();return}catch(e){listen.noBuiltin=true}}
   recordListen()}
-window.onListenState=s=>{if(s==="processing")$("hint").textContent="Got it…";if(s==="hearing")rigHear(0.7)};
+window.onListenState=s=>{if(s==="processing")setHint("Got it…");if(s==="hearing")rigHear(0.7)};
 window.onLevel=rms=>{const l=Math.max(0,Math.min(40,(rms+2)*3));orb.style.setProperty("--lvl",l+"px");if(state==="listening"){face.style.setProperty("--ga",(0.12+l/60).toFixed(2));rigHear(l/40)}};
-window.onRoomNoise=(t,conf,db)=>{$("hint").textContent="Room noise skipped · I'm listening for you";if(state==="listening"&&NATIVE)setTimeout(()=>{if(state==="listening")Native.listen()},150)};
+window.onRoomNoise=(t,conf,db)=>{setHint("I'm listening for you…");if(state==="listening"&&NATIVE)setTimeout(()=>{if(state==="listening")Native.listen()},150)};
 let heardBuf="",heardT=null;
-window.onPartial=t=>{if(heardT){clearTimeout(heardT);heardT=null}if(heardBuf)t=heardBuf+" "+t;rigHear(0.6);$("caption").innerHTML='<span class="you">'+esc(t)+'…</span>'};
+window.onPartial=t=>{if(heardT){clearTimeout(heardT);heardT=null}if(heardBuf)t=heardBuf+" "+t;rigHear(0.6);captionYou(t+"…")};
 function flushHeard(){clearTimeout(heardT);heardT=null;const t=heardBuf.trim();heardBuf="";if(!t){if(state==="listening")setState("idle");return}
-  if(NATIVE){try{Native.cancelListening()}catch(e){}}$("caption").textContent="";handle(t,"voice")}
+  if(NATIVE){try{Native.cancelListening()}catch(e){}}handle(t,"voice")}
 window.onHeard=t=>{orb.style.setProperty("--lvl","0px");if(state!=="listening")return;if(t)heardBuf+=(heardBuf?" ":"")+t;
   if(!heardBuf){if(state==="listening")setState("idle");return}
   if(!NATIVE){flushHeard();return}
-  $("caption").innerHTML='<span class="you">'+esc(heardBuf)+'…</span>';$("hint").textContent="Go on, I'm listening…";
+  captionYou(heardBuf+"…");
   clearTimeout(heardT);heardT=setTimeout(flushHeard,1700);setTimeout(()=>{if(heardT&&state==="listening")Native.listen()},120)};
 window.onListenError=why=>{orb.style.setProperty("--lvl","0px");
   if(heardBuf){if(why==="busy")return;flushHeard();return}
   if(state==="thinking"||state==="speaking")return;setState("idle");
-  if(why==="nomatch"||why==="timeout"){$("hint").textContent=S.handsFree?"Didn't catch that · tap the orb":"Didn't catch that · tap and try again";return}
-  if(why==="permission"){$("hint").textContent="Microphone permission needed";return}
+  if(why==="nomatch"||why==="timeout"){setHint("I didn't catch that · tap the orb and try again");return}
+  if(why==="permission"){stageFail("ears","microphone permission refused","The microphone is off for this page. Allow it to talk, or type to me below.");return}
   if(why==="busy"){setTimeout(listen,600);return}
-  stageFail("ears",why);
-  if(!NATIVE&&!window._earsNote){window._earsNote=1;S.handsFree=false;setTimeout(()=>$("q").focus(),200)}};
-window.onMicPermission=ok=>{$("vEars").textContent=ok?"granted · gate on":"denied — Settings → Apps → RVLXNX → Permissions";$("vEars").className=ok?"ok":"bad"};
+  stageFail("ears",why,"I couldn't hear that. Tap the orb to try again, or type to me below.")};
+window.onMicPermission=ok=>{$("vEars").textContent=ok?"granted · gate on":"off · Settings › Apps › RVLXNX › Permissions";$("vEars").className=ok?"ok":"warn"};
 window.onAppPause=()=>{if(liveIsOn())liveEnd("Paused · tap the orb to talk again");if(state==="listening"&&NATIVE)Native.stopListening();stopSpeaking()};
 window.onAppResume=()=>{};
 window.onAssist=()=>{show("her");if(typeof liveAvailable==="function"&&liveAvailable()&&!busy){liveStart();return}if(!busy)listen()};

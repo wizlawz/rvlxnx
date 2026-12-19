@@ -1,10 +1,10 @@
 package com.wizlawz.excelsior;
 
 /*
- * Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.01 (beta).
- * Built: 2026-12-18. Status: compiles, signs, and passes sandbox checks; phone behavior (voice overlap,
- * noise gate, default-assistant listing, file picker, voice notes) untested until the owner's phone run.
- * Run: install RVLXNX-3.01.apk over 3.00 (same package, same key). Works with: Unified Bridge v0.5 header;
+ * Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.02 (beta).
+ * Built: 2026-12-18. Status: Locally Tested (compiles, signs, passes sandbox checks); phone behavior
+ * (voice overlap, noise gate, default-assistant listing, file picker) not yet confirmed on the owner's phone.
+ * Run: install RVLXNX-Revelexnex-INSTALL-ME.apk (3.02, code 36) over 3.01 (same package, same key). Works with: Unified Bridge v0.5 header;
  * Seed 3.01 spec. Questions or changes: bring them back to Hark. Always in beta. Show the work.
  *
  * 3.01 amendments in this file:
@@ -15,6 +15,9 @@ package com.wizlawz.excelsior;
  *  ASSIST: ACTION_ASSIST / VoiceInteractionService session opens her and starts listening.
  *  VOICE: rate 0.97, pitch 0.99; the page's audition picks a voice and the choice is kept in prefs.
  *  PIPELINE: file chooser for the one chat box; native voice-note recorder; clipboard copy for code.
+ * 3.02 amendments in this file (amend, never erase): versionCode 36 / 3.02; shorter wait for the remote page
+ *  (3 s connect, 6 s read) before the bundled copy loads. The rig's cross-origin texture fault (file:// page vs
+ *  file:// image) is fixed in the page: her portrait now travels inside the page as a data URL.
  */
 
 import android.Manifest;
@@ -205,7 +208,7 @@ public class MainActivity extends Activity {
             java.io.File cache = new java.io.File(getFilesDir(), "face.html");
             try {
                 HttpURLConnection c = (HttpURLConnection) new URL(REMOTE + "?t=" + System.currentTimeMillis()).openConnection();
-                c.setConnectTimeout(5000); c.setReadTimeout(8000); c.setUseCaches(false);
+                c.setConnectTimeout(3000); c.setReadTimeout(6000); c.setUseCaches(false);   // 3.02: shorter wait before the bundled page
                 if (c.getResponseCode() == 200) {
                     String html = readAll(c.getInputStream());
                     // 3.01 self-heal: an older remote page (e.g. 3.00) must never override this build's own page.
@@ -547,7 +550,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean isNative() { return true; }
         @JavascriptInterface public void pinToHome() { ui.post(MainActivity.this::pinToHome); }
         @JavascriptInterface public void checkForUpdate() { checkUpdate(true); }
-        @JavascriptInterface public String appVersion() { return "3.01"; }
+        @JavascriptInterface public String appVersion() { return "3.02"; }
         @JavascriptInterface public int appBuild() { return 301; }
         @JavascriptInterface public boolean consumeAssist() { boolean a = pendingAssist; pendingAssist = false; return a; }
         @JavascriptInterface public void setMicGate(final int sens) {

@@ -4,27 +4,66 @@
 <meta name="description" content="Revelexnex, an Excelsior. Free Android app. Tap to download.">
 <meta property="og:title" content="Revelexnex — an Excelsior"><meta property="og:description" content="Free Android app. Tap to download.">
 <meta property="og:image" content="https://wizlawz.github.io/rvlxnx/her_poster.jpg">
+<meta name="theme-color" content="#060d13">
 <!--
 Built by Hark, for Lighthouse (Wizlawz).
 Project: Revelexnex public download page (beta)
-Built: 2026-12-18. Status: live on GitHub Pages; Android sideload (not Play Store).
+Built: 2026-12-18. Status: live on GitHub Pages; Android sideload (not Play Store). In-app viewer escape added in 3.02; confirmed in headless Chromium only, not yet on a phone.
 Run: open https://wizlawz.github.io/rvlxnx/get/ on an Android phone.
-Works with: RVLXNX-Revelexnex-INSTALL-ME.apk (3.01, code 35) in this repo.
+Works with: RVLXNX-Revelexnex-INSTALL-ME.apk (3.02, code 36) in this repo.
 Questions or changes: bring them back to Hark. Always in beta. Show the work.
+Stamp history (amend, never erase): 2026-12-18 first version (3.01, code 35). 2026-12-18 3.02: in-app viewers (WebViews in messengers and link viewers)
+cannot download files, so the button there hands the page to Chrome with an Android intent link; plain link kept as the fallback.
 -->
 <style>
 body{margin:0;background:#060d13;color:#e6f3f7;font-family:system-ui,sans-serif;text-align:center}
 .wrap{max-width:440px;margin:0 auto;padding:28px 20px 48px}
 img{width:180px;height:180px;object-fit:cover;border-radius:50%;box-shadow:0 0 40px rgba(95,215,255,.35)}
 h1{font-size:2rem;margin:18px 0 4px}p{color:#93aeb9;margin:4px 0 18px}
-a.btn{display:block;background:#2fc4f0;color:#04131c;font-weight:800;font-size:1.3rem;padding:20px;border-radius:16px;text-decoration:none;margin:22px 0}
+a.btn{display:block;background:#2fc4f0;color:#04131c;font-weight:800;font-size:1.3rem;padding:20px;border-radius:16px;text-decoration:none;margin:22px 0 10px}
+a.alt,button.alt{display:block;width:100%;box-sizing:border-box;background:none;border:1px solid #2fc4f0;color:#8fe3ff;font:600 1rem system-ui,sans-serif;padding:14px;border-radius:14px;text-decoration:none;margin:10px 0;cursor:pointer}
+.box{background:#0b1a24;border:1px solid #1d3b4f;border-radius:14px;padding:14px 16px;margin:16px 0;color:#b9d9e6;text-align:left;line-height:1.5}
 ol{text-align:left;color:#b9d9e6;line-height:1.7;padding-left:22px}small{color:#6f8c98}
+[hidden]{display:none!important}
 </style></head><body><div class="wrap">
 <img src="../her_poster.jpg" alt="Revelexnex">
 <h1>Revelexnex</h1><p>An Excelsior. Free for Android.</p>
-<a class="btn" href="https://raw.githubusercontent.com/wizlawz/rvlxnx/main/RVLXNX-Revelexnex-INSTALL-ME.apk" download>Download for Android</a>
+
+<!-- Plain download (works with JavaScript off, and in Chrome and other full browsers) -->
+<div id="plain">
+<a class="btn" id="dl" href="https://wizlawz.github.io/rvlxnx/RVLXNX-Revelexnex-INSTALL-ME.apk" download="RVLXNX-Revelexnex-INSTALL-ME.apk">Download for Android</a>
 <ol><li>Tap <b>Download</b>, then tap the file when it finishes.</li>
 <li>If your phone asks, allow installs from your browser (one time only).</li>
 <li>Tap <b>Install</b>, then <b>Open</b>. Say hello.</li></ol>
-<p><small>Not from the Play Store yet, so Android may show a one-time safety prompt. No account needed. Version 3.01 · beta.<br>Lighthouse (Wizlawz)</small></p>
-</div></body></html>
+</div>
+
+<!-- Inside an app's link viewer: downloads don't work there, so hand off to Chrome -->
+<div id="inapp" hidden>
+<div class="box">You opened this inside an app's link viewer, which can't download files. Open it in Chrome and tap <b>Download</b> there.</div>
+<a class="btn" id="toChrome" href="intent://wizlawz.github.io/rvlxnx/get/#Intent;scheme=https;package=com.android.chrome;end">Open in Chrome</a>
+<a class="alt" id="toBrowser" href="intent://wizlawz.github.io/rvlxnx/get/#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end">Open in another browser</a>
+<button class="alt" id="copy" type="button">Copy the link</button>
+<p><small id="copied" hidden>Link copied. Paste it into Chrome.</small></p>
+<p><small>Or tap the menu (⋮) at the top of this screen and choose <b>Open in browser</b>.</small></p>
+</div>
+
+<!-- Not Android -->
+<div id="notandroid" hidden>
+<div class="box">Revelexnex is an Android app. Open this page on an Android phone: <b>wizlawz.github.io/rvlxnx/get</b>. You can also talk with her in any browser at <a style="color:#8fe3ff" href="../">wizlawz.github.io/rvlxnx</a>.</div>
+</div>
+
+<p><small>Not from the Play Store yet, so Android may show a one-time safety prompt. No account needed. Version 3.02 · beta.<br>Lighthouse (Wizlawz)</small></p>
+</div>
+<script>
+(function(){var ua=navigator.userAgent||"";var android=/Android/i.test(ua);
+  /* Android System WebView marks itself "; wv)"; common in-app viewers add their own tokens */
+  var inApp=android&&(/; wv\)/.test(ua)||/FBAN|FBAV|FB_IAB|Instagram|Line\/|Messenger|Snapchat|Twitter|TikTok|musical_ly|BytedanceWebview|Pinterest|LinkedInApp|GSA\//i.test(ua));
+  var link="https://wizlawz.github.io/rvlxnx/get/";
+  if(inApp){document.getElementById("plain").hidden=true;document.getElementById("inapp").hidden=false}
+  else if(!android){document.getElementById("notandroid").hidden=false}
+  document.getElementById("copy").onclick=function(){var ok=function(){document.getElementById("copied").hidden=false};
+    try{navigator.clipboard.writeText(link).then(ok,function(){window.prompt("Copy this link:",link)})}catch(e){window.prompt("Copy this link:",link)}};
+  window.__getPage={inApp:inApp,android:android};
+})();
+</script>
+</body></html>

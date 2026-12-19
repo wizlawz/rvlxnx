@@ -1,0 +1,36 @@
+PASS 1 portrait embedded in the page as a data URL
+PASS 1 embedded bytes equal her_rig.jpg (sha256)  — 1ca22912e5c40812
+PASS 1 rig starts from the embedded portrait (no second file or origin)
+PASS A rig image requests CORS (crossOrigin=anonymous) before src
+PASS A no raw texture error string reaches the person
+PASS 3 stageFail never posts a chat bubble
+PASS 3 stageFail still seals stage_fail in the registry
+PASS 3/4 public text removed: "A stage failed"
+PASS 3/4 public text removed: "speech-to-text key in Settings"
+PASS 3/4 public text removed: "Failed stage: outside minds"
+PASS 3/4 public text removed: "add a free Gemini key in Settings"
+PASS 3/4 public text removed: "Opening a live line"
+PASS 3/4 public text removed: "The failed stage was"
+PASS 3 receipts go to Vitals (receipt list present)
+PASS 3 receipts in the conversation are off by default (owner toggle)
+PASS 4 web voice notes use the browser's own recognition, NOTE hidden where nothing can transcribe
+PASS 4 web live talk uses the Web Speech API first
+PASS 2 banner is its own row (not fixed over content)
+PASS 2 banner has an opaque background and no backdrop blur
+PASS 2 banner has no animation, transition or opacity
+PASS 2 nothing in script touches the banner
+PASS 2 viewport: keyboard resizes content (banner can't scroll away), no zoom
+PASS 2 idle video clip no longer loops on the page (the 8 s periodic jump)
+PASS 5 no scale()/zoom in CSS
+PASS 5 no red in the page's CSS colours  — none
+PASS 5 no legal name anywhere (checked by hash)
+PASS 5 the person's messages are stamped 'You', not a name
+PASS 5 no API key in the page
+PASS C live line has an 8 s setup guard and a quiet fallback
+PASS build stamp 3.02 (RVLXNX_BUILD=302)
+PASS header stamp per house rules
+PASS B /get/ hands in-app viewers to Chrome with an intent link
+PASS B /get/ keeps a plain download link (works with JavaScript off)
+PASS B /get/ says version 3.02
+
+34 passed, 0 failed

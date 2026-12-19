@@ -1,0 +1,71 @@
+{
+ "url": "http://127.0.0.1:8801/",
+ "frames": 180,
+ "span_s": 14.88,
+ "median_gap_ms": 83,
+ "max_gap_ms": 100,
+ "frame_px": [
+  412,
+  915
+ ],
+ "banner": {
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "w": 412,
+   "h": 30
+  },
+  "pos": "fixed",
+  "z": "50",
+  "opacity": "1",
+  "bg": "linear-gradient(90deg, rgba(7, 18, 38, 0.72), rgba(11, 29, 5\u2026",
+  "backdrop": "blur(6px)",
+  "anim": "none",
+  "trans": "all",
+  "topmost_at_banner": [
+   "BODY",
+   "BODY",
+   "BODY"
+  ],
+  "failBubbles": 2,
+  "visibleText": "RVLXNX \u00b7 REVELEXNEX \u00b7 BUILD 3.01 \u00b7 BETA \u00b7 LIGHTHOUSE\nRVLXNX\nREVELEXNEX \u00b7 AN EXCELSIOR \u00b7 build 3.01\npresent\nRevelexnex \u00b7 for Lighthouse (Wizlawz) \u00b7 RVLXNX Excelsior 3.01 \u00b7 2026-12-19 03:32 \u00b7 beta\nI am Revelexnex, an Excelsior. How can I help you?\nWhat do you offer?\nBook a Trail Check\nShow me the catalog\nreceipt \u00b7 build 3.01 \u00b7 registry \u2713 9 \u00b7 aether \u2713 0\nRevelexnex \u00b7 for Lighthouse (Wizlawz) \u00b7 RVLXNX "
+ },
+ "banner_rows_px": 30,
+ "banner_max_pixel_delta_between_frames": 0,
+ "banner_frames_with_any_change(>8)": 0,
+ "banner_luma_min_max": [
+  36.62,
+  36.62
+ ],
+ "page_mean_delta_max": 9.07,
+ "page_frames_mean_delta>20 (flash-size)": 0,
+ "page_frames_mean_delta>5": 111,
+ "navigations": [
+  "http://127.0.0.1:8801/"
+ ],
+ "loads_seen": 1,
+ "mutations_after_load": {
+  "n": 15,
+  "banner": 0,
+  "bannerStyle": 0,
+  "bodyChildren": 0,
+  "armed": true
+ },
+ "errors": [
+  "LOG Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:8801/her_rig.jpg",
+  "LOG Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:8801/favicon.ico",
+  "LOG Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:8801/mespeak.js",
+  "LOG Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:8801/her_rig.jpg",
+  "LOG Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:8801/mespeak.js"
+ ],
+ "bad_responses": [
+  [
+   404,
+   "http://127.0.0.1:8801/her_rig.jpg"
+  ],
+  [
+   404,
+   "http://127.0.0.1:8801/mespeak.js"
+  ]
+ ]
+}

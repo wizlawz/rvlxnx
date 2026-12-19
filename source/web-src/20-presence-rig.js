@@ -1,5 +1,5 @@
 /* =========================================================
-   GZX376 AETHER PRESENCE RIG (3.01) — Built by Hark, for Lighthouse (Wizlawz). Always in beta. Show the work.
+   GZX376 AETHER PRESENCE RIG (3.01; 3.02: full-figure frame, portrait embedded as a data URL, crossOrigin set) — Built by Hark, for Lighthouse (Wizlawz). Always in beta. Show the work.
    Procedural 2D warp of ONE still frame of her (her_rig.jpg), drawn every animation frame in WebGL.
    Procedural (computed live): mouth/jaw (visemes from the words she is saying; amplitude only as fallback),
    blinks (randomized natural intervals, some doubles), eye saccades and gaze to camera while listening,
@@ -66,19 +66,21 @@ void main(){
 function rigInit(canvas,src){return new Promise(res=>{
   try{const gl=canvas.getContext("webgl",{alpha:false,antialias:false,preserveDrawingBuffer:false,premultipliedAlpha:false})||canvas.getContext("experimental-webgl");
     if(!gl){RIG.mode="no WebGL";return res(false)}
+    if(!canvas._rigL){canvas._rigL=1;canvas.addEventListener("webglcontextlost",ev=>{ev.preventDefault();RIG.ok=false;RIG.shown=false;RIG.mode="context lost";if(canvas.parentNode)canvas.parentNode.classList.remove("live")},false);
+    canvas.addEventListener("webglcontextrestored",()=>{rigInit(canvas,src).then(ok=>{if(ok&&typeof onRigRestored==="function")onRigRestored()})},false)}
     const sh=(t,x)=>{const s=gl.createShader(t);gl.shaderSource(s,x);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error("shader: "+gl.getShaderInfoLog(s));return s};
     const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,RIG_VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,RIG_FS));gl.linkProgram(p);
     if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error("link: "+gl.getProgramInfoLog(p));
     gl.useProgram(p);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     const loc=gl.getAttribLocation(p,"aP");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
     ["uTex","uCover","uAsp","uOpen","uWide","uBlinkL","uBlinkR","uBrow","uBreath","uHead","uGaze","uLE","uRE","uMouth","uNeck","uHeadC","uHeadR","uMouthHW","uChin","uBrowY"].forEach(n=>RIG.u[n]=gl.getUniformLocation(p,n));
-    const img=new Image();img.onload=()=>{try{const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
+    const img=new Image();img.crossOrigin="anonymous";img.onload=()=>{try{const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
-        RIG.gl=gl;RIG.prog=p;RIG.img=img;RIG.ok=true;RIG.mode="procedural (WebGL)";RIG.t0=performance.now()/1000;res(true)}catch(e){RIG.mode="texture failed: "+e.message;res(false)}};
+        RIG.gl=gl;RIG.prog=p;RIG.img=img;RIG.ok=true;RIG.mode="procedural (WebGL)";RIG.t0=performance.now()/1000;res(true)}catch(e){RIG.mode="texture refused";RIG.detail=String(e&&e.message||e).slice(0,160);res(false)}};
     img.onerror=()=>{RIG.mode="portrait missing";res(false)};img.src=src}
-  catch(e){RIG.mode=String(e.message||e).slice(0,80);res(false)}})}
+  catch(e){RIG.mode="rig could not start";RIG.detail=String(e&&e.message||e).slice(0,160);res(false)}})}
 function rigCover(cw,ch){const W=RIG.img.width,H=RIG.img.height,sc=Math.max(cw/W,ch/H),fx=(cw/sc)/W,fy=(ch/sc)/H;
   const ox=Math.min(Math.max(RIG_LM.head[0]-fx*.5,0),1-fx),oy=Math.min(Math.max(RIG_LM.head[1]-fy*.30,0),1-fy);return[fx,fy,ox,oy]}
 /* ---- signals in ---- */
@@ -131,5 +133,5 @@ function rigFrame(ts){requestAnimationFrame(rigFrame);if(!RIG.ok)return;const no
   gl.uniform2f(u.uLE,RIG_LM.le[0],RIG_LM.le[1]);gl.uniform2f(u.uRE,RIG_LM.re[0],RIG_LM.re[1]);gl.uniform2f(u.uMouth,RIG_LM.mouth[0],RIG_LM.mouth[1]);
   gl.uniform2f(u.uNeck,RIG_LM.neck[0],RIG_LM.neck[1]);gl.uniform2f(u.uHeadC,RIG_LM.head[0],RIG_LM.head[1]);gl.uniform2f(u.uHeadR,RIG_LM.headR[0],RIG_LM.headR[1]);
   gl.uniform1f(u.uMouthHW,RIG_LM.mouthHW);gl.uniform1f(u.uChin,RIG_LM.chin);gl.uniform1f(u.uBrowY,RIG_LM.browY);
-  gl.drawArrays(gl.TRIANGLES,0,3)}
+  gl.drawArrays(gl.TRIANGLES,0,3);if(!RIG.shown){RIG.shown=true;const f=c.parentNode;if(f&&f.classList)f.classList.add("live")}}
 /*RIG-END*/
