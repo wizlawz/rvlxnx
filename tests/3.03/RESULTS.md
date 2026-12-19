@@ -28,3 +28,10 @@
 - That the TTS engine speaks aloud at an audible volume, and that the rig mouth moves on his GPU (VOICE).
 - That the barge-in mic opens while she speaks, that her own echo doesn't trip it, and that stop→listen works (INTERRUPT).
 - That RVLXNX holds ROLE_ASSISTANT, and that Android opens her session and brings her up (ASSISTANT SEAT). The assist *gesture* itself is recorded the first time he uses it ("last opened by the assist gesture …").
+
+## Public side after push (commit 30f0e8c), fetched first-hand with cache-busting `?t=`
+- `raw.githubusercontent.com/…/main/version.json` → 200, `versionCode 37`, `versionName 3.03` (what the app's updater reads). `wizlawz.github.io/rvlxnx/version.json` → 200, code 37.
+- `RVLXNX-Revelexnex-INSTALL-ME.apk`: raw → 200 (1,848,585 B, SHA-256 aa9aca6a…), Pages → 200 `application/vnd.android.package-archive`, same SHA-256. `aapt` on the downloaded copy shows code 37 / 3.03. `apksigner` shows cert f653dd40…a6b1.
+- `RVLXNX-3.02-previous.apk` on Pages → 200, SHA-256 c25f32ba… (the 3.02 bytes, unchanged).
+- Raw `index.html` → 200, SHA-256 efe17e1a…, the same bytes as the APK's page. Pages `/` has RVLXNX_BUILD=303. `/get/` says "Version 3.03".
+- Headless web self-check on the live site (412×804, through `harness/liveproxy.py`, which fetches every byte first-hand from Pages): page build 303, rig "procedural (WebGL)", finished in 10.2 s. EARS FAIL (no speech service in headless). VOICE, INTERRUPT and ASSISTANT NOT AVAILABLE with their reasons. Sealed #9, chain verifies. Copy report shown. Chat bubbles 1→1, 0 page errors. Output: `evidence/live-after-push-selfcheck.json` and `.png`.

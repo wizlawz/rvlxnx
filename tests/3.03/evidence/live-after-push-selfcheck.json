@@ -1,0 +1,22 @@
+{
+ "url": "http://127.0.0.1:8765/?t=1797661929",
+ "page": {
+  "build": 303,
+  "BUILD": "3.03",
+  "rig": "procedural (WebGL)",
+  "bubbles": 1
+ },
+ "wall_s": 10.2,
+ "rows": [
+  "Ears: FAIL \u2014 the recognizer never became ready within the listening window \u00b7 no input level reported",
+  "Voice: NOT AVAILABLE \u2014 this browser has no working voice output (browser voice did not start (synthesis-failed))",
+  "Interrupt: NOT AVAILABLE \u2014 interrupting her by voice uses the app's own microphone monitor; a web page can't listen while it speaks",
+  "Assistant seat: NOT AVAILABLE \u2014 a web page can't hold Android's assistant role; that seat belongs to the installed app"
+ ],
+ "sealed": "Sealed #9 \u00b7 50b535925d9a8643 \u00b7 web page \u00b7 X11; Linux x86_64 \u00b7 not Android \u00b7 10.2 s",
+ "copy_button": true,
+ "report": "RVLXNX self-check report\nBuilt by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.03 (beta). Built: 2026-12-19. Status: Self-checked in a web browser: 0 of 4 PASS. Always in beta. Show the work.\nTime: Sat Dec 19 2026 06:32:13 GMT+0000 (Coordinated Universal Time) (2026-12-19T06:32:13.813Z)\nDevice: web page \u00b7 X11; Linux x86_64 \u00b7 not Android \u00b7 web page \u00b7 page 3.03 (303) \u00b7 HeadlessChrome/161.0.8219.4\nTook: 10.2 s\n\nEARS: FAIL \u2014 the recognizer never became ready within the listening window \u00b7 no input level reported\nVOICE: NOT AVAILABLE \u2014 this browser has no working voice output (browser voice did not start (synthesis-failed))\nINTERRUPT: NOT AVAILABLE \u2014 interrupting her by voice uses the app's own microphone monitor; a web page can't listen while it speaks\nASSISTANT SEAT: NOT AVAILABLE \u2014 a web page can't hold Android's assistant role; that seat belongs to the installed app\n\nSealed: registry #9 \u00b7 self_check \u00b7 hash 50b535925d9a86431c54be95a7cfcbe9bbfcd180935a06034b7ce00987b05d9f \u00b7 prev bc6ac117573c72e6\nEvents: 153ms mic=browser asks when it listens, 1559ms speakEnd=v1, 2959ms speakEnd=v2",
+ "bubbles_after": 1,
+ "verify": true,
+ "errors": []
+}
