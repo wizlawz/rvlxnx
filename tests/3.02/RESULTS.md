@@ -16,3 +16,8 @@
   - Android Chrome UA → plain Download to the Pages APK URL.
   - Desktop → Android-only note plus the plain link.
   - Pressing the intent button inside a real in-app viewer can only be checked on a phone.
+- Public side after push (commit 2584f2d), fetched first-hand once Pages rebuilt:
+  - `/` returned 200 with RVLXNX_BUILD=302. `her_rig.jpg` returned 200 (image/jpeg, 158,350 B). `version.json` returned 200 with code 36.
+  - `/get/` returned 200 and says "Version 3.02". The APK on Pages returned 200 as application/vnd.android.package-archive (1,832,201 B), and the raw URL serves the same SHA-256 (c25f32ba…).
+  - Headless run of the live page at 412×804: rig "procedural (WebGL)", 0 failures, 0 failure bubbles, 0 page errors (`evidence/live-after-push-412x804.png`).
+  - 15 s screencast of the live page: 72 frames. The banner changed 0 pixels in every frame, with no flash-size frames and one load (`evidence/banner-frames-3.02-live-after-push.json`).

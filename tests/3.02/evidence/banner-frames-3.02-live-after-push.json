@@ -1,0 +1,57 @@
+{
+ "url": "http://127.0.0.1:8801/",
+ "frames": 72,
+ "span_s": 13.95,
+ "median_gap_ms": 167,
+ "max_gap_ms": 1583,
+ "frame_px": [
+  412,
+  915
+ ],
+ "banner": {
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "w": 412,
+   "h": 30
+  },
+  "pos": "relative",
+  "z": "5",
+  "opacity": "1",
+  "bg": "none\u2026",
+  "backdrop": "none",
+  "anim": "none",
+  "trans": "all",
+  "topmost_at_banner": [
+   "app",
+   "app",
+   "app"
+  ],
+  "failBubbles": 0,
+  "visibleText": "RVLXNX \u00b7 REVELEXNEX \u00b7 BUILD 3.02 \u00b7 BETA \u00b7 LIGHTHOUSE\nTap the orb and talk to me\nWhat do you offer?\nBook a Trail Check\nShow me the catalog\nATTACH\nNOTE\nHANDS\nFREE\nTHREAD\nSEND\nHER\nREGISTRY\nVITALS\nSETTINGS"
+ },
+ "banner_rows_px": 30,
+ "banner_max_pixel_delta_between_frames": 0,
+ "banner_frames_with_any_change(>8)": 0,
+ "banner_luma_min_max": [
+  29.62,
+  29.62
+ ],
+ "page_mean_delta_max": 3.37,
+ "page_frames_mean_delta>20 (flash-size)": 0,
+ "page_frames_mean_delta>5": 0,
+ "big_changes(idx,t,delta)": [],
+ "navigations": [
+  "http://127.0.0.1:8801/"
+ ],
+ "loads_seen": 1,
+ "mutations_after_load": {
+  "n": 29,
+  "banner": 0,
+  "bannerStyle": 0,
+  "bodyChildren": 0,
+  "armed": true
+ },
+ "errors": [],
+ "bad_responses": []
+}
