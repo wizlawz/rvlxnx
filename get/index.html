@@ -8,19 +8,21 @@
 <!--
 Built by Hark, for Lighthouse (Wizlawz).
 Project: Revelexnex public download page (beta)
-Built: 2026-12-18. Status: live on GitHub Pages; Android sideload (not Play Store). In-app viewer escape added in 3.02; confirmed in headless Chromium only, not yet on a phone.
+Built: 2026-12-18. Status: live on GitHub Pages; Android sideload (not Play Store). In-app viewer: copy-the-link path (2026-12-19); intent buttons removed after they failed on a real phone.
 Run: open https://wizlawz.github.io/rvlxnx/get/ on an Android phone.
 Works with: RVLXNX-Revelexnex-INSTALL-ME.apk (3.02, code 36) in this repo.
 Questions or changes: bring them back to Hark. Always in beta. Show the work.
 Stamp history (amend, never erase): 2026-12-18 first version (3.01, code 35). 2026-12-18 3.02: in-app viewers (WebViews in messengers and link viewers)
 cannot download files, so the button there hands the page to Chrome with an Android intent link; plain link kept as the fallback.
+2026-12-19: on a real Android phone (Hark link viewer) the intent buttons did nothing; removed them. In-app viewer now shows one big Copy the link button,
+then plain instructions to paste into Chrome. Normal Chrome path unchanged.
 -->
 <style>
 body{margin:0;background:#060d13;color:#e6f3f7;font-family:system-ui,sans-serif;text-align:center}
 .wrap{max-width:440px;margin:0 auto;padding:28px 20px 48px}
 img{width:180px;height:180px;object-fit:cover;border-radius:50%;box-shadow:0 0 40px rgba(95,215,255,.35)}
 h1{font-size:2rem;margin:18px 0 4px}p{color:#93aeb9;margin:4px 0 18px}
-a.btn{display:block;background:#2fc4f0;color:#04131c;font-weight:800;font-size:1.3rem;padding:20px;border-radius:16px;text-decoration:none;margin:22px 0 10px}
+a.btn,button.btn{display:block;width:100%;box-sizing:border-box;border:0;cursor:pointer;font-family:system-ui,sans-serif;background:#2fc4f0;color:#04131c;font-weight:800;font-size:1.3rem;padding:20px;border-radius:16px;text-decoration:none;margin:22px 0 10px}
 a.alt,button.alt{display:block;width:100%;box-sizing:border-box;background:none;border:1px solid #2fc4f0;color:#8fe3ff;font:600 1rem system-ui,sans-serif;padding:14px;border-radius:14px;text-decoration:none;margin:10px 0;cursor:pointer}
 .box{background:#0b1a24;border:1px solid #1d3b4f;border-radius:14px;padding:14px 16px;margin:16px 0;color:#b9d9e6;text-align:left;line-height:1.5}
 ol{text-align:left;color:#b9d9e6;line-height:1.7;padding-left:22px}small{color:#6f8c98}
@@ -39,11 +41,9 @@ ol{text-align:left;color:#b9d9e6;line-height:1.7;padding-left:22px}small{color:#
 
 <!-- Inside an app's link viewer: downloads don't work there, so hand off to Chrome -->
 <div id="inapp" hidden>
-<div class="box">You opened this inside an app's link viewer, which can't download files. Open it in Chrome and tap <b>Download</b> there.</div>
-<a class="btn" id="toChrome" href="intent://wizlawz.github.io/rvlxnx/get/#Intent;scheme=https;package=com.android.chrome;end">Open in Chrome</a>
-<a class="alt" id="toBrowser" href="intent://wizlawz.github.io/rvlxnx/get/#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end">Open in another browser</a>
-<button class="alt" id="copy" type="button">Copy the link</button>
-<p><small id="copied" hidden>Link copied. Paste it into Chrome.</small></p>
+<div class="box">You opened this inside an app's link viewer, which can't download files. Copy the link below, open Chrome, paste it in the address bar, and tap <b>Download</b> there.</div>
+<button class="btn" id="copy" type="button">Copy the link</button>
+<p id="copied" hidden style="color:#e6f3f7;font-weight:600">Copied. Open Chrome, paste it in the address bar, and tap Download.</p>
 <p><small>Or tap the menu (⋮) at the top of this screen and choose <b>Open in browser</b>.</small></p>
 </div>
 
@@ -62,7 +62,8 @@ ol{text-align:left;color:#b9d9e6;line-height:1.7;padding-left:22px}small{color:#
   if(inApp){document.getElementById("plain").hidden=true;document.getElementById("inapp").hidden=false}
   else if(!android){document.getElementById("notandroid").hidden=false}
   document.getElementById("copy").onclick=function(){var ok=function(){document.getElementById("copied").hidden=false};
-    try{navigator.clipboard.writeText(link).then(ok,function(){window.prompt("Copy this link:",link)})}catch(e){window.prompt("Copy this link:",link)}};
+    var legacy=function(){try{var t=document.createElement("textarea");t.value=link;t.setAttribute("readonly","");t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();t.setSelectionRange(0,link.length);var r=document.execCommand("copy");document.body.removeChild(t);if(r){ok();return}}catch(e){}window.prompt("Copy this link:",link);ok()};
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(ok,legacy)}else{legacy()}}catch(e){legacy()}};
   window.__getPage={inApp:inApp,android:android};
 })();
 </script>
