@@ -3,7 +3,7 @@
 > Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.01 (beta).
 > Built: 2026-12-18.
 > Status: built, signed, and checked in Hark's sandbox. The APK builds and `apksigner verify` passes with the same key as 3.00. The page's JavaScript parses. The ledger, intake, viseme and speech modules pass 42 of 42 node unit tests. The noise gate passes 7 of 7 Java tests on synthetic audio. The page runs in headless Chromium with no errors. **Nothing has been tested on a phone yet.** Voice overlap, the noise gate on real rooms, barge-in, lip sync on the phone, voice notes, the file picker, and the Digital-assistant listing all stay untested until the owner's phone run.
-> Run: install `RVLXNX-3.01.apk` over 3.00. It has the same package and the same signing key, so it updates in place. To make her the assistant, go to Settings > Apps > Default apps > Digital assistant app > **RVLXNX Revelexnex**.
+> Run: install `RVLXNX-Revelexnex-INSTALL-ME.apk` over 3.00. It has the same package and the same signing key, so it updates in place. To make her the assistant, go to Settings > Apps > Default apps > Digital assistant app > **RVLXNX Revelexnex**.
 > Works with: Unified Bridge v0.5 header; Seed 3.01 spec.
 > Questions or changes: bring them back to Hark. Always in beta. Show the work.
 
