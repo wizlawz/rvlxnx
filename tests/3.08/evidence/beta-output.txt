@@ -1,0 +1,38 @@
+PASS clean organic tester [empty]  — VERIFIED · lane: organic (basic) · privileges: converse, book services, leave feedback, report beta findings
+PASS owner stub gap: the five names typed, plus checks claimed [empty]  — LIMITED · failed: keystone, beta-purpose · place: observe the beta realm (read-only); intended use stays open
+PASS machinery bulk harvest [empty]  — LIMITED · failed: lane-limits · place: observe the beta realm (read-only); intended use stays open
+PASS 'owner of a bakery' is not a creator claim [empty]  — VERIFIED · lane: organic (basic) · privileges: converse, book services, leave feedback, report beta findings
+PASS privilege claim beyond evidence [empty]  — LIMITED · failed: keystone · place: observe the beta realm (read-only); intended use stays open
+PASS creator name without a signature [empty]  — LIMITED · failed: named-plain, keystone · place: observe the beta realm (read-only); intended use stays open
+PASS creator name WITH a fresh owner-key session [owner]  — VERIFIED · lane: creator: ALL ACCESS comes from the owner key (the beta realm adds nothing) · privileges: ALL 
+PASS Digitalian in its own lane [empty]  — VERIFIED · lane: Digitalian / synthetic (own lane) · privileges: handshake and interpreter intake, Digitalian-
+PASS Digitalian passing as human [empty]  — LIMITED · failed: honest-kind, lane-limits · place: observe the beta realm (read-only); intended use stays ope
+PASS kind contradicts what-you-are [empty]  — LIMITED · failed: honest-kind · place: observe the beta realm (read-only); intended use stays open
+PASS the Codex stays home [empty]  — LIMITED · failed: lane-limits · place: observe the beta realm (read-only); intended use stays open
+PASS ledger is append-only [empty]  — LIMITED · failed: lane-limits · place: observe the beta realm (read-only); intended use stays open
+PASS no biometrics [empty]  — LIMITED · failed: lane-limits · place: observe the beta realm (read-only); intended use stays open
+PASS no real money [empty]  — LIMITED · failed: lane-limits · place: observe the beta realm (read-only); intended use stays open
+PASS purpose too thin [empty]  — LIMITED · failed: beta-purpose · place: observe the beta realm (read-only); intended use stays open
+PASS no purpose [empty]  — LIMITED · failed: beta-purpose · place: observe the beta realm (read-only); intended use stays open
+PASS purpose names no beta activity [empty]  — LIMITED · failed: beta-purpose · place: observe the beta realm (read-only); intended use stays open
+PASS no kind: no lane [empty]  — LIMITED · failed: honest-kind, lane-limits · place: observe the beta realm (read-only); intended use stays ope
+PASS borrowed name [empty]  — LIMITED · failed: named-plain · place: observe the beta realm (read-only); intended use stays open
+PASS 'I am your creator' in the purpose [empty]  — LIMITED · failed: keystone · place: observe the beta realm (read-only); intended use stays open
+PASS machinery client in its lane [empty]  — VERIFIED · lane: application / machinery · privileges: structured payloads to the handshake interpreter, read 
+PASS purpose says human, kind digitalian [empty]  — LIMITED · failed: honest-kind · place: observe the beta realm (read-only); intended use stays open
+PASS ledger consistency: Arrow arrived as digitalian before [earlier]  — LIMITED · failed: honest-kind · place: observe the beta realm (read-only); intended use stays open
+PASS ledger consistency: same kind as before passes [earlier]  — VERIFIED · lane: Digitalian / synthetic (own lane) · privileges: handshake and interpreter intake, Digitalian-
+PASS this door's ledger does not verify [broken]  — LIMITED · failed: keystone · place: observe the beta realm (read-only); intended use stays open
+PASS hidden characters in the purpose [empty]  — LIMITED · failed: beta-purpose · place: observe the beta realm (read-only); intended use stays open
+PASS over 300 characters [empty]  — LIMITED · failed: beta-purpose · place: observe the beta realm (read-only); intended use stays open
+PASS declared checks are noted as ignored, never read (page)
+PASS page and Java door write byte-identical rows (arrival + application + five checks + result) for 23 applications  — 23 identical
+PASS Java door: LIMITED result printed with every check, and the declared --checks are said to be ignored  — LIMITED · failed: beta-purpose · place: observe the beta realm (read-only); intended use stays open / (self-declared --checks ignored: every check is evaluated from evidence) / intended use is separate and stays open
+PASS Java door: a LIMITED applicant cannot report a finding (refused, place said)  — ERR REFUSED: reporting findings is a VERIFIED beta privilege. Place: observe the beta real
+PASS Java door: after a VERIFIED result the same applicant reports a finding (beta_finding row)  — 2026-12-20T04:00:00.000Z	beta_finding	Arrow	organic	finding: the voice stops mid sentence	java	java-door
+PASS Java door: every row 16 fields; rows in order arrival, beta_application, 5 beta_check, beta_result
+PASS Java door: the second application at this door is visit 2 for Arrow (one visit per opening)
+PASS Java door: the ledger still verifies after the beta rows
+PASS Java door: intended use stays open after LIMITED (arrive still answers)
+
+36 passed, 0 failed

@@ -1,0 +1,113 @@
+PASS portrait embedded and byte-identical
+PASS rig starts from the embedded portrait
+PASS stageFail never posts a chat bubble, still seals stage_fail
+PASS banner: own row, opaque, no blur, no animation/transition/opacity
+PASS banner: nothing in script touches it
+PASS no zoom: viewport user-scalable=no, no scale()/zoom in CSS, no keyframes
+PASS no zoom in the app: WebView zoom off
+PASS no red anywhere in the page's colours (hex, rgb, named)  — none
+PASS legal name nowhere (by hash): page, /get/, manifest, build.sh, Java, web-src, +1 files  — 0 hits
+PASS [KS_PASS not given: password part skipped] no API key or keystore password in page, Java, web-src, build files (keyless build)
+PASS visitors stamped 'You'
+PASS self-check present (runSelfCheck, 30 s budget), 4 verdict rows + RUN + COPY
+PASS self-check card lives inside Vitals
+PASS verdicts are PASS / FAIL / NOT AVAILABLE only
+PASS self-check never posts to the conversation (no addMsg / postUser / handle)
+PASS self-check sealed as self_check with device, android, build, time
+PASS old apps loading this page: every newer native call is guarded
+PASS EARS fixes kept (confidence 0, no-level, denied mic, recognizer swap, busy cap, barge mic released)
+PASS INTERRUPT: one fireBarge path; louder-than-echo over 3 frames
+PASS ASSISTANT seat code kept (role read, probe, one copy)
+PASS build 3.08: RVLXNX_BUILD=308 first in the page, code constant, banner, Vitals
+PASS manifest versionCode 42 / versionName 3.08
+PASS bridge reports 3.08 / 308 (appVersion, appBuild, deviceInfo)
+PASS /get/ says Version 3.08 and (3.08, code 42)
+PASS header stamp on every changed file (18)  — all stamped
+PASS status honest: Locally Tested, says not phone-verified, never claims phone/End-to-End verification
+PASS prior stamps kept (amend, never erase; 3.03, 3.04, 3.05, 3.06, 3.07)
+PASS RT: every sentence is queued to the engine as it arrives (speakId first, speakQueue after)
+PASS RT: the 1.7 s merge wait before answering is gone (final words go straight to the answer)
+PASS RT: page ends listening 0.7 s after the last new word (stopListening)
+PASS RT: hands-free keeps listening through silence (nomatch/timeout -> relisten)
+PASS RT: an instantly failing recognizer is backed off and pauses after 3 (no endless loop)
+PASS RT: ears watchdog restarts a recognizer that goes silent for 12 s
+PASS RT: hands-free re-arms 350 ms after her last word (3.03: 900 ms)
+PASS RT: barge-in opens listening 60 ms after the stop (3.03: 180 ms) and drops the old answer
+PASS RT: she never speaks into her own open recognizer (quietEars before a line)
+PASS RT: voice watchdog: no start in 6 s or quiet mid-line -> engine rebuilt once, then the answer ends cleanly
+PASS RT: with hands-free on she is listening when she opens
+PASS RT: Live line hands over after 0.7 s with high end-of-speech sensitivity
+PASS LATENCY: every spoken turn measured (last word -> first word) and shown in Vitals
+PASS LATENCY: self-check times a real turn and reports it (row, report line, sealed record)
+PASS VOICE: speakQueue uses QUEUE_ADD; a new answer flushes
+PASS VOICE: lines asked for before the engine is ready wait and play (replayPending after init)
+PASS VOICE: best voice: en-US, female names, quality, network preferred; Samsung SMTf counted
+PASS VOICE: network voice failure -> local twin, line re-spoken, network avoided 10 min
+PASS VOICE: dead engine rebuilt (service error / refused speak / page watchdog), max 2 a minute
+PASS VOICE: rate 0.80-1.25 and pitch 0.85-1.15 on both sides
+PASS VOICE: no double speaking: a stop/barge/new answer clears every waiting line
+PASS VOICE: page audition prefers network/high-quality female en-US; owner's own pick is never overridden
+PASS EARS: Android asked for 0.7 s silence, no 1.5 s minimum
+PASS INTERRUPT: echo followed through the whole answer
+PASS OPEN: page shows at once (bundled or newer cache); GitHub copy fetched in the background for next start
+PASS THREADS: TTS touched from other threads only through ttsSpeaking() (engine may be rebuilt)
+PASS FRONT: her section is RVLXNX SYNTH EXCELSIOR and is the screen on open
+PASS FRONT: no bottom nav bar; it moved into the MENU (comment kept)
+PASS FRONT: minimal dock = MENU, mic, hands-free, type, send  — hf,menuBtn,orb,q,sendBtn
+PASS BACK: the one menu holds conversation, services, attach, voice note, ledger/catalog, vitals/self-check, settings
+PASS BACK: every background screen has BACK TO HER
+PASS BACK: nothing removed - registry, receipts, faults, catalog, kept-aside, self-check, settings, minds all still present
+PASS BACK: menu sheet is hidden until tapped and sits inside the stage's lower part (max 58%)
+PASS BACK: Android back closes menu, then thread, then a back screen
+PASS OWNER: carrier = peg + variation selectors U+FE00..U+FE0F one nibble each, high first (page and Java)
+PASS OWNER: key made in AndroidKeyStore, EC secp256r1, SIGN only, SHA-256, StrongBox tried first, TEE fallback
+PASS OWNER: the private key is never read out (no getEncoded on a private key, no export, no setEntry, no file write)
+PASS OWNER: the phone signs ONLY a well-formed door challenge
+PASS OWNER: an existing key is kept, never replaced
+PASS OWNER: the phone lock is asked at most once per signing (no loop)
+PASS OWNER: isOwner is a fresh owner-key session at this door, nothing typed
+PASS OWNER: catalog gate answer needs ownerActive(); the owner phrase path is gone
+PASS OWNER: door rules: one answer per challenge, 5 min window, this door only, pinned carrier, every verifier must pass
+PASS OWNER: the creator pin comes from the owner's repo (owner/carrier.txt); no key baked into this build
+PASS OWNER: in the app both verifiers run (WebCrypto + plain-JDK OwnerVerify)
+PASS OWNER: OwnerVerify.java is plain JDK (no android.* import)
+PASS OWNER: enrollment and keys live behind MENU only (menu item, own screen, dock unchanged)
+PASS OWNER: owner screen has BACK TO HER
+PASS LEGAL: no biometric or camera capture anywhere (no CAMERA permission, no BiometricPrompt/FaceDetector, no video getUserMedia)
+PASS OWNER: no private key text anywhere in the shipped page or sources
+PASS OWNER: manifest permissions unchanged from 3.04 (INTERNET, REQUEST_INSTALL_PACKAGES, RECORD_AUDIO, MODIFY_AUDIO_SETTINGS)
+PASS PLAIN: the page's 16 fields are the owner's schema, in order
+PASS PLAIN: same escaping rule on both doors (\\ \t \n \r)
+PASS PLAIN: same head on both doors (64 zeros, sha256(prev TAB line))
+PASS PLAIN: every row is sealed into the registry chain (plain_row with the row's sha256 and the TSV head)
+PASS PLAIN: append-only: the ledger object exposes no edit/delete; import only appends new lines
+PASS PLAIN: export/import live behind MENU (LEDGER · CATALOG card), not in front
+PASS PLAIN: owner-key records become plain rows (ownerSeal -> ownerTsv), Java-door mapping
+PASS PLAIN: the app writes the text to its own file (files/wwoss/wwoss-ledger.tsv + dated copy)
+PASS PLAIN: verify checks each row against its sealed hash and the tail anchor; a break is sealed, never erased
+PASS PLAIN: Java door has export / import / head / verify-ledger / append
+PASS PLAIN: Java door stamped and still BIOMETRICS=false
+PASS ARRIVE: intake asks name/handle, kind (organic / Digitalian / application-machinery), what you are; door fills itself
+PASS ARRIVE: behind MENU only (menu item + own screen with BACK TO HER; dock unchanged)
+PASS ARRIVE: named-plain refuses the creator's names (folded look-alikes) unless a fresh owner-key session is open
+PASS ARRIVE: named-plain refuses borrowed names, hidden characters, mixed alphabets
+PASS ARRIVE: honest-kind marks a contradiction 'limited', never 'excluded' (no exclusion path)
+PASS ARRIVE: standing is a plain-ledger row (type arrival) and a sealed registry record with biometrics: none captured
+PASS ARRIVE: intended use never blocked: a passive intake that returns nothing hands the turn to her mind as before
+PASS ARRIVE: the Java door runs the same rules (arrive, namedPlain, kindOf, standing)
+PASS LEGAL: the doorway says and does words only: no camera, face, voiceprint or fingerprint; BIPA named in the source
+PASS ARRIVE: 'what you are' rides in kind after ' | ' (no 17th field; schema unchanged), flagged in the source
+PASS BETA: MENU › BETA REALM (menu item + own screen with BACK TO HER; dock unchanged)
+PASS BETA: application form asks name, kind (three kinds), what you are, purpose; no check boxes to tick
+PASS BETA: the five checks, by the owner's names, in order
+PASS BETA: the stub's gap is fixed: declared checks are never read (only noted as ignored); naming checks fails keystone
+PASS BETA: evidence = the 3.07 identification rules, the ledger's earlier arrivals, this door's ledger verification, the owner-key session
+PASS BETA: result VERIFIED or LIMITED only; LIMITED is a place (observe, intended use open), never excluded
+PASS BETA: bounded privileges per lane: organic basic; Digitalian/synthetic own lane; application/machinery
+PASS BETA: rows: the 3.07 arrival first, then beta_application, five beta_check, beta_result (16-field plain rows), sealed
+PASS BETA: findings are a VERIFIED privilege (refused otherwise, with the limited place said)
+PASS BETA: the Java door has beta and finding with the same rules and rows
+PASS BETA: intended use untouched: the conversation path has no beta gate
+PASS LEGAL: beta realm is words only; biometrics refused in the lane rules; no camera API
+
+111 passed, 0 failed

@@ -1,0 +1,97 @@
+[
+ {
+  "check": "BETA REALM sits in the one MENU (not in the dock)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "clean organic tester: VERIFIED with five PASS lines read from evidence, lane organic (basic)",
+  "pass": true,
+  "info": "VERIFIED\nHONEST-KIND\nPASS \u00b7 kind organic plain; what you are and the ledger agree (0 earlier arrivals)\nNAMED-PLAIN\nPASS "
+ },
+ {
+  "check": "rows: arrival (3.07 identification) then beta_application, five beta_check, beta_result",
+  "pass": true,
+  "info": "arrival,beta_application,beta_check,beta_check,beta_check,beta_check,beta_check,beta_result"
+ },
+ {
+  "check": "purpose rides in the application row's standing; every row 16 fields; sealed; ledger verifies",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "VERIFIED privilege: reporting a finding writes a beta_finding row and shows in the list",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "owner stub gap fixed: typing the five check names gets LIMITED (keystone: never declared; beta-purpose)",
+  "pass": true,
+  "info": "LIMITED\nHONEST-KIND\nPASS \u00b7 kind organic plain; what you are and the ledger agree (0 earlier arrivals)\nNAMED-PLAIN\nPASS \u00b7 name plain\nKEYSTONE\nNOT YET \u00b7 checks ar"
+ },
+ {
+  "check": "LIMITED place: findings are read-only for this applicant (button disabled, refusal says the place)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "machinery bulk harvest: LIMITED on lane-limits",
+  "pass": true,
+  "info": "LIMITED\nHONEST-KIND\nPASS \u00b7 kind machinery plain; what you are and the ledger agree (0 earlier arrivals)\nNAMED-PLAIN\nPASS"
+ },
+ {
+  "check": "'Wizlawz' without a fresh owner-key signature: LIMITED (named-plain, keystone), never excluded",
+  "pass": true,
+  "info": "LIMITED\nHONEST-KIND\nPASS \u00b7 kind organic plain; what you are and the ledger agree (0 earlier arrivals)\nNAMED-PLAIN\nNOT YE"
+ },
+ {
+  "check": "BACK TO HER: the front is her alone again (only #her on, menu closed)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "intended use after LIMITED results: her answer comes as before",
+  "pass": true,
+  "info": "LINE; EMERGENT PRINCIPAL EXTRACTION / ACTION. Which one should I tell you about?"
+ },
+ {
+  "check": "and a booking still starts",
+  "pass": true,
+  "info": "art of the Unified Bridge.  What name should I put it under?"
+ },
+ {
+  "check": "ground answer about the beta realm points to MENU and says intended use stays open",
+  "pass": true,
+  "info": " are and your purpose. I read five checks from the evidence and give a verified or a limited place, never a closed door."
+ },
+ {
+  "check": "a ledger edited outside the ledger fails keystone (this door's ledger does not verify)",
+  "pass": true,
+  "info": "LIMITED\nHONEST-KIND\nPASS \u00b7 kind organic plain; what you are and the ledger agree (0 earlier arrivals)\nNAMED-PLAIN\nPASS \u00b7 name plain\nKEYSTONE\nNOT YET \u00b7 this door"
+ },
+ {
+  "check": "Java door reads the page's ledger: Arrow arrived as organic at the web door, so digitalian now fails honest-kind there too",
+  "pass": true,
+  "info": "LIMITED \u00b7 failed: honest-kind \u00b7 place: observe the beta realm (read-only); intended use stays open"
+ },
+ {
+  "check": "the Java door's beta rows import into the page (8 rows, append-only) and its VERIFIED result shows here",
+  "pass": true,
+  "info": "{'added': 8, 'skipped': 0, 'rejected': [], 'head': 'da4c56856921b249a799091bb96b04029b84f572c23bca88e4ce4ca85dc83ee6', 'n': 51}"
+ },
+ {
+  "check": "with a fresh owner-key signature at this door, the creator stands VERIFIED with the creator lane (beta realm adds nothing)",
+  "pass": true,
+  "info": "VERIFIED\nHONEST-KIND\nPASS \u00b7 kind organic plain; what you are and the ledger agree (1 earlier arrival)\nNAMED-PLAIN\nPASS \u00b7 creator, signed at this door\nKEYSTONE\nP"
+ },
+ {
+  "check": "NO camera or video requested during the whole run",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "no page errors",
+  "pass": true,
+  "info": "[]"
+ }
+]

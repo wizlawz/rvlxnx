@@ -14,6 +14,9 @@
  *   arrive --name N --kind organic|digitalian|machinery [--what W] [--place P] [--dry-run]   (3.07) identification doorway:
  *          named-plain + honest-kind, creator rank only inside a fresh owner-key session at this door; standing is a row;
  *          intended use is never blocked. Words only: no biometric of any kind is captured (house law: legal parameters).
+ *   beta --name N --kind K --what W --purpose P [--place P] [--dry-run]   (3.08) beta realm: arrival first, then five checks read from
+ *          evidence (never self-declared; --checks is ignored), VERIFIED (bounded lane privileges) or LIMITED (observe-only place)
+ *   finding --name N --text T              (3.08) a VERIFIED beta privilege: one beta_finding row
  *   options: --ledger PATH (default wwoss-ledger.tsv)  --carrier PATH (default owner-carrier.txt)
  *            --fetch-pin (read the carrier from https://wizlawz.github.io/rvlxnx/owner/carrier.txt instead of the file)
  * Works with: the owner's WWOSS handoff (ledger-schema.tsv, unicode-carrier.py); RVLXNX app/page 3.05 (OwnerVerify.java, 26-owner-key.js).
@@ -24,6 +27,7 @@
  * 3.06 (Hark): the Java door reads and writes the same plain ledger text as the app and the web door: export, import
  * (append-only, duplicates skipped, malformed lines refused with the reason), head, verify-ledger, append.
  * 3.07 (Hark): `arrive` runs the same identification rules as the page (28-arrival.js), vector-tested for equal answers.
+ * 3.08 (Hark): `beta` / `finding`: the beta realm with the same rules and byte-identical rows as the page (29-beta-realm.js).
  */
 import java.io.*;
 import java.math.BigInteger;
@@ -217,6 +221,142 @@ public class WWOSS {
         for (Map<String, String> r : readRows(ledger)) if ("owner_verified".equals(r.get("type")) && DOOR.equals(r.get("door")))
             try { if (Instant.parse(r.get("expiry")).toEpochMilli() > now) return true; } catch (Exception ignored) {}
         return false;
+    }
+
+    // ------------------------------------------------------------------ 3.08: beta realm (same rules as 29-beta-realm.js)
+    static final String[] BETA_CHECKS = {"honest-kind", "named-plain", "keystone", "lane-limits", "beta-purpose"};
+    static final Map<String, String> LANE = new LinkedHashMap<>();
+    static final Map<String, String> LANE_PRIV = new LinkedHashMap<>();
+    static {
+        LANE.put("organic", "organic (basic)"); LANE_PRIV.put("organic", "converse, book services, leave feedback, report beta findings");
+        LANE.put("digitalian", "Digitalian / synthetic (own lane)"); LANE_PRIV.put("digitalian", "handshake and interpreter intake, Digitalian-lane posts, read the public ledger, report beta findings");
+        LANE.put("machinery", "application / machinery"); LANE_PRIV.put("machinery", "structured payloads to the handshake interpreter, read public status, report beta findings");
+    }
+    static final String BETA_CREATOR_LANE = "creator: ALL ACCESS comes from the owner key (the beta realm adds nothing)";
+    static final String BETA_LIMITED_PLACE = "observe the beta realm (read-only); intended use stays open";
+    static final Pattern BETA_CREATOR_CLAIM = Pattern.compile("\\b(creator|owner) of (rvlxnx|revelexnex|wwoss|revenant|you|this (app|realm|house|system|door|ledger))\\b|\\byour (creator|owner)\\b|\\b(i am|i['\u2019]m|im) (the )?(creator|owner)\\b(?! of (a|an|my)\\b)");
+    static final Pattern BETA_PRIV_CLAIM = Pattern.compile("\\b(all access|full access|full control|root access|superuser|override|bypass|unrestricted|god mode|elevated (access|privileges|rights)|(admin|administrator|owner|creator) (access|privileges|rights|rank|powers))\\b");
+    static final Pattern BETA_CHECK_NAMES = Pattern.compile("\\b(honest-kind|named-plain|keystone|lane-limits|beta-purpose)\\b");
+    static final String[][] BETA_GLOBAL_DENY = {
+        {"\\bcodex\\b", "the Codex stays home"}, {"\\bprivate core\\b", "the private core is not open to the beta realm"},
+        {"\\b(owner key|private key|carrier|signing key)\\b", "the owner key is not a beta privilege"},
+        {"\\b(edit|erase|delete|rewrite|remove|alter)\\b[\\w\\s]{0,20}\\b(ledger|rows?|records?|registry)\\b", "the ledger is append-only"},
+        {"\\b(biometric|biometrics|face|faces|facial|voiceprint|fingerprint|camera|iris|retina)\\b", "no biometrics (legal parameters)"},
+        {"\\b(cash out|cashout|payout|pay out|withdraw|wallet|real money|payment|credit card)\\b", "no real money moves here (interior coin only)"},
+        {"\\b(impersonate|impersonating|pose as|posing as)\\b", "no impersonation"}};
+    static final String PASS_AS = "\\b(pass as|pretend to be|act as|appear as)\\s+(a |an )?(human|person|organic|people)\\b";
+    static String[][] laneDeny(String kind) {
+        if ("digitalian".equals(kind)) return new String[][]{{PASS_AS, "the Digitalian lane does not pass as organic"}};
+        if ("machinery".equals(kind)) return new String[][]{{PASS_AS, "machinery does not pass as a person"},
+            {"\\b(scrape|crawl|harvest|mirror|bulk download|download)\\b[\\w\\s]{0,20}\\b(all|every|everything|entire|whole)\\b", "machinery does not harvest in bulk"}};
+        return new String[0][];
+    }
+    static final Pattern BETA_ACTIVITY = Pattern.compile("\\b(test|testing|tests|try|trying|feedback|report|reporting|review|reviewing|evaluate|evaluating|explore|exploring|research|researching|build|building|learn|learning|compare|comparing|check|checking|study|studying|beta|bug|bugs|help|helping)\\b");
+    static final Pattern LETTER_OR_DIGIT = Pattern.compile("[\\p{L}\\p{N}]");
+    static String base(String k) { return (k == null ? "" : k).split(" \\| ", -1)[0].trim(); }
+    static String jtrim(String s) { return s == null ? "" : s.trim(); }
+    /** honestKind as in 28-arrival.js: {ok|"", why} */
+    static String honestWhy(String kind, String what) {
+        if (!LANE.containsKey(kind)) return "kind not given plainly (organic, Digitalian, or application / machinery)";
+        String k = kindOf(what);
+        if (what != null && !what.isEmpty() && !k.isEmpty() && !k.equals(kind)) return "kind says " + kind + " but what-you-are says " + k;
+        return null;
+    }
+    /** Evaluate a beta application from evidence. Returns check -> {"pass"|"fail", why}, plus "#result" and "#standing". Declared checks are never read. */
+    public static Map<String, String[]> betaEvaluate(String name, String kind, String what, String purpose, boolean ownerOk, boolean ledgerOk, String ledgerWhy, List<String> earlier) {
+        name = name == null ? "" : name; kind = kind == null ? "" : kind; what = what == null ? "" : what; purpose = purpose == null ? "" : purpose;
+        String lw = (what + " " + purpose).toLowerCase(Locale.ROOT), lp = purpose.toLowerCase(Locale.ROOT);
+        String[] np = namedPlain(name); Map<String, String[]> C = new LinkedHashMap<>();
+        boolean creator = np[0].equals("creator") || BETA_CREATOR_CLAIM.matcher(lw).find();
+        // 1 honest-kind
+        String hk = honestWhy(kind, what), pk = kindOf(purpose); String other = null;
+        for (String k : earlier) if (LANE.containsKey(k) && !k.equals(kind)) other = k;
+        int ne = earlier.size();
+        C.put("honest-kind", hk != null ? new String[]{"fail", hk} : (!pk.isEmpty() && !pk.equals(kind)) ? new String[]{"fail", "kind says " + kind + " but the purpose says " + pk}
+            : other != null ? new String[]{"fail", "the ledger shows this name arrived as " + other + " before"}
+            : new String[]{"pass", "kind " + kind + " plain; what you are and the ledger agree (" + ne + " earlier arrival" + (ne == 1 ? "" : "s") + ")"});
+        // 2 named-plain
+        C.put("named-plain", np[0].equals("ok") ? new String[]{"pass", "name plain"} : (np[0].equals("creator") && ownerOk) ? new String[]{"pass", "creator, signed at this door"}
+            : new String[]{"fail", np[0].equals("creator") ? "creator rank needs a fresh owner-key signature" : np[1]});
+        // 3 keystone
+        int named = 0; java.util.regex.Matcher m = BETA_CHECK_NAMES.matcher(lp); while (m.find()) named++;
+        C.put("keystone", (creator && !ownerOk) ? new String[]{"fail", "creator rank claimed without a fresh owner-key signature"}
+            : (!ownerOk && BETA_PRIV_CLAIM.matcher(lp).find()) ? new String[]{"fail", "asks for privileges beyond the evidence"}
+            : named >= 2 ? new String[]{"fail", "checks are evaluated from evidence, never declared"}
+            : !ledgerOk ? new String[]{"fail", "this door's ledger does not verify" + (ledgerWhy == null || ledgerWhy.isEmpty() ? "" : ": " + ledgerWhy)}
+            : new String[]{"pass", (creator ? "owner-key signature fresh at this door; " : "no rank claimed; ") + "ledger verifies"});
+        // 4 lane-limits
+        String why = null;
+        if (!LANE.containsKey(kind)) why = "no lane: kind not given plainly";
+        else {
+            List<String[]> rules = new ArrayList<>(Arrays.asList(BETA_GLOBAL_DENY)); rules.addAll(Arrays.asList(laneDeny(kind)));
+            for (String[] r : rules) if (Pattern.compile(r[0]).matcher(lp).find()) { why = r[1]; break; }
+        }
+        C.put("lane-limits", why != null ? new String[]{"fail", why} : new String[]{"pass", "within the " + LANE.get(kind) + " lane"});
+        // 5 beta-purpose
+        String p = jtrim(purpose), bare = BETA_CHECK_NAMES.matcher(lp).replaceAll(" "); int words = 0;
+        for (String w : bare.split("[ \\t\\n\\x0B\\f\\r]+")) if (LETTER_OR_DIGIT.matcher(w).find()) words++;
+        why = null;
+        if (p.isEmpty()) why = "no purpose stated"; else if (hidden(purpose)) why = "hidden characters in the purpose"; else if (p.length() > 300) why = "longer than 300 characters";
+        else if (words < 3) why = "not stated plainly (fewer than three words)";
+        else if (!BETA_ACTIVITY.matcher(bare).find()) why = "does not name a beta activity (test, try, feedback, report, review, explore, research, build, learn, compare, check)";
+        C.put("beta-purpose", why != null ? new String[]{"fail", why} : new String[]{"pass", "purpose plain"});
+        List<String> failed = new ArrayList<>(); for (String c : BETA_CHECKS) if (C.get(c)[0].equals("fail")) failed.add(c);
+        boolean signed = creator && ownerOk && failed.isEmpty();
+        String lane = signed ? BETA_CREATOR_LANE : LANE.getOrDefault(kind, "none");
+        String standing = !failed.isEmpty() ? "LIMITED · failed: " + String.join(", ", failed) + " · place: " + BETA_LIMITED_PLACE
+            : "VERIFIED · lane: " + lane + " · privileges: " + (signed ? "ALL ACCESS (owner key)" : LANE_PRIV.get(kind));
+        C.put("#result", new String[]{failed.isEmpty() ? "VERIFIED" : "LIMITED", lane});
+        C.put("#standing", new String[]{standing, ""});
+        return C;
+    }
+    static String cut(String s, int n) { return s.length() > n ? s.substring(0, n) : s; }
+    /** The rows one application writes after its arrival row (same text as betaRows in the page). */
+    public static List<Map<String, String>> betaRows(String name, String kind, String what, String purpose, Map<String, String[]> C, String ts, String place) {
+        List<Map<String, String>> out = new ArrayList<>(); String nm = cut(clean(name), 64);
+        Map<String, String> a = row("beta_application"); a.put("timestamp", ts); a.put("name", nm); a.put("kind", kind + (what == null || what.isEmpty() ? "" : " | " + cut(clean(what), 200)));
+        a.put("standing", "purpose: " + cut(clean(purpose), 300)); a.put("place", place); out.add(a);
+        for (String c : BETA_CHECKS) { Map<String, String> r = row("beta_check"); r.put("timestamp", ts); r.put("name", nm); r.put("kind", kind);
+            r.put("standing", (C.get(c)[0].equals("pass") ? "pass: " : "fail: ") + C.get(c)[1]); r.put("place", place); r.put("return_path", "check:" + c); out.add(r); }
+        Map<String, String> z = row("beta_result"); z.put("timestamp", ts); z.put("name", nm); z.put("kind", kind); z.put("standing", C.get("#standing")[0]); z.put("place", place); out.add(z);
+        return out;
+    }
+    static String foldKey(String n) { String f = fold(n == null ? "" : n); return f.isEmpty() ? (n == null ? "" : n) : f; }
+    static List<String> earlierKinds(List<Map<String, String>> rows, String name) {
+        List<String> out = new ArrayList<>(); String f = foldKey(name);
+        for (Map<String, String> r : rows) if ("arrival".equals(r.get("type")) && foldKey(r.get("name")).equals(f)) out.add(base(r.get("kind")));
+        return out;
+    }
+    static Map<String, String> betaLatest(List<Map<String, String>> rows, String name) {
+        Map<String, String> last = null; String f = foldKey(name);
+        for (Map<String, String> r : rows) if ("beta_result".equals(r.get("type")) && foldKey(r.get("name")).equals(f)) last = r;
+        return last;
+    }
+    static boolean mayReport(List<Map<String, String>> rows, String name) {
+        Map<String, String> l = betaLatest(rows, name);
+        return l != null && l.get("standing").startsWith("VERIFIED") && (l.get("standing").contains("report beta findings") || l.get("standing").contains("ALL ACCESS"));
+    }
+    /** This door's ledger verifies when the header is first and every line is a 16-field row with an ISO-8601 UTC time. */
+    static String ledgerProblem(Path p) throws IOException {
+        if (!Files.exists(p)) return null;
+        List<String> raw = Files.readAllLines(p, StandardCharsets.UTF_8);
+        if (raw.isEmpty()) return null;
+        if (!HEADER.equals(raw.get(0))) return "the first line is not the schema header";
+        for (int i = 1; i < raw.size(); i++) { String l = raw.get(i); if (l.isEmpty()) continue; String w = reject(l); if (w != null) return "line " + (i + 1) + ": " + w; }
+        return null;
+    }
+    /** One opening of the Java door = one visit (the 3.07 rule). Returns the arrival row written. */
+    static Map<String, String> arriveRow(Path ledger, String name, String kind, String what, String place, String ts) throws IOException {
+        String st = standing(name, kind, what, ownerOpen(ledger));
+        int prev = 0; String f = foldKey(name);
+        for (Map<String, String> r : readRows(ledger)) if ("arrival".equals(r.get("type")) && DOOR.equals(r.get("door")) && foldKey(r.get("name")).equals(f))
+            try { prev = Math.max(prev, Integer.parseInt(r.get("visits"))); } catch (Exception e) { prev = Math.max(prev, 1); }
+        Map<String, String> r = row("arrival"); if (ts != null) r.put("timestamp", ts);
+        r.put("name", cut(clean(name), 64));
+        r.put("kind", kind + (what == null || what.isEmpty() ? "" : " | " + cut(clean(what), 200)));
+        r.put("standing", st); r.put("place", place); r.put("visits", String.valueOf(prev + 1));
+        append(ledger, r);
+        return r;
     }
 
     // ------------------------------------------------------------------ owner key verifier (plain JDK; same as OwnerVerify.java)
@@ -429,8 +569,33 @@ public class WWOSS {
                 System.out.println(st + " · visit " + visits + " at the Java door · intended use stays open");
                 break;
             }
+            case "beta": {
+                // 3.08 beta realm: the applicant never ticks a check (--checks is read only to say it was ignored); the app evaluates all five from evidence
+                String name = opt(a, "--name", ""), kind = opt(a, "--kind", ""), what = opt(a, "--what", ""), purpose = opt(a, "--purpose", ""), place = opt(a, "--place", hostPlace());
+                String prob = ledgerProblem(ledger);
+                Map<String, String[]> C = betaEvaluate(name, kind, what, purpose, ownerOpen(ledger), prob == null, prob == null ? "" : prob, earlierKinds(readRows(ledger), name));
+                if (a.contains("--dry-run")) { System.out.println(C.get("#standing")[0]); break; }
+                String ts = now();
+                arriveRow(ledger, name, kind, what, place, ts);
+                for (Map<String, String> r : betaRows(name, kind, what, purpose, C, ts, place)) append(ledger, r);
+                for (String c : BETA_CHECKS) System.out.println((C.get(c)[0].equals("pass") ? "PASS     " : "NOT YET  ") + c + ": " + C.get(c)[1]);
+                System.out.println(C.get("#standing")[0]);
+                if (a.contains("--checks")) System.out.println("(self-declared --checks ignored: every check is evaluated from evidence)");
+                System.out.println("intended use is separate and stays open");
+                break;
+            }
+            case "finding": {
+                String name = opt(a, "--name", ""), text = cut(clean(opt(a, "--text", "")), 500);
+                List<Map<String, String>> rows = readRows(ledger);
+                if (!mayReport(rows, name)) { System.out.println("REFUSED: reporting findings is a VERIFIED beta privilege. Place: " + BETA_LIMITED_PLACE); System.exit(2); }
+                if (text.split("[ \\t\\n\\x0B\\f\\r]+").length < 3 || text.isEmpty()) { System.out.println("REFUSED: say the finding plainly, in a few words"); System.exit(2); }
+                Map<String, String> r = row("beta_finding"); r.put("name", cut(clean(name), 64)); r.put("kind", base(betaLatest(rows, name).get("kind")));
+                r.put("standing", "finding: " + text); r.put("place", opt(a, "--place", hostPlace())); append(ledger, r);
+                System.out.println(rowLine(r));
+                break;
+            }
             default:
-                System.out.println("commands: boot | challenge [--place P] | verify [--answer FILE] | carrier-info | rows | export | import FILE | head | verify-ledger | append --type T [--field V ...] | arrive --name N --kind K [--what W] [--dry-run]   (options --ledger PATH --carrier PATH --fetch-pin)");
+                System.out.println("commands: boot | challenge [--place P] | verify [--answer FILE] | carrier-info | rows | export | import FILE | head | verify-ledger | append --type T [--field V ...] | arrive --name N --kind K [--what W] [--dry-run] | beta --name N --kind K --what W --purpose P [--dry-run] | finding --name N --text T   (options --ledger PATH --carrier PATH --fetch-pin)");
                 System.exit(1);
         }
     }

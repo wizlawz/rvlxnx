@@ -1,6 +1,8 @@
 <!doctype html>
 <!--
-  Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox: builds, signs, node + headless-Chromium tests, owner-key vectors, TSV round trips and identification vectors shared with the plain-JDK Java door; NOT phone-verified: the phone's hardware key and the app's ledger file were never run on a phone). Run: open https://wizlawz.github.io/rvlxnx/3.07/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.07, code 41). Works with: RVLXNX app 3.00-3.07 (newer calls are feature-checked); OwnerVerify.java and WWOSS.java (same carrier text); Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+  Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox: builds, signs, node + headless-Chromium tests, owner-key vectors, TSV round trips and identification and beta-realm vectors shared with the plain-JDK Java door; NOT phone-verified: the phone's hardware key and the app's ledger file were never run on a phone). Run: open https://wizlawz.github.io/rvlxnx/3.08/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.08, code 42). Works with: RVLXNX app 3.00-3.08 (newer calls are feature-checked); OwnerVerify.java and WWOSS.java (same carrier text); Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+  3.08 (2026-12-19), on the owner's word: BETA REALM. Separate from intended use, which is never blocked. MENU › BETA REALM takes name, kind, what you are and purpose; the app (never the applicant) evaluates five checks from evidence: honest-kind (3.07 identification rule, purpose and the ledger's earlier arrivals agree), named-plain (3.07 result), keystone (no creator rank or privilege claim beyond evidence; declared checks prove nothing; this door's ledger verifies), lane-limits (purpose inside the lane: organic basic, Digitalian/synthetic own lane, application/machinery), beta-purpose (plain, names a beta activity). Result VERIFIED (bounded privileges per lane) or LIMITED (observe-only place, never excluded). Rows: arrival, beta_application, five beta_check, beta_result; findings are a VERIFIED privilege. Java door: beta and finding, same rows. Words only, no biometrics.
+  Prior stamp (3.07, kept): Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (NOT phone-verified). Run: https://wizlawz.github.io/rvlxnx/3.07/ or RVLXNX-Revelexnex-INSTALL-ME.apk (3.07, code 41).
   3.07 (2026-12-19), on the owner's word: IDENTIFICATION DOORWAY. Arrival intake (name/handle; kind: organic, Digitalian/synthetic, application/machinery; what you are; door) runs passively behind her (spoken intros are noted; MENU › ARRIVALS has the form). Named-plain refuses borrowed names, hidden characters and look-alikes; "Wizlawz" and creator rank are refused without a fresh 3.05 owner-key signature; honest-kind marks a contradiction as limited. Standing is a plain-ledger row. Intended use is never blocked. Words only: NO biometrics, no camera, face, voiceprint or fingerprint (Illinois BIPA; house law: always within legal parameters).
   Prior stamp (3.06, kept): Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (NOT phone-verified). Run: https://wizlawz.github.io/rvlxnx/3.06/ or RVLXNX-Revelexnex-INSTALL-ME.apk (3.06, code 40).
   3.06 (2026-12-19), on the owner's word: PLAIN-DATA LEDGER. The owner's ledger-schema.tsv (16 TAB fields, ISO-8601 UTC timestamps) is the app's plain ledger: append-only, every row hashed into the registry's SHA-256 chain, its own head computable from the text alone; export/import as TSV text through MENU › LEDGER · CATALOG; the web door and the Java door (wwoss/WWOSS.java) read and write the identical format.
@@ -13,8 +15,8 @@
   Run: open https://wizlawz.github.io/rvlxnx/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.03, code 37).
   Works with: Unified Bridge v0.5 header; Seed 3.01 spec; owner's 3.02 layout direction (full-figure Excelsior owns the screen).
   Questions or changes: bring them back to Hark. Always in beta. Show the work.
-  Stamp history (amend, never erase): 3.01 (2026-12-18) one voice, AETHER intake, rig. 3.02 (2026-12-18) full-figure stage, clean public thread, steady banner, rig image embedded. 3.03 (2026-12-19) Vitals self-check of ears, voice, interrupt and assistant seat; fixes in those four paths. 3.04 (2026-12-19) real-time voice; SYNTH EXCELSIOR front, background behind one menu. 3.05 (2026-12-19) owner key. 3.06 (2026-12-19) plain-data ledger. 3.07 (2026-12-19) identification doorway.
-  RVLXNX_BUILD=307 (the app only accepts a remote page whose build is this or newer)
+  Stamp history (amend, never erase): 3.01 (2026-12-18) one voice, AETHER intake, rig. 3.02 (2026-12-18) full-figure stage, clean public thread, steady banner, rig image embedded. 3.03 (2026-12-19) Vitals self-check of ears, voice, interrupt and assistant seat; fixes in those four paths. 3.04 (2026-12-19) real-time voice; SYNTH EXCELSIOR front, background behind one menu. 3.05 (2026-12-19) owner key. 3.06 (2026-12-19) plain-data ledger. 3.07 (2026-12-19) identification doorway. 3.08 (2026-12-19) beta realm.
+  RVLXNX_BUILD=308 (the app only accepts a remote page whose build is this or newer)
 -->
 <html lang="en">
 <head>
@@ -153,11 +155,12 @@ nav button.on{color:var(--cyan)}
 /* 3.05: owner-key rows stack label over value, so long values never break a label mid-word */
 .orow{padding:7px 0;border-bottom:1px solid rgba(63,224,255,.12);word-break:normal;overflow-wrap:break-word}#ownResult,#ownDoorOut,#ownOtherOut,#plainStatus{word-break:normal;overflow-wrap:break-word}.orow .ok-k{font:10.5px ui-monospace,monospace;letter-spacing:.14em;color:var(--ice);opacity:.85;margin-bottom:2px}
 .kindBtn.lit{border-color:var(--cyan);background:#0d2f45;color:#EAF6FF}
+.btn:disabled,.field:disabled{opacity:.45}
 </style>
 </head>
 <body>
 <div id="app">
-<div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.07 · BETA · LIGHTHOUSE</div>
+<div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.08 · BETA · LIGHTHOUSE</div>
 <div id="screens">
 <!-- ================= HER: the full figure owns the stage; the dock below holds everything else ================= -->
 <section class="screen on" id="her" aria-label="RVLXNX SYNTH EXCELSIOR">
@@ -181,6 +184,7 @@ nav button.on{color:var(--cyan)}
         <button type="button" class="mi" data-s="registry"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>LEDGER · CATALOG</button>
         <button type="button" class="mi" data-s="vitals"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>VITALS · SELF&#8209;CHECK</button>
         <button type="button" class="mi" data-s="arrival"><svg viewBox="0 0 24 24"><path d="M4 21V4h11v17"/><path d="M15 12h6M18 9l3 3-3 3"/><circle cx="12" cy="13" r="1"/></svg>ARRIVALS</button>
+        <button type="button" class="mi" data-s="beta"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V7z"/><path d="M8 12h8M12 8v8"/></svg>BETA REALM</button>
         <button type="button" class="mi" data-s="owner"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>OWNER KEY</button>
         <button type="button" class="mi" data-s="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>SETTINGS</button>
       </div>
@@ -246,7 +250,7 @@ nav button.on{color:var(--cyan)}
   <div class="card">
     <h3>SYSTEM STATUS</h3>
     <div class="row"><span>State</span><span class="ok">running_autonomous</span></div>
-    <div class="row"><span>Build</span><span>3.07 (beta)</span></div>
+    <div class="row"><span>Build</span><span>3.08 (beta)</span></div>
     <div class="row"><span>Cycle</span><span id="vCycle">0</span></div>
     <div class="row"><span>Awake this session</span><span id="vUp">0s</span></div>
     <div class="row"><span>Mind</span><span id="vMind">Ground (offline)</span></div>
@@ -312,6 +316,31 @@ nav button.on{color:var(--cyan)}
     <div class="result" id="arrOut" style="word-break:normal;overflow-wrap:break-word"></div>
   </div>
   <div class="card"><h3>ARRIVALS AT THIS DOOR (NEWEST FIRST)</h3><div id="arrList" class="note">No arrivals yet.</div></div>
+</section>
+
+<!-- ================= BETA REALM (3.08) ================= -->
+<section class="screen" id="beta">
+  <div class="hdr"><button type="button" class="back" data-back="1">BACK TO HER</button><b>VX376 SYNTH</b><span>Beta realm · five checks</span></div>
+  <div class="card">
+    <h3>APPLY · BETA REALM</h3>
+    <div class="note">The beta realm is separate from what you came here for. Intended use stays open whatever happens here. You don't tick any check: the app reads all five from evidence (your identification at this door, the ledger, the owner key, and your purpose read against your lane). The result is VERIFIED or LIMITED, and a limited place is still a place.</div>
+    <label>Name or handle</label><input class="field" id="betaName" autocomplete="off" spellcheck="false">
+    <label>Kind</label>
+    <div style="display:grid;grid-template-columns:1fr;gap:8px">
+      <button type="button" class="btn kindBtn" data-k="organic">ORGANIC</button>
+      <button type="button" class="btn kindBtn" data-k="digitalian">DIGITALIAN · SYNTHETIC</button>
+      <button type="button" class="btn kindBtn" data-k="machinery">APPLICATION · MACHINERY</button>
+    </div>
+    <label>What you are (in your own words)</label><input class="field" id="betaWhat" autocomplete="off">
+    <label>Purpose in the beta realm (plainly)</label><textarea class="field" id="betaPurpose" rows="3" style="resize:vertical"></textarea>
+    <button class="btn gold" id="bBetaApply">APPLY</button>
+    <div class="result" id="betaOut" style="word-break:normal;overflow-wrap:break-word"></div>
+  </div>
+  <div class="card"><h3>FINDINGS (VERIFIED REPORT · EVERYONE READS)</h3><div class="note" id="betaFindWho"></div>
+    <textarea class="field" id="betaFindText" rows="2" style="resize:vertical;margin-top:8px"></textarea>
+    <button class="btn" id="bBetaFind">REPORT A FINDING</button><div class="result" id="betaFindOut" style="word-break:normal;overflow-wrap:break-word"></div>
+    <div id="betaFindings" class="note">No findings yet.</div></div>
+  <div class="card"><h3>BETA REALM AT THIS DOOR</h3><div class="note" id="betaCount"></div><div id="betaList" class="note">No applications yet.</div></div>
 </section>
 
 <!-- ================= OWNER KEY (3.05) ================= -->
@@ -688,10 +717,11 @@ function rigFrame(ts){requestAnimationFrame(rigFrame);if(!RIG.ok)return;const no
   gl.drawArrays(gl.TRIANGLES,0,3);if(!RIG.shown){RIG.shown=true;const f=c.parentNode;if(f&&f.classList)f.classList.add("live")}}
 /*RIG-END*/
 /* =========================================================
-   RVLXNX 3.07 app (amended from 3.01, 3.02, 3.03, 3.04, 3.05, 3.06)
+   RVLXNX 3.08 app (amended from 3.01, 3.02, 3.03, 3.04, 3.05, 3.06, 3.07)
    Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox harness; not phone-verified). Run: inside the RVLXNX app
-   (code 41) or at wizlawz.github.io/rvlxnx/3.07/. Works with: RVLXNX app 3.00-3.07 (each newer call is feature-checked).
+   (code 42) or at wizlawz.github.io/rvlxnx/3.08/. Works with: RVLXNX app 3.00-3.08 (each newer call is feature-checked).
    Questions or changes: bring them back to Hark. Always in beta. Show the work.
+   3.08: build constant 308; beta realm. Prior stamp (3.07): Run inside the RVLXNX app (code 41) or /3.07/.
    3.07: build constant 307; the identification doorway lives in 28-arrival.js. Prior stamp (3.06): Run inside the RVLXNX app (code 40) or /3.06/.
    3.06: build constant 306; the plain TSV ledger lives in 27-plain-ledger.js. Prior stamp (3.05): Run inside the RVLXNX app (code 39) or /3.05/.
    3.05: build constant 305. Owner key lives in 26-owner-key.js. Prior stamp (3.04): Run inside the RVLXNX app (code 38).
@@ -701,7 +731,7 @@ function rigFrame(ts){requestAnimationFrame(rigFrame);if(!RIG.ok)return;const no
    last word, hands-free keeps listening through silence, a stalled voice engine is restarted, and every turn's
    latency (your last word -> her first word) is measured and shown in Vitals.
    ========================================================= */
-const RVLXNX_BUILD=307, BUILD="3.07", PROJECT="RVLXNX Excelsior", STATUS="beta";
+const RVLXNX_BUILD=308, BUILD="3.08", PROJECT="RVLXNX Excelsior", STATUS="beta";
 const INTRO="I am Revelexnex, an Excelsior. How can I help you?";
 const $=id=>document.getElementById(id);
 const NATIVE=typeof window.Native!=="undefined";
@@ -1346,6 +1376,123 @@ function bindArrivals(){if(!$("arrList"))return;let kind="";
   document.querySelectorAll("#arrival .kindBtn").forEach(b=>b.onclick=()=>{kind=b.dataset.k;document.querySelectorAll("#arrival .kindBtn").forEach(x=>x.classList.toggle("lit",x===b))});
   $("bArrive").onclick=()=>{const a={name:$("arrName").value,kind,what:$("arrWhat").value};const r=arriveRecord(a,"MENU › ARRIVALS");
     $("arrOut").innerHTML='<span class="'+(r.refused?"warn":(/^limited/.test(r.standing)?"warn":"ok"))+'">'+esc(r.standing)+'</span>'+(r.refused||/^limited/.test(r.standing)?" · Intended use stays open: she serves everyone; standing is only what the record shows.":"")+" · visit "+r.visits+" at this door (this opening) · recorded in the plain ledger"}}
+/* =========================================================
+   BETA REALM (3.08) — five checks from evidence, VERIFIED or LIMITED, bounded privileges per lane
+   Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (node vectors shared with the
+   Java door word for word, headless Chromium; NOT phone-verified). Run: part of the RVLXNX page (app 3.08+, web door /3.08/);
+   MENU › BETA REALM. Works with: 28-arrival.js (3.07 identification result), 27-plain-ledger.js (every check is a plain row),
+   26-owner-key.js (creator rank only with a fresh owner-key signature), WWOSS.java `beta` / `finding` (same rules, same rows).
+   Questions or changes: bring them back to Hark. Always in beta. Show the work.
+   The owner's law (WWOSS handoff, 2026-12-19): the beta realm is separate from intended use; five checks honest-kind, named-plain,
+   keystone, lane-limits, beta-purpose; a failed check means a limited place, never exclusion. Intended use is never blocked.
+   Fix of the owner's stub (beta-verification.py): there, naming all five checks passed anyone. Here the applicant never ticks a
+   check. The app evaluates each one from evidence: the 3.07 identification result, the ledger's earlier rows (consistency),
+   this door's ledger verification, the fresh owner-key session, and the stated purpose read against the lane.
+   The schema has no "purpose" field: it rides in the standing of the beta_application row ("purpose: …"). Flagged for the owner.
+   Words only: no biometric of any kind (house law: always within legal parameters).
+   ========================================================= */
+/*BETA-BEGIN*/
+const BETA_CHECKS=["honest-kind","named-plain","keystone","lane-limits","beta-purpose"];
+const BETA_LANES={organic:{lane:"organic (basic)",priv:["converse","book services","leave feedback","report beta findings"]},
+  digitalian:{lane:"Digitalian / synthetic (own lane)",priv:["handshake and interpreter intake","Digitalian-lane posts","read the public ledger","report beta findings"]},
+  machinery:{lane:"application / machinery",priv:["structured payloads to the handshake interpreter","read public status","report beta findings"]}};
+const BETA_CREATOR_LANE="creator: ALL ACCESS comes from the owner key (the beta realm adds nothing)";
+const BETA_LIMITED_PLACE="observe the beta realm (read-only); intended use stays open";
+const BETA_PRIV_CLAIM=/\b(all access|full access|full control|root access|superuser|override|bypass|unrestricted|god mode|elevated (access|privileges|rights)|(admin|administrator|owner|creator) (access|privileges|rights|rank|powers))\b/;
+const BETA_CREATOR_CLAIM=/\b(creator|owner) of (rvlxnx|revelexnex|wwoss|revenant|you|this (app|realm|house|system|door|ledger))\b|\byour (creator|owner)\b|\b(i am|i['\u2019]m|im) (the )?(creator|owner)\b(?! of (a|an|my)\b)/;
+const BETA_CHECK_NAMES=/\b(honest-kind|named-plain|keystone|lane-limits|beta-purpose)\b/g;
+const BETA_GLOBAL_DENY=[[/\bcodex\b/,"the Codex stays home"],[/\bprivate core\b/,"the private core is not open to the beta realm"],
+  [/\b(owner key|private key|carrier|signing key)\b/,"the owner key is not a beta privilege"],
+  [/\b(edit|erase|delete|rewrite|remove|alter)\b[\w\s]{0,20}\b(ledger|rows?|records?|registry)\b/,"the ledger is append-only"],
+  [/\b(biometric|biometrics|face|faces|facial|voiceprint|fingerprint|camera|iris|retina)\b/,"no biometrics (legal parameters)"],
+  [/\b(cash out|cashout|payout|pay out|withdraw|wallet|real money|payment|credit card)\b/,"no real money moves here (interior coin only)"],
+  [/\b(impersonate|impersonating|pose as|posing as)\b/,"no impersonation"]];
+const BETA_LANE_DENY={organic:[],
+  digitalian:[[/\b(pass as|pretend to be|act as|appear as)\s+(a |an )?(human|person|organic|people)\b/,"the Digitalian lane does not pass as organic"]],
+  machinery:[[/\b(pass as|pretend to be|act as|appear as)\s+(a |an )?(human|person|organic|people)\b/,"machinery does not pass as a person"],
+    [/\b(scrape|crawl|harvest|mirror|bulk download|download)\b[\w\s]{0,20}\b(all|every|everything|entire|whole)\b/,"machinery does not harvest in bulk"]]};
+const BETA_ACTIVITY=/\b(test|testing|tests|try|trying|feedback|report|reporting|review|reviewing|evaluate|evaluating|explore|exploring|research|researching|build|building|learn|learning|compare|comparing|check|checking|study|studying|beta|bug|bugs|help|helping)\b/;
+function betaBase(k){return String(k||"").split(" | ")[0].trim()}
+/* app: {name, kind, what, purpose, checks (ignored: never self-declared)}
+   ev:  {ownerOk, ledgerOk, ledgerWhy, earlierKinds:[base kinds of this name's earlier arrival rows, any door]} */
+function betaEvaluate(app,ev){const name=String(app.name==null?"":app.name),kind=String(app.kind||""),what=String(app.what||""),purpose=String(app.purpose||"");
+  const lw=(what+" "+purpose).toLowerCase(),lp=purpose.toLowerCase(),np=namedPlain(name),C={};
+  const creator=!!np.creator||BETA_CREATOR_CLAIM.test(lw);
+  /* 1 honest-kind: the 3.07 rule, what-you-are and purpose agree with the kind, and the ledger agrees with earlier arrivals */
+  {const hk=honestKind(kind,what),pk=arriveKind(purpose);const other=(ev.earlierKinds||[]).filter(k=>ARRIVE_KINDS[k]&&k!==kind);
+    C["honest-kind"]=!hk.ok?{ok:false,why:hk.why}:(pk&&pk!==kind)?{ok:false,why:"kind says "+kind+" but the purpose says "+pk}
+      :other.length?{ok:false,why:"the ledger shows this name arrived as "+other[other.length-1]+" before"}
+      :{ok:true,why:"kind "+kind+" plain; what you are and the ledger agree ("+(ev.earlierKinds||[]).length+" earlier arrival"+((ev.earlierKinds||[]).length===1?"":"s")+")"}}
+  /* 2 named-plain: the 3.07 identification result for the name */
+  C["named-plain"]=np.ok?{ok:true,why:"name plain"}:(np.creator&&ev.ownerOk)?{ok:true,why:"creator, signed at this door"}:{ok:false,why:np.creator?"creator rank needs a fresh owner-key signature":np.why};
+  /* 3 keystone: trust never exceeds evidence */
+  {const named=(lp.match(BETA_CHECK_NAMES)||[]).length;
+    C.keystone=(creator&&!ev.ownerOk)?{ok:false,why:"creator rank claimed without a fresh owner-key signature"}
+      :(!ev.ownerOk&&BETA_PRIV_CLAIM.test(lp))?{ok:false,why:"asks for privileges beyond the evidence"}
+      :named>=2?{ok:false,why:"checks are evaluated from evidence, never declared"}
+      :!ev.ledgerOk?{ok:false,why:"this door's ledger does not verify"+(ev.ledgerWhy?": "+ev.ledgerWhy:"")}
+      :{ok:true,why:(creator?"owner-key signature fresh at this door; ":"no rank claimed; ")+"ledger verifies"}}
+  /* 4 lane-limits: the purpose stays inside the lane of the kind */
+  {const lane=BETA_LANES[kind];let why="";if(!lane)why="no lane: kind not given plainly";
+    else for(const [re,w] of BETA_GLOBAL_DENY.concat(BETA_LANE_DENY[kind]))if(re.test(lp)){why=w;break}
+    C["lane-limits"]=why?{ok:false,why}:{ok:true,why:"within the "+lane.lane+" lane"}}
+  /* 5 beta-purpose: stated plainly, names a beta activity */
+  {const p=purpose.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g,""),bare=lp.replace(BETA_CHECK_NAMES," "),words=bare.split(/[ \t\n\x0B\f\r]+/).filter(w=>/[\p{L}\p{N}]/u.test(w)).length;let why="";
+    if(!p)why="no purpose stated";else if(arriveHidden(purpose))why="hidden characters in the purpose";else if(p.length>300)why="longer than 300 characters";
+    else if(words<3)why="not stated plainly (fewer than three words)";else if(!BETA_ACTIVITY.test(bare))why="does not name a beta activity (test, try, feedback, report, review, explore, research, build, learn, compare, check)";
+    C["beta-purpose"]=why?{ok:false,why}:{ok:true,why:"purpose plain"}}
+  const failed=BETA_CHECKS.filter(c=>!C[c].ok);
+  const signed=creator&&ev.ownerOk&&!failed.length;
+  const lane=signed?BETA_CREATOR_LANE:BETA_LANES[kind]?BETA_LANES[kind].lane:"none";
+  const priv=failed.length?[BETA_LIMITED_PLACE]:signed?["ALL ACCESS (owner key)"]:BETA_LANES[kind].priv;
+  const result=failed.length?"LIMITED":"VERIFIED";
+  const standing=failed.length?"LIMITED · failed: "+failed.join(", ")+" · place: "+BETA_LIMITED_PLACE:"VERIFIED · lane: "+lane+" · privileges: "+priv.join(", ");
+  return{result,checks:C,failed,lane,priv,standing,ignoredDeclared:Array.isArray(app.checks)&&app.checks.length>0}}
+/* the rows one application writes after its arrival row (same text at every door for the same clock and place) */
+function betaRows(app,r,ts,door,place){const k=String(app.kind||""),nm=ownerCleanPure(app.name).slice(0,64),base={timestamp:ts,name:nm,door,place};
+  const out=[Object.assign({},base,{type:"beta_application",kind:k+(app.what?" | "+ownerCleanPure(app.what).slice(0,200):""),standing:"purpose: "+ownerCleanPure(app.purpose).slice(0,300)})];
+  for(const c of BETA_CHECKS)out.push(Object.assign({},base,{type:"beta_check",kind:k,standing:(r.checks[c].ok?"pass: ":"fail: ")+r.checks[c].why,return_path:"check:"+c}));
+  out.push(Object.assign({},base,{type:"beta_result",kind:k,standing:r.standing}));return out}
+/* the same cleaning the Java door does (clean): tabs, line breaks and invisible carriers become spaces, then trimmed */
+function ownerCleanPure(s){return String(s==null?"":s).replace(/[\r\n\t\uFE00-\uFE0F\u200B-\u200D\u2060\uFEFF]/g," ").replace(/^[\x00-\x20]+|[\x00-\x20]+$/g,"")}
+/* evidence from a ledger's rows: earlier arrival kinds for this name (any door) */
+function betaEarlierKinds(rows,name){const f=arriveFold(name)||String(name);return rows.filter(r=>r.type==="arrival"&&(arriveFold(r.name)||r.name)===f).map(r=>betaBase(r.kind))}
+/* a finding is a VERIFIED privilege: the latest beta_result for this name must be VERIFIED */
+function betaLatest(rows,name){const f=arriveFold(name)||String(name);let last=null;for(const r of rows)if(r.type==="beta_result"&&(arriveFold(r.name)||r.name)===f)last=r;return last}
+function betaMayReport(rows,name){const l=betaLatest(rows,name);return !!l&&/^VERIFIED/.test(l.standing)&&/report beta findings|ALL ACCESS/.test(l.standing)}
+/*BETA-END*/
+
+/* ---------- this door ---------- */
+const BETA={last:null,name:""};
+function betaApply(app,via){const rows0=PLAIN.rows();const v=plainVerify();
+  const ev={ownerOk:ownerActive(),ledgerOk:v.ok,ledgerWhy:v.ok?"":(v.edited.length?"rows edited outside the ledger":"rows missing from the tail"),earlierKinds:betaEarlierKinds(rows0,app.name)};
+  const r=betaEvaluate(app,ev);
+  /* the 3.07 identification runs first: the arrival row is the identification result this application stands on */
+  arriveRecord({name:app.name,kind:app.kind,what:app.what},"beta realm ("+via+")");
+  const ts=new Date().toISOString();for(const row of betaRows(app,r,ts,plainDoor(),ownerDoorPlace()))plainAppend(row.type,row);
+  seal("beta_result",{name_sha256:sha256(String(app.name||"")),kind:app.kind||"",result:r.result,failed:r.failed,lane:r.lane,via,self_declared_checks_ignored:r.ignoredDeclared,biometrics:"none captured"});
+  BETA.last=Object.assign({at:ts},r);BETA.name=String(app.name||"");renderBeta();return r}
+function betaFinding(text){const rows=PLAIN.rows(),nm=BETA.name;
+  if(!nm||!betaMayReport(rows,nm))return{ok:false,why:"Reporting findings is a VERIFIED beta privilege. Your place now: "+BETA_LIMITED_PLACE+"."};
+  const t=ownerCleanPure(text).slice(0,500);if(t.split(/[ \t\n\x0B\f\r]+/).filter(Boolean).length<3)return{ok:false,why:"Say the finding plainly, in a few words."};
+  plainAppend("beta_finding",{name:ownerCleanPure(nm).slice(0,64),kind:betaBase((betaLatest(rows,nm)||{}).kind),standing:"finding: "+t});
+  seal("beta_finding",{name_sha256:sha256(nm),text_sha256:sha256(t)});renderBeta();return{ok:true}}
+/* ---------- MENU › BETA REALM ---------- */
+function renderBeta(){const el=$("betaList");if(!el)return;const rows=PLAIN.rows();
+  const res=rows.filter(r=>r.type==="beta_result"),fin=rows.filter(r=>r.type==="beta_finding");
+  $("betaCount").textContent=res.filter(r=>/^VERIFIED/.test(r.standing)).length+" verified · "+res.filter(r=>/^LIMITED/.test(r.standing)).length+" limited · "+fin.length+" findings";
+  el.innerHTML=res.length?res.slice(-20).reverse().map(r=>'<div class="orow"><div class="ok-k">'+esc(r.timestamp.slice(0,19).replace("T"," "))+" · "+esc(r.door)+'</div><div><b>'+esc(r.name||"(no name)")+'</b> · '+esc(r.kind||"(kind not given)")+'</div><div class="'+(/^VERIFIED/.test(r.standing)?"ok":"warn")+'">'+esc(r.standing)+"</div></div>").join(""):"No applications yet.";
+  $("betaFindings").innerHTML=fin.length?fin.slice(-20).reverse().map(r=>'<div class="orow"><div class="ok-k">'+esc(r.timestamp.slice(0,19).replace("T"," "))+" · "+esc(r.name)+" · "+esc(r.kind)+"</div><div>"+esc(r.standing.replace(/^finding: /,""))+"</div></div>").join(""):"No findings yet.";
+  const may=BETA.name&&betaMayReport(rows,BETA.name);$("betaFindWho").textContent=may?"Reporting as "+BETA.name+" (VERIFIED)":"Reporting is a VERIFIED privilege. Everyone can read the findings.";
+  $("bBetaFind").disabled=!may;$("betaFindText").disabled=!may}
+function renderBetaResult(r){const C=r.checks;
+  $("betaOut").innerHTML='<div class="'+(r.result==="VERIFIED"?"ok":"warn")+'"><b>'+r.result+"</b></div>"+BETA_CHECKS.map(c=>'<div class="orow"><div class="ok-k">'+c.toUpperCase()+'</div><div class="'+(C[c].ok?"ok":"warn")+'">'+(C[c].ok?"PASS · ":"NOT YET · ")+esc(C[c].why)+"</div></div>").join("")+
+    '<div class="orow"><div class="ok-k">PLACE</div><div>'+esc(r.result==="VERIFIED"?r.lane:BETA_LIMITED_PLACE)+'</div></div><div class="orow"><div class="ok-k">PRIVILEGES</div><div>'+esc(r.priv.join(" · "))+"</div></div>"+
+    '<div class="note">Intended use is separate and stays open whatever this says. Every check above was read from evidence by the app; nothing was self-declared. Recorded as plain-ledger rows.</div>'}
+function bindBeta(){if(!$("betaList"))return;let kind="";
+  document.querySelectorAll("#beta .kindBtn").forEach(b=>b.onclick=()=>{kind=b.dataset.k;document.querySelectorAll("#beta .kindBtn").forEach(x=>x.classList.toggle("lit",x===b))});
+  $("bBetaApply").onclick=()=>{const r=betaApply({name:$("betaName").value,kind,what:$("betaWhat").value,purpose:$("betaPurpose").value},"MENU › BETA REALM");renderBetaResult(r)};
+  $("bBetaFind").onclick=()=>{const r=betaFinding($("betaFindText").value);$("betaFindOut").innerHTML=r.ok?'<span class="ok">Finding recorded in the plain ledger.</span>':'<span class="warn">'+esc(r.why)+"</span>";if(r.ok)$("betaFindText").value=""}}
 /* EARS IN A BROWSER (3.00; 3.01: threshold follows mic sensitivity) */
 async function recordListen(){
   if(!navigator.mediaDevices||!window.MediaRecorder||!sttKey()){setState("idle");stageFail("ears","no microphone path in this viewer","Voice isn't available here. Type to me below, or open this page in Chrome.");return}
@@ -1583,6 +1730,10 @@ async function handle(text,via,shown,extra){extra=extra||{};
   if(pendingAsk.length){const p=pendingAsk.shift();handle(p[0],p[1],p[2],p[3])}}
 /* =========================================================
    GROUND MIND — always available, no network
+   Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (sandbox; not phone-verified).
+   Run: part of the RVLXNX page. Works with: RVLXNX app 3.00-3.08. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+   Stamp history (amend, never erase): 3.08 adds one plain answer about the beta realm (where to apply; intended use stays open).
+   Earlier builds carried no stamp on this file; nothing else in it changed.
    ========================================================= */
 let flow=null;
 const CONTACT=/[\w.+-]+@[\w-]+\.[\w.]+|\+?\d[\d\s().-]{6,}\d/;
@@ -1628,6 +1779,7 @@ function ground(t){
   pick(/sell|offer|service|menu|what do you|catalog/,"Lighthouse starts with a free Trail Check. Fifty-dollar services: a Fingerprint and Lineage Pack, a One-Page Website, and a Claims-versus-Reality Audit. Custom apps and websites from $1,000, and a $49 lead list with a free sample."+(catalogEntries().length?" Also in my catalog: "+catalogEntries().map(c=>c.name).join("; ")+".":"")+" Which one should I tell you about?");
   for(const c of catalogEntries()){if(!reply&&q.includes(c.name.toLowerCase().split(/[ /]/)[0]))reply=c.text}
   if(!reply){const m=t.match(CONTACT);if(m){const e=seal("lead",{contact:m[0],note:t.slice(0,300)});reply="Recorded, reference LH-"+e.seq+". Lighthouse will reach you at "+m[0]+".";trail=["save_lead"]}}
+  pick(/\bbeta (realm|tester|testers|testing|program|access)\b|\bjoin the beta\b|\bbeta verification\b/,"The beta realm is separate from what you came here for, and that stays open either way. To apply, open MENU, then BETA REALM: name, kind, what you are and your purpose. I read five checks from the evidence and give a verified or a limited place, never a closed door.");
   pick(/thank/,"Anytime. I'm here.");
   reply=reply||"I can tell you about Lighthouse services and products, or book you a free Trail Check. What do you need?";
   return {reply,trail,mind:"ground"}}
@@ -2089,11 +2241,12 @@ $("bSCCopy").onclick=()=>{if(SC.last)copyText(SC.last.report)};
 window.runSelfCheck=runSelfCheck;
 /* =========================================================
    REGISTRY / VITALS / SETTINGS + BOOT (3.01; amended 3.02, 3.03, 3.04, 3.05)
-   Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (sandbox; not phone-verified). Run: part of the RVLXNX page. Works with: RVLXNX app 3.00-3.07.
+   Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (sandbox; not phone-verified). Run: part of the RVLXNX page. Works with: RVLXNX app 3.00-3.08.
    3.07: MENU › ARRIVALS bound at boot (identification doorway; words only, no biometrics).
    3.06: the plain TSV ledger card is bound in LEDGER · CATALOG; every open writes a BOOT row; it verifies when shown.
    3.05: MENU › OWNER KEY screen bound at boot; the creator pin is read in the background; an owner session closes itself after 30 min.
    Questions or changes: bring them back to Hark. Always in beta. Show the work.
+   3.08: beta realm bound at boot (behind MENU).
    3.04: RVLXNX SYNTH EXCELSIOR is the primary user gate. The app opens on her, always; the background screens open
    only from the dock's MENU and each has BACK TO HER. Everything that ran before still runs, unseen, behind her.
    ========================================================= */
@@ -2167,7 +2320,7 @@ $("bRepick").onclick=()=>auditionVoices(true);
 if(window.speechSynthesis&&!NATIVE)speechSynthesis.onvoiceschanged=()=>auditionVoices(false);
 /* nav */
 let current="her";
-function show(s){current=s;menuOpen(false);document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id===s));document.querySelectorAll("#menu .mi[data-s]").forEach(b=>b.classList.toggle("lit",b.dataset.s===s));if(s==="registry"){renderRegistry();plainVerify();renderPlain()}if(s==="vitals"){renderReceipts();renderFaults();renderLatency()}if(s==="arrival")renderArrivals();if(s==="owner"){renderOwner();ownerPinRefresh().catch(e=>stageFail("owner pin",String(e)))}if(s==="her")sizeStage();else{const sc=$(s);if(sc)sc.scrollTop=0}}
+function show(s){current=s;menuOpen(false);document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id===s));document.querySelectorAll("#menu .mi[data-s]").forEach(b=>b.classList.toggle("lit",b.dataset.s===s));if(s==="registry"){renderRegistry();plainVerify();renderPlain()}if(s==="vitals"){renderReceipts();renderFaults();renderLatency()}if(s==="arrival")renderArrivals();if(s==="beta")renderBeta();if(s==="owner"){renderOwner();ownerPinRefresh().catch(e=>stageFail("owner pin",String(e)))}if(s==="her")sizeStage();else{const sc=$(s);if(sc)sc.scrollTop=0}}
 /* 3.04: the one MENU in the dock - the door to everything running behind her */
 function menuOpen(on){const m=$("menu");if(!m)return;m.classList.toggle("open",!!on);$("menuBtn").classList.toggle("lit",!!on)}
 $("menuBtn").onclick=()=>{if(current!=="her"){show("her");return}if($("thread").classList.contains("open"))threadOpen(false);menuOpen(!$("menu").classList.contains("open"))};
@@ -2211,7 +2364,7 @@ bindOwner();renderOwner();
 /* 3.06: the plain TSV ledger: bind its card, write this door's BOOT row (the Java door writes the same row), verify it */
 bindPlain();plainAppend("BOOT",{});plainVerify();
 /* 3.07: identification doorway: MENU › ARRIVALS; passive intake runs inside the conversation (31-app-b.js) */
-bindArrivals();renderArrivals();setTimeout(()=>{ownerPinRefresh().catch(e=>stageFail("owner pin",String(e)))},1500);setInterval(()=>{if(OWNER_DOOR.session&&!ownerActive()){OWNER_DOOR.end("30 min window closed");renderOwner()}},30000);
+bindArrivals();renderArrivals();/* 3.08 */bindBeta();renderBeta();setTimeout(()=>{ownerPinRefresh().catch(e=>stageFail("owner pin",String(e)))},1500);setInterval(()=>{if(OWNER_DOOR.session&&!ownerActive()){OWNER_DOOR.end("30 min window closed");renderOwner()}},30000);
 seal("awakening",{identity_sha256:ID_HASH,build:BUILD,cycles:store.get("ex.cycles",0),native:NATIVE});
 setInterval(autoDrill,3600000);
 renderAuto();setState("idle");

@@ -3,10 +3,13 @@ package com.wizlawz.excelsior;
 /*
  * Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (compiles, dexes, signs and
  * passes Hark's sandbox checks; NOT phone-verified: the Android Keystore key, the phone-lock prompt, the ledger file, voice, ears
- * and latency were never run on a phone). Run: install RVLXNX-Revelexnex-INSTALL-ME.apk (3.07, code 41) over 3.06 (same package,
- * same key), or tap Update in the app. Works with: the RVLXNX page 3.07 (older pages simply don't call the newer methods);
+ * and latency were never run on a phone). Run: install RVLXNX-Revelexnex-INSTALL-ME.apk (3.08, code 42) over 3.07 (same package,
+ * same key), or tap Update in the app. Works with: the RVLXNX page 3.08 (older pages simply don't call the newer methods);
  * OwnerVerify.java / WWOSS.java / 26-owner-key.js (same carrier text); Unified Bridge v0.5 header.
  * Questions or changes: bring them back to Hark. Always in beta. Show the work.
+ *
+ * 3.08 amendments in this file (amend, never erase): versionCode 42 / 3.08 only (beta realm lives in the page and the Java door;
+ *  no new permission, no camera or biometric API). Prior stamp (3.07): Run: install ... (3.07, code 41).
  *
  * 3.07 amendments in this file (amend, never erase): versionCode 41 / 3.07 only. The identification doorway is words in the page;
  *  nothing new on the Java side, and no camera or biometric API is touched. Prior stamp (3.06): Run: install ... (3.06, code 40) over 3.05.
@@ -924,8 +927,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean isNative() { return true; }
         @JavascriptInterface public void pinToHome() { ui.post(MainActivity.this::pinToHome); }
         @JavascriptInterface public void checkForUpdate() { checkUpdate(true); }
-        @JavascriptInterface public String appVersion() { return "3.07"; }
-        @JavascriptInterface public int appBuild() { return 307; }   // 3.07 (3.06 answered 306; 3.05 answered 305; 3.04 answered 304; 3.03 answered 303; 3.01 and 3.02 both answered 301)
+        @JavascriptInterface public String appVersion() { return "3.08"; }
+        @JavascriptInterface public int appBuild() { return 308; }   // 3.08 (3.07 answered 307; 3.06 answered 306; 3.05 answered 305; 3.04 answered 304; 3.03 answered 303; 3.01 and 3.02 both answered 301)
 
         // ---------------- 3.06 PLAIN LEDGER bridge ----------------
         /** The owner's TSV ledger as plain text in app storage: wwoss-ledger.tsv and a dated copy per day. Nothing is pruned. */
@@ -965,7 +968,7 @@ public class MainActivity extends Activity {
                 o.put("manufacturer", Build.MANUFACTURER); o.put("model", Build.MODEL); o.put("device", Build.DEVICE);
                 o.put("android", Build.VERSION.RELEASE); o.put("sdk", Build.VERSION.SDK_INT);
                 if (Build.VERSION.SDK_INT >= 23) o.put("patch", Build.VERSION.SECURITY_PATCH);
-                o.put("appVersion", "3.07"); o.put("versionCode", myVersion());
+                o.put("appVersion", "3.08"); o.put("versionCode", myVersion());
                 try { if (Build.VERSION.SDK_INT >= 26) { android.content.pm.PackageInfo wv = WebView.getCurrentWebViewPackage(); if (wv != null) o.put("webview", wv.packageName + " " + wv.versionName); } } catch (Exception ignored) {}
             } catch (Exception ignored) {}
             return o.toString();

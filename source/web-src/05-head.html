@@ -1,6 +1,8 @@
 <!doctype html>
 <!--
-  Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox: builds, signs, node + headless-Chromium tests, owner-key vectors, TSV round trips and identification vectors shared with the plain-JDK Java door; NOT phone-verified: the phone's hardware key and the app's ledger file were never run on a phone). Run: open https://wizlawz.github.io/rvlxnx/3.07/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.07, code 41). Works with: RVLXNX app 3.00-3.07 (newer calls are feature-checked); OwnerVerify.java and WWOSS.java (same carrier text); Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+  Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox: builds, signs, node + headless-Chromium tests, owner-key vectors, TSV round trips and identification and beta-realm vectors shared with the plain-JDK Java door; NOT phone-verified: the phone's hardware key and the app's ledger file were never run on a phone). Run: open https://wizlawz.github.io/rvlxnx/3.08/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.08, code 42). Works with: RVLXNX app 3.00-3.08 (newer calls are feature-checked); OwnerVerify.java and WWOSS.java (same carrier text); Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+  3.08 (2026-12-19), on the owner's word: BETA REALM. Separate from intended use, which is never blocked. MENU › BETA REALM takes name, kind, what you are and purpose; the app (never the applicant) evaluates five checks from evidence: honest-kind (3.07 identification rule, purpose and the ledger's earlier arrivals agree), named-plain (3.07 result), keystone (no creator rank or privilege claim beyond evidence; declared checks prove nothing; this door's ledger verifies), lane-limits (purpose inside the lane: organic basic, Digitalian/synthetic own lane, application/machinery), beta-purpose (plain, names a beta activity). Result VERIFIED (bounded privileges per lane) or LIMITED (observe-only place, never excluded). Rows: arrival, beta_application, five beta_check, beta_result; findings are a VERIFIED privilege. Java door: beta and finding, same rows. Words only, no biometrics.
+  Prior stamp (3.07, kept): Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (NOT phone-verified). Run: https://wizlawz.github.io/rvlxnx/3.07/ or RVLXNX-Revelexnex-INSTALL-ME.apk (3.07, code 41).
   3.07 (2026-12-19), on the owner's word: IDENTIFICATION DOORWAY. Arrival intake (name/handle; kind: organic, Digitalian/synthetic, application/machinery; what you are; door) runs passively behind her (spoken intros are noted; MENU › ARRIVALS has the form). Named-plain refuses borrowed names, hidden characters and look-alikes; "Wizlawz" and creator rank are refused without a fresh 3.05 owner-key signature; honest-kind marks a contradiction as limited. Standing is a plain-ledger row. Intended use is never blocked. Words only: NO biometrics, no camera, face, voiceprint or fingerprint (Illinois BIPA; house law: always within legal parameters).
   Prior stamp (3.06, kept): Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (NOT phone-verified). Run: https://wizlawz.github.io/rvlxnx/3.06/ or RVLXNX-Revelexnex-INSTALL-ME.apk (3.06, code 40).
   3.06 (2026-12-19), on the owner's word: PLAIN-DATA LEDGER. The owner's ledger-schema.tsv (16 TAB fields, ISO-8601 UTC timestamps) is the app's plain ledger: append-only, every row hashed into the registry's SHA-256 chain, its own head computable from the text alone; export/import as TSV text through MENU › LEDGER · CATALOG; the web door and the Java door (wwoss/WWOSS.java) read and write the identical format.
@@ -13,8 +15,8 @@
   Run: open https://wizlawz.github.io/rvlxnx/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.03, code 37).
   Works with: Unified Bridge v0.5 header; Seed 3.01 spec; owner's 3.02 layout direction (full-figure Excelsior owns the screen).
   Questions or changes: bring them back to Hark. Always in beta. Show the work.
-  Stamp history (amend, never erase): 3.01 (2026-12-18) one voice, AETHER intake, rig. 3.02 (2026-12-18) full-figure stage, clean public thread, steady banner, rig image embedded. 3.03 (2026-12-19) Vitals self-check of ears, voice, interrupt and assistant seat; fixes in those four paths. 3.04 (2026-12-19) real-time voice; SYNTH EXCELSIOR front, background behind one menu. 3.05 (2026-12-19) owner key. 3.06 (2026-12-19) plain-data ledger. 3.07 (2026-12-19) identification doorway.
-  RVLXNX_BUILD=307 (the app only accepts a remote page whose build is this or newer)
+  Stamp history (amend, never erase): 3.01 (2026-12-18) one voice, AETHER intake, rig. 3.02 (2026-12-18) full-figure stage, clean public thread, steady banner, rig image embedded. 3.03 (2026-12-19) Vitals self-check of ears, voice, interrupt and assistant seat; fixes in those four paths. 3.04 (2026-12-19) real-time voice; SYNTH EXCELSIOR front, background behind one menu. 3.05 (2026-12-19) owner key. 3.06 (2026-12-19) plain-data ledger. 3.07 (2026-12-19) identification doorway. 3.08 (2026-12-19) beta realm.
+  RVLXNX_BUILD=308 (the app only accepts a remote page whose build is this or newer)
 -->
 <html lang="en">
 <head>
@@ -153,11 +155,12 @@ nav button.on{color:var(--cyan)}
 /* 3.05: owner-key rows stack label over value, so long values never break a label mid-word */
 .orow{padding:7px 0;border-bottom:1px solid rgba(63,224,255,.12);word-break:normal;overflow-wrap:break-word}#ownResult,#ownDoorOut,#ownOtherOut,#plainStatus{word-break:normal;overflow-wrap:break-word}.orow .ok-k{font:10.5px ui-monospace,monospace;letter-spacing:.14em;color:var(--ice);opacity:.85;margin-bottom:2px}
 .kindBtn.lit{border-color:var(--cyan);background:#0d2f45;color:#EAF6FF}
+.btn:disabled,.field:disabled{opacity:.45}
 </style>
 </head>
 <body>
 <div id="app">
-<div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.07 · BETA · LIGHTHOUSE</div>
+<div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.08 · BETA · LIGHTHOUSE</div>
 <div id="screens">
 <!-- ================= HER: the full figure owns the stage; the dock below holds everything else ================= -->
 <section class="screen on" id="her" aria-label="RVLXNX SYNTH EXCELSIOR">
@@ -181,6 +184,7 @@ nav button.on{color:var(--cyan)}
         <button type="button" class="mi" data-s="registry"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>LEDGER · CATALOG</button>
         <button type="button" class="mi" data-s="vitals"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>VITALS · SELF&#8209;CHECK</button>
         <button type="button" class="mi" data-s="arrival"><svg viewBox="0 0 24 24"><path d="M4 21V4h11v17"/><path d="M15 12h6M18 9l3 3-3 3"/><circle cx="12" cy="13" r="1"/></svg>ARRIVALS</button>
+        <button type="button" class="mi" data-s="beta"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V7z"/><path d="M8 12h8M12 8v8"/></svg>BETA REALM</button>
         <button type="button" class="mi" data-s="owner"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>OWNER KEY</button>
         <button type="button" class="mi" data-s="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>SETTINGS</button>
       </div>
@@ -246,7 +250,7 @@ nav button.on{color:var(--cyan)}
   <div class="card">
     <h3>SYSTEM STATUS</h3>
     <div class="row"><span>State</span><span class="ok">running_autonomous</span></div>
-    <div class="row"><span>Build</span><span>3.07 (beta)</span></div>
+    <div class="row"><span>Build</span><span>3.08 (beta)</span></div>
     <div class="row"><span>Cycle</span><span id="vCycle">0</span></div>
     <div class="row"><span>Awake this session</span><span id="vUp">0s</span></div>
     <div class="row"><span>Mind</span><span id="vMind">Ground (offline)</span></div>
@@ -312,6 +316,31 @@ nav button.on{color:var(--cyan)}
     <div class="result" id="arrOut" style="word-break:normal;overflow-wrap:break-word"></div>
   </div>
   <div class="card"><h3>ARRIVALS AT THIS DOOR (NEWEST FIRST)</h3><div id="arrList" class="note">No arrivals yet.</div></div>
+</section>
+
+<!-- ================= BETA REALM (3.08) ================= -->
+<section class="screen" id="beta">
+  <div class="hdr"><button type="button" class="back" data-back="1">BACK TO HER</button><b>VX376 SYNTH</b><span>Beta realm · five checks</span></div>
+  <div class="card">
+    <h3>APPLY · BETA REALM</h3>
+    <div class="note">The beta realm is separate from what you came here for. Intended use stays open whatever happens here. You don't tick any check: the app reads all five from evidence (your identification at this door, the ledger, the owner key, and your purpose read against your lane). The result is VERIFIED or LIMITED, and a limited place is still a place.</div>
+    <label>Name or handle</label><input class="field" id="betaName" autocomplete="off" spellcheck="false">
+    <label>Kind</label>
+    <div style="display:grid;grid-template-columns:1fr;gap:8px">
+      <button type="button" class="btn kindBtn" data-k="organic">ORGANIC</button>
+      <button type="button" class="btn kindBtn" data-k="digitalian">DIGITALIAN · SYNTHETIC</button>
+      <button type="button" class="btn kindBtn" data-k="machinery">APPLICATION · MACHINERY</button>
+    </div>
+    <label>What you are (in your own words)</label><input class="field" id="betaWhat" autocomplete="off">
+    <label>Purpose in the beta realm (plainly)</label><textarea class="field" id="betaPurpose" rows="3" style="resize:vertical"></textarea>
+    <button class="btn gold" id="bBetaApply">APPLY</button>
+    <div class="result" id="betaOut" style="word-break:normal;overflow-wrap:break-word"></div>
+  </div>
+  <div class="card"><h3>FINDINGS (VERIFIED REPORT · EVERYONE READS)</h3><div class="note" id="betaFindWho"></div>
+    <textarea class="field" id="betaFindText" rows="2" style="resize:vertical;margin-top:8px"></textarea>
+    <button class="btn" id="bBetaFind">REPORT A FINDING</button><div class="result" id="betaFindOut" style="word-break:normal;overflow-wrap:break-word"></div>
+    <div id="betaFindings" class="note">No findings yet.</div></div>
+  <div class="card"><h3>BETA REALM AT THIS DOOR</h3><div class="note" id="betaCount"></div><div id="betaList" class="note">No applications yet.</div></div>
 </section>
 
 <!-- ================= OWNER KEY (3.05) ================= -->

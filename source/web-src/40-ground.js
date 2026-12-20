@@ -1,5 +1,9 @@
 /* =========================================================
    GROUND MIND — always available, no network
+   Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (sandbox; not phone-verified).
+   Run: part of the RVLXNX page. Works with: RVLXNX app 3.00-3.08. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+   Stamp history (amend, never erase): 3.08 adds one plain answer about the beta realm (where to apply; intended use stays open).
+   Earlier builds carried no stamp on this file; nothing else in it changed.
    ========================================================= */
 let flow=null;
 const CONTACT=/[\w.+-]+@[\w-]+\.[\w.]+|\+?\d[\d\s().-]{6,}\d/;
@@ -45,6 +49,7 @@ function ground(t){
   pick(/sell|offer|service|menu|what do you|catalog/,"Lighthouse starts with a free Trail Check. Fifty-dollar services: a Fingerprint and Lineage Pack, a One-Page Website, and a Claims-versus-Reality Audit. Custom apps and websites from $1,000, and a $49 lead list with a free sample."+(catalogEntries().length?" Also in my catalog: "+catalogEntries().map(c=>c.name).join("; ")+".":"")+" Which one should I tell you about?");
   for(const c of catalogEntries()){if(!reply&&q.includes(c.name.toLowerCase().split(/[ /]/)[0]))reply=c.text}
   if(!reply){const m=t.match(CONTACT);if(m){const e=seal("lead",{contact:m[0],note:t.slice(0,300)});reply="Recorded, reference LH-"+e.seq+". Lighthouse will reach you at "+m[0]+".";trail=["save_lead"]}}
+  pick(/\bbeta (realm|tester|testers|testing|program|access)\b|\bjoin the beta\b|\bbeta verification\b/,"The beta realm is separate from what you came here for, and that stays open either way. To apply, open MENU, then BETA REALM: name, kind, what you are and your purpose. I read five checks from the evidence and give a verified or a limited place, never a closed door.");
   pick(/thank/,"Anytime. I'm here.");
   reply=reply||"I can tell you about Lighthouse services and products, or book you a free Trail Check. What do you need?";
   return {reply,trail,mind:"ground"}}

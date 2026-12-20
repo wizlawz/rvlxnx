@@ -1,0 +1,51 @@
+PASS BETA REALM sits in the one MENU (not in the dock)
+PASS clean organic tester: VERIFIED with five PASS lines read from evidence, lane organic (basic)  — VERIFIED
+HONEST-KIND
+PASS · kind organic plain; what you are and the ledger agree (0 earlier arrivals)
+NAMED-PLAIN
+PASS 
+PASS rows: arrival (3.07 identification) then beta_application, five beta_check, beta_result  — arrival,beta_application,beta_check,beta_check,beta_check,beta_check,beta_check,beta_result
+PASS purpose rides in the application row's standing; every row 16 fields; sealed; ledger verifies
+PASS VERIFIED privilege: reporting a finding writes a beta_finding row and shows in the list
+PASS owner stub gap fixed: typing the five check names gets LIMITED (keystone: never declared; beta-purpose)  — LIMITED
+HONEST-KIND
+PASS · kind organic plain; what you are and the ledger agree (0 earlier arrivals)
+NAMED-PLAIN
+PASS · name plain
+KEYSTONE
+NOT YET · checks ar
+PASS LIMITED place: findings are read-only for this applicant (button disabled, refusal says the place)
+PASS machinery bulk harvest: LIMITED on lane-limits  — LIMITED
+HONEST-KIND
+PASS · kind machinery plain; what you are and the ledger agree (0 earlier arrivals)
+NAMED-PLAIN
+PASS
+PASS 'Wizlawz' without a fresh owner-key signature: LIMITED (named-plain, keystone), never excluded  — LIMITED
+HONEST-KIND
+PASS · kind organic plain; what you are and the ledger agree (0 earlier arrivals)
+NAMED-PLAIN
+NOT YE
+PASS BACK TO HER: the front is her alone again (only #her on, menu closed)
+PASS intended use after LIMITED results: her answer comes as before  — LINE; EMERGENT PRINCIPAL EXTRACTION / ACTION. Which one should I tell you about?
+PASS and a booking still starts  — art of the Unified Bridge.  What name should I put it under?
+PASS ground answer about the beta realm points to MENU and says intended use stays open  —  are and your purpose. I read five checks from the evidence and give a verified or a limited place, never a closed door.
+PASS a ledger edited outside the ledger fails keystone (this door's ledger does not verify)  — LIMITED
+HONEST-KIND
+PASS · kind organic plain; what you are and the ledger agree (0 earlier arrivals)
+NAMED-PLAIN
+PASS · name plain
+KEYSTONE
+NOT YET · this door
+PASS Java door reads the page's ledger: Arrow arrived as organic at the web door, so digitalian now fails honest-kind there too  — LIMITED · failed: honest-kind · place: observe the beta realm (read-only); intended use stays open
+PASS the Java door's beta rows import into the page (8 rows, append-only) and its VERIFIED result shows here  — {'added': 8, 'skipped': 0, 'rejected': [], 'head': 'da4c56856921b249a799091bb96b04029b84f572c23bca88e4ce4ca85dc83ee6', 'n': 51}
+PASS with a fresh owner-key signature at this door, the creator stands VERIFIED with the creator lane (beta realm adds nothing)  — VERIFIED
+HONEST-KIND
+PASS · kind organic plain; what you are and the ledger agree (1 earlier arrival)
+NAMED-PLAIN
+PASS · creator, signed at this door
+KEYSTONE
+P
+PASS NO camera or video requested during the whole run  — []
+PASS no page errors  — []
+
+19 passed, 0 failed

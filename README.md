@@ -1,7 +1,16 @@
-# RVLXNX — Revelexnex · build 3.07
+# RVLXNX — Revelexnex · build 3.08
 
-> Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested, and published here (Deployed to this repo and Pages); **not phone-verified**. Run: install `RVLXNX-Revelexnex-INSTALL-ME.apk` (3.07, code 41) over 3.06 (same package, same key), or tap Update in the app. Web door: https://wizlawz.github.io/rvlxnx/3.07/ (3.05 and 3.06 stay at /3.05/ and /3.06/). Java door: `wwoss/WWOSS.java`. Works with: RVLXNX page 3.07; apps 3.00–3.06 load it and skip the methods they lack; Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
-> Stamp history (amend, never erase): 3.01 (2026-12-18), 3.02 (2026-12-18), 3.03 (2026-12-19), 3.04 (2026-12-19), 3.05 (2026-12-19), 3.06 (2026-12-19), 3.07 (2026-12-19). The 3.06, 3.05, 3.04, 3.03, 3.02 and 3.01 text is kept in full below. Prior headlines: "build 3.06", "build 3.05", "build 3.04".
+> Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested, and published here (Deployed to this repo and Pages); **not phone-verified**. Run: install `RVLXNX-Revelexnex-INSTALL-ME.apk` (3.08, code 42) over 3.07 (same package, same key), or tap Update in the app. Web door: https://wizlawz.github.io/rvlxnx/3.08/ (3.05–3.07 stay at their own folders). Java door: `wwoss/WWOSS.java`. Works with: RVLXNX page 3.08; apps 3.00–3.07 load it and skip the methods they lack; Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+> Stamp history (amend, never erase): 3.01 (2026-12-18), 3.02 (2026-12-18), 3.03 (2026-12-19), 3.04 (2026-12-19), 3.05 (2026-12-19), 3.06 (2026-12-19), 3.07 (2026-12-19), 3.08 (2026-12-19). The 3.07, 3.06, 3.05, 3.04, 3.03, 3.02 and 3.01 text is kept in full below. Prior headlines: "build 3.07", "build 3.06", "build 3.05", "build 3.04".
+
+## What changed in 3.08: BETA REALM
+
+**Not proven here, gaps first.** Not run on a phone. The schema has no "purpose" field, so it rides in the `beta_application` row's standing until the owner rules. The checks read words and the ledger, not intent: a purpose phrased to slip past the lane rules would pass, and a plain one that uses a refused word is marked LIMITED (intended use stays open; re-apply). Of the lane privileges, the app enforces reporting findings; the others are recorded on the result, not yet gates. The Java door checks its ledger's form, while the page also checks every row against its seal. Receipts: `tests/3.08/RESULTS.md` (387/387).
+
+- MENU › BETA REALM: name, kind, what you are, purpose. The app evaluates five checks from evidence: honest-kind, named-plain, keystone, lane-limits and beta-purpose. Nothing is ticked by the applicant. The owner stub's gap (naming all five passed) is fixed: declared checks are never read, and naming them fails keystone.
+- VERIFIED gives the lane's bounded privileges: organic (basic), Digitalian / synthetic (own lane), or application / machinery. LIMITED gives "observe the beta realm (read-only); intended use stays open", never exclusion. Reporting a finding is a VERIFIED privilege.
+- Rows: the 3.07 `arrival`, `beta_application`, five `beta_check`, `beta_result`; findings are `beta_finding`. Java door: `beta` and `finding`, byte-identical rows on 23 applications.
+- Intended use is never blocked: no beta gate on the conversation or bookings. Words only, no biometrics, no new permission.
 
 ## What changed in 3.07: IDENTIFICATION DOORWAY
 
