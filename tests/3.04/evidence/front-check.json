@@ -1,0 +1,212 @@
+[
+ {
+  "check": "on open the screen is her (only #her is on)",
+  "pass": true,
+  "info": [
+   "her"
+  ]
+ },
+ {
+  "check": "her section is labelled RVLXNX SYNTH EXCELSIOR",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "no bottom nav bar on the front",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "she owns the screen: stage is the largest region (>= 60% of the viewport height)",
+  "pass": true,
+  "info": "stage 596px, dock 178px, banner 30px"
+ },
+ {
+  "check": "nothing over her on open (only her figure is visible in the stage)",
+  "pass": true,
+  "info": []
+ },
+ {
+  "check": "minimal dock: MENU, mic orb, hands-free, type box, send",
+  "pass": true,
+  "info": [
+   "menuBtn",
+   "orb",
+   "hf",
+   "q",
+   "sendBtn"
+  ]
+ },
+ {
+  "check": "caption sits below her (in the dock, under the stage)",
+  "pass": true,
+  "info": {
+   "w": 412,
+   "h": 42,
+   "x": 0,
+   "y": 633.203125,
+   "vis": true
+  }
+ },
+ {
+  "check": "#menu not in front by default",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "#thread not in front by default",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "#chips not in front by default",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "#threadBtn not in front by default",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "#attachBtn not in front by default",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "#noteBtn not in front by default",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "#registry not in front by default",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "#vitals not in front by default",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "#settings not in front by default",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "banner static text 3.04",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "background ledger runs while hidden (seals and auto-verifies)",
+  "pass": true,
+  "info": "7->8, verify True"
+ },
+ {
+  "check": "background ledger status kept current while hidden",
+  "pass": true,
+  "info": "REGISTRYLast verify: PASS 8 entries, head 10a56d3240fa551b \u00b7 02:11:15 AMTamper d"
+ },
+ {
+  "check": "vitals clock keeps running while hidden",
+  "pass": true,
+  "info": "13s -> 14s"
+ },
+ {
+  "check": "MENU opens the background sheet",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "the open menu stays below her face (top of sheet below the upper 40% of the stage)",
+  "pass": true,
+  "info": "sheet top 362, stage top 30, stage h 596"
+ },
+ {
+  "check": "menu holds conversation, attach, voice note, ledger/catalog, vitals/self-check, settings",
+  "pass": true,
+  "info": [
+   "CONVERSATION",
+   "ATTACH",
+   "VOICE NOTE",
+   "LEDGER \u00b7 CATALOG",
+   "VITALS \u00b7 SELF\u2011CHECK",
+   "SETTINGS"
+  ]
+ },
+ {
+  "check": "services (chips) are in the menu",
+  "pass": true,
+  "info": [
+   "What do you offer?",
+   "Book a Trail Check",
+   "Show me the catalog"
+  ]
+ },
+ {
+  "check": "menu \u2192 registry \u2192 BACK TO HER",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "Vitals shows the voice latency row",
+  "pass": true,
+  "info": "no spoken turn yet"
+ },
+ {
+  "check": "Vitals keeps Run Self-check",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "menu \u2192 vitals \u2192 BACK TO HER",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "menu \u2192 settings \u2192 BACK TO HER",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "menu \u2192 conversation opens the thread (history kept)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "Android back closes the thread and returns to her",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "Android back closes the menu",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "typing still works from the dock",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "typed message answered while the thread stays behind her",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "unread dot lights on MENU",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "face rig running",
+  "pass": true,
+  "info": "procedural (WebGL)"
+ },
+ {
+  "check": "0 page errors",
+  "pass": true,
+  "info": []
+ }
+]

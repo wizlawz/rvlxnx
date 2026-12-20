@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
+  Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox; not phone-verified). Run: install RVLXNX-Revelexnex-INSTALL-ME.apk (3.04, code 38) over 3.03. Works with: RVLXNX page 3.04; Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+  Stamp history (amend, never erase): 3.04 (2026-12-19) real-time voice, SYNTH EXCELSIOR front, background behind one menu. Prior stamp below.
   Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.03 (beta). Built: 2026-12-19 (first 2026-12-18).
   Status: builds and signs in the sandbox; ears, voice, interrupt and assistant seat are proven only by the phone's Vitals self-check.
   Run: install RVLXNX-Revelexnex-INSTALL-ME.apk (3.03, code 37) over 3.02.
@@ -9,8 +11,8 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.wizlawz.excelsior"
-    android:versionCode="37"
-    android:versionName="3.03">
+    android:versionCode="38"
+    android:versionName="3.04">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />

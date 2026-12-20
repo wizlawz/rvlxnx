@@ -1,0 +1,107 @@
+// Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (static checks only).
+// Run: node fixes-3.04.test.js <index.html> <her_rig.jpg> <get/index.html> <java src dir> <AndroidManifest.xml> <web-src dir> <build.sh> [extra files to hash-check...]
+// Works with: RVLXNX 3.04 (code 38). Questions or changes: bring them back to Hark. Always in beta. Show the work.
+// Static checks of the SHIPPED page, the Java source, the manifest and the build files for 3.04. Carries every non-version
+// 3.03 check forward (amend, never erase) and adds the 3.04 real-time voice, voice choice, front/back and latency checks.
+const fs=require("fs"),crypto=require("crypto"),path=require("path");
+const [,,P,RIG,GET,SRC,MAN,WEB,BSH,...EXTRA]=process.argv;
+const page=fs.readFileSync(P,"utf8"),rig=fs.readFileSync(RIG),get=fs.readFileSync(GET,"utf8"),man=fs.readFileSync(MAN,"utf8"),bsh=fs.readFileSync(BSH,"utf8");
+const java=Object.fromEntries(fs.readdirSync(SRC).filter(f=>f.endsWith(".java")).map(f=>[f,fs.readFileSync(path.join(SRC,f),"utf8")]));
+const web=Object.fromEntries(fs.readdirSync(WEB).map(f=>[f,fs.readFileSync(path.join(WEB,f),"utf8")]));
+const MA=java["MainActivity.java"],VIS=java["RvlxnxVoiceInteractionService.java"],SES=java["RvlxnxSession.java"],RS=java["RvlxnxRecognitionService.java"];
+const js=page.slice(page.indexOf("<script>"),page.lastIndexOf("</script>")),css=page.slice(page.indexOf("<style>"),page.indexOf("</style>"));
+const html=page.slice(page.indexOf("<body>"),page.indexOf("<script>"));
+let pass=0,fail=0;const t=(n,ok,info)=>{console.log((ok?"PASS ":"FAIL ")+n+(info?"  — "+info:""));ok?pass++:fail++};
+
+/* ---- carried from 3.02 / 3.03 (unchanged meaning) ---- */
+const m=page.match(/const HER_RIG_DATA="data:image\/jpeg;base64,([A-Za-z0-9+/=]+)"/);
+t("portrait embedded and byte-identical",m&&crypto.createHash("sha256").update(Buffer.from(m[1],"base64")).digest("hex")===crypto.createHash("sha256").update(rig).digest("hex"));
+t("rig starts from the embedded portrait",/rigInit\(\$\("rig"\),HER_RIG_DATA\)/.test(js));
+const sf=js.slice(js.indexOf("function stageFail("),js.indexOf("const _noticed"));
+t("stageFail never posts a chat bubble, still seals stage_fail",sf.length>0&&!/addMsg\(/.test(sf)&&/REG\.append\("stage_fail",f\)/.test(sf));
+const bcss=(css.match(/#banner\{[^}]*\}/)||[""])[0];
+t("banner: own row, opaque, no blur, no animation/transition/opacity",/position:relative/.test(bcss)&&/background:#071226/.test(bcss)&&!/backdrop-filter|animation|transition|opacity/.test(bcss));
+t("banner: nothing in script touches it",(js.match(/banner/g)||[]).length===0);
+t("no zoom: viewport user-scalable=no, no scale()/zoom in CSS, no keyframes",/user-scalable=no/.test(page)&&!/scale\(|zoom:|@keyframes|animation:/.test(css));
+t("no zoom in the app: WebView zoom off",/setSupportZoom\(false\)/.test(MA)&&/setBuiltInZoomControls\(false\)/.test(MA)&&/setTextZoom\(100\)/.test(MA));
+const hex=[...css.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)].map(x=>x[1]).map(h=>h.length===3?h.split("").map(c=>c+c).join(""):h);
+const reds=hex.filter(h=>{const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return r>120&&r>g*1.6&&r>b*1.6});
+const rgbReds=[...css.matchAll(/rgba?\((\d+),\s*(\d+),\s*(\d+)/g)].filter(x=>+x[1]>120&&+x[1]>x[2]*1.6&&+x[1]>x[3]*1.6);
+const namedRed=/\b(red|crimson|darkred|firebrick|tomato|orangered|maroon)\b/i.test(css+html);
+t("no red anywhere in the page's colours (hex, rgb, named)",reds.length===0&&rgbReds.length===0&&!namedRed,reds.concat(rgbReds.map(x=>x[0])).join(",")||"none");
+const PRIVATE=new Set(["9d0c52ae7023170cf8437d8683aeee910389238e7792b12c08f04f15c305ca9a","4e1568bdaf79b70b40e65ed157a3100daf713a9544af4058a1d14b92a5a415cd"]);
+const hasPrivate=txt=>(txt.toLowerCase().match(/[a-z]+/g)||[]).some(w=>PRIVATE.has(crypto.createHash("sha256").update(w).digest("hex")));
+const pool=[["page",page],["get",get],["manifest",man],["build.sh",bsh]].concat(Object.entries(java)).concat(Object.entries(web)).concat(EXTRA.map(f=>[f,fs.readFileSync(f,"utf8")]));
+const leaks=pool.filter(([n,x])=>hasPrivate(x)).map(([n])=>n);
+t("legal name nowhere (by hash): page, /get/, manifest, build.sh, Java, web-src"+(EXTRA.length?", +"+EXTRA.length+" files":""),leaks.length===0,leaks.join(",")||"0 hits");
+/* the keystore password is checked only when given in the environment (KS_PASS); it is never written in a public file, not even hashed */
+const KSP=process.env.KS_PASS||"";const hasKsPass=txt=>!!KSP&&txt.includes(KSP);
+t((KSP?"":"[KS_PASS not given: password part skipped] ")+"no API key or keystore password in page, Java, web-src, build files (keyless build)",!pool.some(([n,x])=>/AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9]{20,}|gsk_[A-Za-z0-9]{20,}|github_pat_|ghp_[A-Za-z0-9]{20}/.test(x)||hasKsPass(x))&&/const BAKED_KEYS=\{\};/.test(js));
+t("visitors stamped 'You'",/opt\.who\|\|"You"/.test(js));
+const sc=js.slice(js.indexOf("SELF-CHECK (3.03)"),js.indexOf("REGISTRY / VITALS / SETTINGS"));
+t("self-check present (runSelfCheck, 30 s budget), 4 verdict rows + RUN + COPY",/async function runSelfCheck\(\)/.test(sc)&&/SC_BUDGET=30000/.test(sc)&&["scEars","scVoice","scInterrupt","scAssistant","bSelfCheck","bSCCopy"].every(id=>page.includes('id="'+id+'"')));
+t("self-check card lives inside Vitals",page.indexOf('id="selfcheck"')>page.indexOf('id="vitals"')&&page.indexOf('id="selfcheck"')<page.indexOf('id="settings"'));
+t("verdicts are PASS / FAIL / NOT AVAILABLE only",(sc.match(/scV\("([A-Z ]+)"/g)||[]).every(x=>/"PASS"|"FAIL"|"NOT AVAILABLE"/.test(x)));
+t("self-check never posts to the conversation (no addMsg / postUser / handle)",!/addMsg\(|postUser\(|handle\(/.test(sc));
+t("self-check sealed as self_check with device, android, build, time",/seal\("self_check",rec\)/.test(sc)&&/device:dev,android:dev\.android,build:/.test(sc)&&/time:started\.toISOString\(\)/.test(sc));
+t("old apps loading this page: every newer native call is guarded",/function scHas\(fn\)\{return NATIVE&&typeof Native\[fn\]==="function"\}/.test(sc)&&/function nativeQueue\(\)\{return NATIVE&&typeof Native\.speakQueue==="function"\}/.test(js)&&/typeof Native\.ttsRestart==="function"/.test(js));
+t("EARS fixes kept (confidence 0, no-level, denied mic, recognizer swap, busy cap, barge mic released)",/boolean knownConf = c > 0f;/.test(MA)&&/rmsSeen && maxRmsDb < minDb/.test(MA)&&/if \(ok\) startListening\(\); else js\("onListenError\('permission'\)"\);/.test(MA)&&/recCandidate\+\+/.test(MA)&&/busyRetries\+\+ < 2/.test(MA)&&/listen\.busyN<=2/.test(js)&&/releaseBargeMic\(\);   \/\/ 3\.03/.test(MA));
+t("INTERRUPT: one fireBarge path; louder-than-echo over 3 frames",/private void fireBarge\(final String by\)/.test(MA)&&/fireBarge\("voice"\)/.test(MA)&&/fireBarge\("self-check"\)/.test(MA)&&/bargeEchoRef \* 1\.6/.test(MA)&&/if \(loud >= 3\)/.test(MA));
+t("ASSISTANT seat code kept (role read, probe, one copy)",/isRoleHeld\(android\.app\.role\.RoleManager\.ROLE_ASSISTANT\)/.test(MA)&&/s\.showSession\(b, 0\)/.test(VIS)&&/putExtra\("forwarded", true\)/.test(MA)&&["RvlxnxVoiceInteractionService","RvlxnxSessionService","RvlxnxRecognitionService","android.intent.action.ASSIST","BIND_VOICE_INTERACTION"].every(x=>man.includes(x)));
+
+/* ---- 3.04 version and stamps ---- */
+t("build 3.04: RVLXNX_BUILD=304 first in the page, code constant, banner, Vitals",(page.match(/RVLXNX_BUILD\s*=\s*(\d+)/)||[])[1]==="304"&&/const RVLXNX_BUILD=304, BUILD="3\.04"/.test(js)&&/BUILD 3\.04 · BETA/.test(page)&&/<span>3\.04 \(beta\)<\/span>/.test(page));
+t("manifest versionCode 38 / versionName 3.04",/android:versionCode="38"/.test(man)&&/android:versionName="3\.04"/.test(man));
+t("bridge reports 3.04 / 304 (appVersion, appBuild, deviceInfo)",/appVersion\(\) \{ return "3\.04"; \}/.test(MA)&&/appBuild\(\) \{ return 304; \}/.test(MA)&&/o\.put\("appVersion", "3\.04"\)/.test(MA));
+t("/get/ says Version 3.04 and (3.04, code 38)",/Version 3\.04 · beta/.test(get)&&/\(3\.04, code 38\)/.test(get));
+const stamp=/Built by Hark, for Lighthouse \(Wizlawz\)\. Project RVLXNX\. Built: 2026-12-19\. Status: [^\n]*?(Run|\n)[\s\S]{0,400}?Works with[\s\S]{0,400}?Questions or changes: bring them back to Hark\.[\s\S]{0,40}?Always in beta\.[\s\S]{0,10}?Show the work\./;
+const stamped={page,manifest:man,"MainActivity.java":MA,"build.sh":bsh};for(const f of ["05-head.html","30-app-a.js","31-app-b.js","33-selfcheck.js","42-live.js","50-screens-boot.js","assemble.py"])stamped["web-src/"+f]=web[f];
+const unstamped=Object.entries(stamped).filter(([n,x])=>!stamp.test(x)).map(([n])=>n);
+t("3.04 header stamp on every changed file ("+Object.keys(stamped).length+")",unstamped.length===0,unstamped.join(",")||"all stamped");
+const st=Object.values(stamped).join("\n");
+t("status honest: Locally Tested, says not phone-verified, never claims phone/End-to-End verification",/Locally Tested/.test(st)&&/not phone-verified|NOT phone-verified/.test(st)&&!/Status: (End-to-End Verified|Deployed and phone|Phone-verified|Verified on)/i.test(st));
+t("prior stamps kept (amend, never erase)",/Project: RVLXNX Excelsior build 3\.03 \(beta\)/.test(page)&&/Project: RVLXNX Excelsior build 3\.03 \(beta\)/.test(MA)&&/Project: RVLXNX Excelsior build 3\.03 \(beta\)/.test(man));
+
+/* ---- 3.04 real-time voice: page ---- */
+t("RT: every sentence is queued to the engine as it arrives (speakId first, speakQueue after)",/if\(first\)\{[^}]*Native\.speakId\(t,id\)\}else Native\.speakQueue\(t,id\)/.test(js));
+t("RT: the 1.7 s merge wait before answering is gone (final words go straight to the answer)",!/setTimeout\(flushHeard,1700\)/.test(js)&&/LAT\.finalAt=performance\.now\(\);[\s\S]{0,200}flushHeard\(\)\};/.test(js));
+t("RT: page ends listening 0.7 s after the last new word (stopListening)",/const EP=\{ms:700/.test(js)&&/EP\.t=setTimeout\(\(\)=>\{if\(state==="listening"\)\{try\{Native\.stopListening\(\)\}catch\(e\)\{\}\}\},EP\.ms\)/.test(js));
+t("RT: hands-free keeps listening through silence (nomatch/timeout -> relisten)",/\(why==="nomatch"\|\|why==="timeout"\)&&S\.handsFree&&!busy&&!liveIsOn\(\)\)\{relisten\(why\);return\}/.test(js));
+t("RT: an instantly failing recognizer is backed off and pauses after 3 (no endless loop)",/if\(HF\.fast>=3\)/.test(js)&&/600\*HF\.fast/.test(js));
+t("RT: ears watchdog restarts a recognizer that goes silent for 12 s",/performance\.now\(\)-HF\.lastEarEvt<12000/.test(js));
+t("RT: hands-free re-arms 350 ms after her last word (3.03: 900 ms)",/setTimeout\(\(\)=>\{if\(state==="idle"&&!liveIsOn\(\)&&!V\.active&&!busy\)listen\(\)\},350\)/.test(js));
+t("RT: barge-in opens listening 60 ms after the stop (3.03: 180 ms) and drops the old answer",/window\.onBargeIn=by=>\{V\.q=\[\];V\.sent=\[\];[\s\S]{0,200}listen\(\)\},60\)\}/.test(js));
+t("RT: she never speaks into her own open recognizer (quietEars before a line)",/function voicePart\(text\)\{[^\n]*\n\s*quietEars\(\);/.test(js));
+t("RT: voice watchdog: no start in 6 s or quiet mid-line -> engine rebuilt once, then the answer ends cleanly",/text-to-speech did not start the line in 6 s/.test(js)&&/text-to-speech went quiet mid-line/.test(js)&&/Date\.now\(\)-V\.restartAt>20000/.test(js));
+t("RT: with hands-free on she is listening when she opens",/S\.handsFree&&Native\.micGranted\(\)\)setTimeout\(\(\)=>\{if\(state==="idle"/.test(js));
+t("RT: Live line hands over after 0.7 s with high end-of-speech sensitivity",/endOfSpeechSensitivity:"END_SENSITIVITY_HIGH",silenceDurationMs:700/.test(js));
+t("LATENCY: every spoken turn measured (last word -> first word) and shown in Vitals",/const LAT=\{/.test(js)&&/lastWordToVoiceMs:Math\.round\(now-p\.lastWordAt\)/.test(js)&&page.includes('id="vLatency"'));
+t("LATENCY: self-check times a real turn and reports it (row, report line, sealed record)",page.includes('id="scLatency"')&&/function scLatency\(vf\)/.test(sc)&&/"LATENCY \(measured on this device\): "/.test(sc)&&/results:R,latency\}/.test(sc)&&/SC_ACK="I heard you\."/.test(sc));
+/* ---- 3.04 voice: Java ---- */
+t("VOICE: speakQueue uses QUEUE_ADD; a new answer flushes",/public void speakQueue\(final String text, final String id\) \{ ui\.post\(\(\) -> sayLine\(text, id, false\)\); \}/.test(MA)&&/flush \? TextToSpeech\.QUEUE_FLUSH : TextToSpeech\.QUEUE_ADD/.test(MA));
+t("VOICE: lines asked for before the engine is ready wait and play (replayPending after init)",/ui\.post\(this::replayPending\);/.test(MA)&&/plays when ready/.test(MA));
+t("VOICE: best voice: en-US, female names, quality, network preferred; Samsung SMTf counted",/static int voiceScore\(Voice v\)/.test(MA)&&/en-us-x-\(sfg\|tpf\|iob\|iog\|tpc\)/.test(MA)&&/smtf/.test(MA)&&/isNetworkConnectionRequired\(\) && v\.getQuality\(\) >= Voice\.QUALITY_HIGH\) sc \+= 6/.test(MA));
+t("VOICE: network voice failure -> local twin, line re-spoken, network avoided 10 min",/\(code == -4 \|\| code == -5\) && cur != null && cur\.isNetworkConnectionRequired\(\)/.test(MA)&&/replace\("-network", "-local"\)/.test(MA)&&/< 600000/.test(MA));
+t("VOICE: dead engine rebuilt (service error / refused speak / page watchdog), max 2 a minute",/private void restartTts\(String why\)/.test(MA)&&/ttsRestartsInWindow >= 2/.test(MA)&&/public void ttsRestart\(\)/.test(MA)&&/code == -8/.test(MA));
+t("VOICE: rate 0.80-1.25 and pitch 0.85-1.15 on both sides",/Math\.max\(0\.80f, Math\.min\(1\.25f, rate\)\)/.test(MA)&&/Math\.max\(0\.85f, Math\.min\(1\.15f, pitch\)\)/.test(MA)&&/S\.rate=Math\.max\(0\.8,Math\.min\(1\.25/.test(js));
+t("VOICE: no double speaking: a stop/barge/new answer clears every waiting line",(MA.match(/synchronized \(ttsPending\) \{ ttsPending\.clear\(\); \}/g)||[]).length>=6);
+t("VOICE: page audition prefers network/high-quality female en-US; owner's own pick is never overridden",/if\(v\.network===true&&\(v\.quality\|\|0\)>=400\)s\+=6/.test(js)&&/function ownerChoseVoice\(\)/.test(js)&&/S\.voiceAudit!==304&&!ownerChoseVoice\(\)/.test(js));
+t("EARS: Android asked for 0.7 s silence, no 1.5 s minimum",/COMPLETE_SILENCE_LENGTH_MILLIS, 700L/.test(MA)&&!/MINIMUM_LENGTH_MILLIS/.test(MA));
+t("INTERRUPT: echo followed through the whole answer",/if \(herVoice && !louder\) bargeEchoRef = Math\.max\(bargeEchoRef \* 0\.995, r\);/.test(MA));
+t("OPEN: page shows at once (bundled or newer cache); GitHub copy fetched in the background for next start",/if \(cached != null\) showHtml\(injectKeys\(cached\)\); else web\.loadUrl\(BASE \+ "index\.html"\);[\s\S]{0,120}new Thread/.test(MA)&&/buildOf\(html\) >= lb\) writeAtomic\(cache, html\)/.test(MA));
+t("THREADS: TTS touched from other threads only through ttsSpeaking() (engine may be rebuilt)",!/tts != null && tts\.isSpeaking\(\)/.test(MA)&&/private boolean ttsSpeaking\(\)/.test(MA));
+
+/* ---- 3.04 front / background ---- */
+t("FRONT: her section is RVLXNX SYNTH EXCELSIOR and is the screen on open",/<section class="screen on" id="her" aria-label="RVLXNX SYNTH EXCELSIOR">/.test(html)&&(html.match(/class="screen on"/g)||[]).length===1);
+t("FRONT: no bottom nav bar; it moved into the MENU (comment kept)",!/<nav[ >]/.test(html)&&/moved into the dock's MENU/.test(html));
+const dock=html.slice(html.indexOf('<div id="dock">'),html.indexOf("</section>"));
+const dockBtns=[...dock.matchAll(/<(button|textarea)[^>]*id="([^"]+)"/g)].map(x=>x[2]);
+t("FRONT: minimal dock = MENU, mic, hands-free, type, send",JSON.stringify(dockBtns.sort())===JSON.stringify(["hf","menuBtn","orb","q","sendBtn"]),dockBtns.join(","));
+const menu=html.slice(html.indexOf('<div id="menu"'),html.indexOf('<div id="dock">'));
+t("BACK: the one menu holds conversation, services, attach, voice note, ledger/catalog, vitals/self-check, settings",["threadBtn","chips","attachBtn","noteBtn"].every(id=>menu.includes('id="'+id+'"'))&&["registry","vitals","settings"].every(s=>menu.includes('data-s="'+s+'"')));
+t("BACK: every background screen has BACK TO HER",["registry","vitals","settings"].every(s=>{const a=html.indexOf('id="'+s+'"');return /class="back"/.test(html.slice(a,a+300))}));
+t("BACK: nothing removed - registry, receipts, faults, catalog, kept-aside, self-check, settings, minds all still present",["autoStatus","receiptList","faultList","catList","kept","entries","selfcheck","kGemini","swHF","voiceSel","micSens","log"].every(id=>html.includes('id="'+id+'"')));
+t("BACK: menu sheet is hidden until tapped and sits inside the stage's lower part (max 58%)",/#menu\{position:absolute;left:0;right:0;bottom:0;max-height:58%;display:none/.test(css)&&/#menu\.open\{display:flex\}/.test(css));
+t("BACK: Android back closes menu, then thread, then a back screen",/window\.goBack=\(\)=>\{if\(\$\("menu"\)\.classList\.contains\("open"\)\)\{menuOpen\(false\);return true\}/.test(js));
+
+console.log("\n"+pass+" passed, "+fail+" failed");process.exit(fail?1:0);

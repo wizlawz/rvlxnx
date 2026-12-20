@@ -1,0 +1,657 @@
+{
+ "label": "3.03 baseline",
+ "page_build": 303,
+ "modelled_native_end_silence_ms": 2500,
+ "turns": [
+  {
+   "events": [
+    [
+     "mark",
+     3000
+    ],
+    [
+     "listen",
+     3000
+    ],
+    [
+     "ready",
+     3258
+    ],
+    [
+     "lastWord",
+     3587
+    ],
+    [
+     "endpointSilence",
+     5965
+    ],
+    [
+     "final",
+     5965
+    ],
+    [
+     "listen",
+     6216
+    ],
+    [
+     "ready",
+     6466
+    ],
+    [
+     "cancelListening",
+     7736
+    ],
+    [
+     "bargeArm",
+     7746
+    ],
+    [
+     "stopSpeaking",
+     7746
+    ],
+    [
+     "speakId",
+     7757
+    ],
+    [
+     "speakStart",
+     8016
+    ],
+    [
+     "bargeArm",
+     8017
+    ],
+    [
+     "speakEnd",
+     9736
+    ],
+    [
+     "speakId",
+     9736
+    ],
+    [
+     "speakStart",
+     9989
+    ],
+    [
+     "bargeArm",
+     9989
+    ],
+    [
+     "speakEnd",
+     11545
+    ],
+    [
+     "bargeArm",
+     11545
+    ]
+   ],
+   "said": "hello",
+   "last_word_to_first_spoken_word_ms": 4429,
+   "final_result_to_first_spoken_word_ms": 2051,
+   "final_result_to_line_sent_to_tts_ms": 1792,
+   "early_endpoint_used": false,
+   "sentences": 2,
+   "tts_calls": [
+    "speakId",
+    "speakId"
+   ],
+   "gaps_between_sentences_ms": [
+    253
+   ],
+   "same_line_sent_twice": false,
+   "listen_opened_while_she_spoke": false,
+   "flushed_a_line_mid_word": false,
+   "mic_rearmed_after_she_finished_ms": 1006
+  },
+  {
+   "events": [
+    [
+     "mark",
+     13054
+    ],
+    [
+     "listen",
+     13054
+    ],
+    [
+     "ready",
+     13304
+    ],
+    [
+     "lastWord",
+     14385
+    ],
+    [
+     "endpointSilence",
+     16867
+    ],
+    [
+     "final",
+     16867
+    ],
+    [
+     "listen",
+     17031
+    ],
+    [
+     "ready",
+     17197
+    ],
+    [
+     "cancelListening",
+     18597
+    ],
+    [
+     "bargeArm",
+     18600
+    ],
+    [
+     "stopSpeaking",
+     18600
+    ],
+    [
+     "speakId",
+     18605
+    ],
+    [
+     "speakStart",
+     18856
+    ],
+    [
+     "bargeArm",
+     18857
+    ],
+    [
+     "speakEnd",
+     20664
+    ],
+    [
+     "speakId",
+     20664
+    ],
+    [
+     "speakStart",
+     20913
+    ],
+    [
+     "bargeArm",
+     20913
+    ],
+    [
+     "speakEnd",
+     25259
+    ],
+    [
+     "speakId",
+     25259
+    ],
+    [
+     "speakStart",
+     25507
+    ],
+    [
+     "bargeArm",
+     25507
+    ],
+    [
+     "speakEnd",
+     30823
+    ],
+    [
+     "speakId",
+     30824
+    ],
+    [
+     "speakStart",
+     31086
+    ],
+    [
+     "bargeArm",
+     31087
+    ],
+    [
+     "speakEnd",
+     34785
+    ],
+    [
+     "speakId",
+     34785
+    ],
+    [
+     "speakStart",
+     34949
+    ],
+    [
+     "bargeArm",
+     34949
+    ],
+    [
+     "speakEnd",
+     36998
+    ],
+    [
+     "bargeArm",
+     36998
+    ]
+   ],
+   "said": "what do you offer",
+   "last_word_to_first_spoken_word_ms": 4471,
+   "final_result_to_first_spoken_word_ms": 1989,
+   "final_result_to_line_sent_to_tts_ms": 1738,
+   "early_endpoint_used": false,
+   "sentences": 5,
+   "tts_calls": [
+    "speakId",
+    "speakId",
+    "speakId",
+    "speakId",
+    "speakId"
+   ],
+   "gaps_between_sentences_ms": [
+    249,
+    248,
+    263,
+    164
+   ],
+   "same_line_sent_twice": false,
+   "listen_opened_while_she_spoke": false,
+   "flushed_a_line_mid_word": false,
+   "mic_rearmed_after_she_finished_ms": 999
+  },
+  {
+   "events": [
+    [
+     "mark",
+     38499
+    ],
+    [
+     "listen",
+     38499
+    ],
+    [
+     "ready",
+     38747
+    ],
+    [
+     "lastWord",
+     39568
+    ],
+    [
+     "endpointSilence",
+     42100
+    ],
+    [
+     "final",
+     42100
+    ],
+    [
+     "listen",
+     42346
+    ],
+    [
+     "ready",
+     42590
+    ],
+    [
+     "cancelListening",
+     43825
+    ],
+    [
+     "bargeArm",
+     43827
+    ],
+    [
+     "stopSpeaking",
+     43827
+    ],
+    [
+     "speakId",
+     43831
+    ],
+    [
+     "speakStart",
+     44078
+    ],
+    [
+     "bargeArm",
+     44079
+    ],
+    [
+     "speakEnd",
+     47693
+    ],
+    [
+     "speakId",
+     47693
+    ],
+    [
+     "speakStart",
+     47856
+    ],
+    [
+     "bargeArm",
+     47856
+    ],
+    [
+     "speakEnd",
+     51309
+    ],
+    [
+     "bargeArm",
+     51309
+    ]
+   ],
+   "said": "who are you",
+   "last_word_to_first_spoken_word_ms": 4510,
+   "final_result_to_first_spoken_word_ms": 1978,
+   "final_result_to_line_sent_to_tts_ms": 1731,
+   "early_endpoint_used": false,
+   "sentences": 2,
+   "tts_calls": [
+    "speakId",
+    "speakId"
+   ],
+   "gaps_between_sentences_ms": [
+    163
+   ],
+   "same_line_sent_twice": false,
+   "listen_opened_while_she_spoke": false,
+   "flushed_a_line_mid_word": false,
+   "mic_rearmed_after_she_finished_ms": 1003
+  },
+  {
+   "events": [
+    [
+     "mark",
+     52852
+    ],
+    [
+     "listen",
+     52852
+    ],
+    [
+     "ready",
+     53101
+    ],
+    [
+     "lastWord",
+     54347
+    ],
+    [
+     "endpointSilence",
+     56855
+    ],
+    [
+     "final",
+     56855
+    ],
+    [
+     "listen",
+     57019
+    ],
+    [
+     "ready",
+     57267
+    ],
+    [
+     "cancelListening",
+     58584
+    ],
+    [
+     "bargeArm",
+     58588
+    ],
+    [
+     "stopSpeaking",
+     58588
+    ],
+    [
+     "speakId",
+     58594
+    ],
+    [
+     "speakStart",
+     58763
+    ],
+    [
+     "bargeArm",
+     58763
+    ],
+    [
+     "speakEnd",
+     60266
+    ],
+    [
+     "speakId",
+     60266
+    ],
+    [
+     "speakStart",
+     60441
+    ],
+    [
+     "bargeArm",
+     60441
+    ],
+    [
+     "speakEnd",
+     63554
+    ],
+    [
+     "speakId",
+     63554
+    ],
+    [
+     "speakStart",
+     63804
+    ],
+    [
+     "bargeArm",
+     63804
+    ],
+    [
+     "speakEnd",
+     65355
+    ],
+    [
+     "speakId",
+     65355
+    ],
+    [
+     "speakStart",
+     65517
+    ],
+    [
+     "bargeArm",
+     65518
+    ],
+    [
+     "speakEnd",
+     67149
+    ],
+    [
+     "speakId",
+     67149
+    ],
+    [
+     "speakStart",
+     67312
+    ],
+    [
+     "bargeArm",
+     67312
+    ],
+    [
+     "speakEnd",
+     69609
+    ],
+    [
+     "bargeArm",
+     69609
+    ]
+   ],
+   "said": "how much does it cost",
+   "last_word_to_first_spoken_word_ms": 4416,
+   "final_result_to_first_spoken_word_ms": 1908,
+   "final_result_to_line_sent_to_tts_ms": 1739,
+   "early_endpoint_used": false,
+   "sentences": 5,
+   "tts_calls": [
+    "speakId",
+    "speakId",
+    "speakId",
+    "speakId",
+    "speakId"
+   ],
+   "gaps_between_sentences_ms": [
+    175,
+    250,
+    162,
+    163
+   ],
+   "same_line_sent_twice": false,
+   "listen_opened_while_she_spoke": false,
+   "flushed_a_line_mid_word": false,
+   "mic_rearmed_after_she_finished_ms": 953
+  },
+  {
+   "events": [
+    [
+     "mark",
+     71218
+    ],
+    [
+     "listen",
+     71219
+    ],
+    [
+     "ready",
+     71384
+    ],
+    [
+     "lastWord",
+     71958
+    ],
+    [
+     "endpointSilence",
+     74577
+    ],
+    [
+     "final",
+     74577
+    ],
+    [
+     "listen",
+     74826
+    ],
+    [
+     "ready",
+     75071
+    ],
+    [
+     "cancelListening",
+     76377
+    ],
+    [
+     "bargeArm",
+     76380
+    ],
+    [
+     "stopSpeaking",
+     76380
+    ],
+    [
+     "speakId",
+     76383
+    ],
+    [
+     "speakStart",
+     76631
+    ],
+    [
+     "bargeArm",
+     76631
+    ],
+    [
+     "speakEnd",
+     76961
+    ],
+    [
+     "speakId",
+     76961
+    ],
+    [
+     "speakStart",
+     77210
+    ],
+    [
+     "bargeArm",
+     77210
+    ],
+    [
+     "speakEnd",
+     77868
+    ],
+    [
+     "bargeArm",
+     77868
+    ]
+   ],
+   "said": "thank you",
+   "last_word_to_first_spoken_word_ms": 4673,
+   "final_result_to_first_spoken_word_ms": 2054,
+   "final_result_to_line_sent_to_tts_ms": 1806,
+   "early_endpoint_used": false,
+   "sentences": 2,
+   "tts_calls": [
+    "speakId",
+    "speakId"
+   ],
+   "gaps_between_sentences_ms": [
+    249
+   ],
+   "same_line_sent_twice": false,
+   "listen_opened_while_she_spoke": false,
+   "flushed_a_line_mid_word": false,
+   "mic_rearmed_after_she_finished_ms": 993
+  }
+ ],
+ "loop": {
+  "silent_timeouts": 1,
+  "listen_calls_in_11_5_s": 1,
+  "still_listening_after_two_silences": false,
+  "verdict": "loop stopped after silence"
+ },
+ "barge": {
+  "listen_opened_after_ms": 416,
+  "old_answer_spoke_again_after_barge": false,
+  "state_after": "listening"
+ },
+ "errors": [],
+ "summary": {
+  "last_word_to_first_spoken_word_ms": {
+   "median": 4471,
+   "max": 4673,
+   "all": [
+    4429,
+    4471,
+    4510,
+    4416,
+    4673
+   ]
+  },
+  "final_result_to_first_spoken_word_ms": {
+   "median": 1989,
+   "max": 2054,
+   "all": [
+    2051,
+    1989,
+    1978,
+    1908,
+    2054
+   ]
+  },
+  "page_errors": 0
+ }
+}

@@ -2,6 +2,11 @@
    SELF-CHECK (3.03) — Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.03 (beta).
    Built: 2026-12-19. Status: Locally Tested (headless web path in Hark's sandbox); the phone run is its own proof.
    Always in beta. Show the work.
+   3.04 stamp: Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (sandbox;
+   not phone-verified). Run: Vitals › RUN SELF-CHECK. Works with: RVLXNX app 3.03-3.04 (3.00-3.02 report what they can).
+   Questions or changes: bring them back to Hark. Always in beta. Show the work.
+   3.04: the check also reports MEASURED voice latency on this device: how fast her voice starts on a line, how fast she
+   is listening again after a stop, and (from real spoken turns this session) your last word -> her first word.
    The four core paths prove themselves on this device in about 20-30 s, with no instructions to the owner:
      EARS (recognizer hears and transcribes) · VOICE (she speaks aloud and her mouth moves)
      INTERRUPT (the mic listens while she speaks; the stop path stops her and she listens)
@@ -13,6 +18,7 @@ window.SC={active:false,last:null};
 const SC_LINE1="Self-check. Can you hear me?";
 const SC_LINE2="Now I'm testing the interrupt, so I'll stop partway through this sentence and listen.";
 const SC_BUDGET=30000;
+const SC_ACK="I heard you.";   /* 3.04: her answer to what the check heard - the measured turn (your last word -> her first word) */
 function scNow(){return performance.now()}
 function scWait(ms){return new Promise(r=>setTimeout(r,Math.max(0,ms)))}
 function scLeft(){return SC.t0+SC_BUDGET-scNow()}
@@ -30,7 +36,8 @@ SC.gotHeard=(t,how)=>{if(!SC.heard)SC.heard={text:String(t||"").trim(),how,at:sc
 function scWrap(name,before,swallow){const orig=window[name];window[name]=function(){const a=[].slice.call(arguments);
   if(SC.active){try{before&&before.apply(null,a)}catch(e){}if(swallow&&swallow.apply(null,a))return}
   return orig&&orig.apply(this,a)}}
-scWrap("onSpeakStart",id=>{SC.mark("speakStart",id);SC.speakStarts++;if(!SC.spokeAt)SC.spokeAt=scNow();if(SC.phase==="interrupt"&&!SC.line2At)SC.line2At=scNow()});
+scWrap("onPartial",t=>{if(SC.phase==="ears"&&t&&String(t).trim())SC.lastPartialAt=scNow()});
+scWrap("onSpeakStart",id=>{SC.mark("speakStart",id);SC.speakStarts++;if(SC.phase==="ack"&&!SC.ackStart)SC.ackStart=scNow();if(!SC.spokeAt)SC.spokeAt=scNow();if(SC.phase==="interrupt"&&!SC.line2At)SC.line2At=scNow()});
 scWrap("onSpeakEnd",id=>{SC.mark("speakEnd",id);SC.speakEnds++;SC.lastSpeakEnd=scNow()});
 scWrap("onWordRange",()=>{SC.words++});
 scWrap("onBargeIn",by=>{if(!SC.barge)SC.barge={by:by||"voice",at:scNow(),phase:SC.phase,readyAt:0};SC.mark("bargeIn",by)});
@@ -66,7 +73,7 @@ async function scStopEverything(){try{if(liveIsOn())liveEnd()}catch(e){}try{stop
 async function runSelfCheck(){
   if(SC.active)return;
   Object.assign(SC,{active:true,t0:scNow(),ev:[],faults:[],phase:"setup",spokeAt:0,speakStarts:0,speakEnds:0,lastSpeakEnd:0,words:0,barge:null,
-    readyAt:0,readyCount:0,heard:null,earsErr:null,voiceErr:null,peak:null,mouthMax:0,speakingFrames:0,rigFrames:0,line2At:0,probeAt:0,busyRetried:false,micWait:0});
+    readyAt:0,readyCount:0,heard:null,lastPartialAt:0,ackStart:0,ackTurn:null,earsErr:null,voiceErr:null,peak:null,mouthMax:0,speakingFrames:0,rigFrames:0,line2At:0,probeAt:0,busyRetried:false,micWait:0});
   const R={ears:null,voice:null,interrupt:null,assistant:null};const started=new Date();
   const keep={handsFree:S.handsFree,speak:S.speak,bargeIn:S.bargeIn};S.handsFree=false;S.speak=true;S.bargeIn=true;
   scRender(R,"running");let sampler=null;
@@ -93,7 +100,12 @@ async function runSelfCheck(){
       await scUntil(()=>SC.heard||(SC.earsErr&&SC.earsErr!=="busy"),7000)}
     const earsFacts={ready:!!SC.readyAt,es:scJSON("earsState"),peak:SC.peak,err:SC.earsErr};
     if(state==="listening"&&!SC.heard){try{if(NATIVE)Native.cancelListening();else if(browserRec)browserRec.abort()}catch(e){}}
-    setState("idle");await scWait(200);
+    setState("idle");
+    /* D2 (3.04). LATENCY: she answers what she heard; the time from your last word to her first word is measured */
+    if(SC.heard&&scLeft()>9000){SC.phase="ack";const lw=SC.lastPartialAt||SC.heard.at;say(SC_ACK);await scUntil(()=>SC.ackStart,4000);
+      if(SC.ackStart)SC.ackTurn={lastWordToVoiceMs:scMs(lw,SC.ackStart),finalToVoiceMs:scMs(SC.heard.at,SC.ackStart),lastWordFrom:SC.lastPartialAt?"last partial words":"final words"};
+      await scUntil(()=>!V.active,4000);voiceStop(true)}
+    await scWait(200);
     /* E. INTERRUPT: if a real voice already stopped her in C, that is the proof; else trip the same stop path mid-line */
     SC.phase="interrupt";let b2=null,b2end=null;
     if(NATIVE&&mic.ok&&SC.spokeAt&&scHas("selfCheckFireBarge")){
@@ -121,9 +133,10 @@ async function runSelfCheck(){
     R.ears=scEarsVerdict(mic,earsFacts);
     R.interrupt=scInterruptVerdict(mic,voiceFacts,b1,b1end,b2,b2end);
     R.assistant=scAssistantVerdict(as0,probe);
+    const latency=scLatency(voiceFacts);
     const took=((scNow()-SC.t0)/1000).toFixed(1);
     const rec={device:dev,android:dev.android,build:BUILD+" (page "+RVLXNX_BUILD+")",app:dev.app,time:started.toISOString(),time_local:started.toString(),took_s:+took,
-      mic_prompt_wait_s:SC.micWait?+(SC.micWait/1000).toFixed(1):0,results:R};
+      mic_prompt_wait_s:SC.micWait?+(SC.micWait/1000).toFixed(1):0,results:R,latency};
     const e=seal("self_check",rec);
     SC.last={rec,entry:e,report:scReport(rec,e)};
     logReceipt(stampLine("Revelexnex"),"self-check sealed #"+e.seq+" · "+e.hash.slice(0,16)+" · "+["ears","voice","interrupt","assistant"].map(k=>k+" "+R[k].status).join(" · "));
@@ -137,6 +150,21 @@ async function runSelfCheck(){
 }
 
 function scV(status,reason,detail){return {status,reason,detail:detail||""}}
+
+/* 3.04: measured numbers only, no verdict. Each says where it came from; a number that could not be taken says so. */
+function scLatency(vf){const s=(typeof LAT!=="undefined")?LAT.summary():null;
+  let app=0;try{app=NATIVE&&typeof Native.appBuild==="function"?Native.appBuild():0}catch(e){}
+  const out={voiceStartMs:vf&&vf.spoke?vf.startMs:null,
+    stopToListeningMs:SC.barge&&SC.barge.readyAt?scMs(SC.barge.at,SC.barge.readyAt):null,
+    checkTurn:SC.ackTurn,
+    turns:s?{n:s.n,lastWordToVoiceMedianMs:s.medianMs,bestMs:s.bestMs,worstMs:s.worstMs,lastMs:s.last.lastWordToVoiceMs,lastFinalToVoiceMs:s.last.finalToVoiceMs}:null,
+    settings:{pageEndsListeningAfterMs:typeof EP!=="undefined"?EP.ms:null,androidSilenceAskedMs:app>=304?700:(NATIVE?2500:null),sentenceQueue:typeof nativeQueue==="function"&&nativeQueue()?"engine queue (app 3.04)":"one line at a time"}};
+  const p=[];p.push("her voice starts "+(out.voiceStartMs!=null?out.voiceStartMs+" ms after a line":"— (no voice)"));
+  if(out.stopToListeningMs!=null)p.push("stop → listening "+out.stopToListeningMs+" ms");
+  p.push(out.checkTurn?"in this check: your last word → her first word "+out.checkTurn.lastWordToVoiceMs+" ms (final words → her first word "+out.checkTurn.finalToVoiceMs+" ms)":"in this check: no reply was heard, so no turn was timed");
+  p.push(out.turns?"in conversation this session: median "+out.turns.lastWordToVoiceMedianMs+" ms over "+out.turns.n+" spoken turn"+(out.turns.n>1?"s":"")+" (best "+out.turns.bestMs+", worst "+out.turns.worstMs+")":"in conversation this session: no spoken turn yet");
+  out.text=p.join(" · ");out.head=out.checkTurn?(out.checkTurn.lastWordToVoiceMs/1000).toFixed(2)+" s":out.turns?(out.turns.lastWordToVoiceMedianMs/1000).toFixed(2)+" s":out.voiceStartMs!=null?"voice "+out.voiceStartMs+" ms":"—";
+  return out}
 
 function scVoiceVerdict(f){const vs=f.vs||{};
   if(!NATIVE){
@@ -209,6 +237,7 @@ function scReport(rec,e){const R=rec.results,ok=["ears","voice","interrupt","ass
     "VOICE: "+R.voice.status+" — "+R.voice.reason+(R.voice.detail?" ["+R.voice.detail+"]":""),
     "INTERRUPT: "+R.interrupt.status+" — "+R.interrupt.reason+(R.interrupt.detail?" ["+R.interrupt.detail+"]":""),
     "ASSISTANT SEAT: "+R.assistant.status+" — "+R.assistant.reason+(R.assistant.detail?" ["+R.assistant.detail+"]":""),
+    "LATENCY (measured on this device): "+(rec.latency?rec.latency.text+" · settings: page ends listening "+rec.latency.settings.pageEndsListeningAfterMs+" ms after your last word, Android asked for "+rec.latency.settings.androidSilenceAskedMs+" ms of silence, "+rec.latency.settings.sentenceQueue:"not taken"),
     "",
     "Sealed: registry #"+e.seq+" · self_check · hash "+e.hash+" · prev "+e.prev.slice(0,16),
     "Events: "+SC.ev.map(x=>x.t+"ms "+x.k+(x.v!==null&&x.v!==undefined?"="+String(x.v).slice(0,40):"")).join(", ")];
@@ -218,6 +247,8 @@ function scRender(R,phase){const map={ears:"scEars",voice:"scVoice",interrupt:"s
   for(const k in map){const row=$(map[k]);if(!row)continue;const r=R&&R[k];const st=row.querySelector(".scs"),why=row.querySelector(".scw");
     if(phase==="running"){st.textContent="…";st.className="scs";why.textContent=""}
     else if(r){st.textContent=r.status;st.className="scs "+(r.status==="PASS"?"ok":r.status==="FAIL"?"bad":"warn");why.textContent=r.reason+(r.detail?" ["+r.detail+"]":"")}}
+  {const row=$("scLatency");if(row){const st=row.querySelector(".scs"),why=row.querySelector(".scw");const L=SC.last&&SC.last.rec&&SC.last.rec.latency;
+    if(phase==="running"){st.textContent="…";st.className="scs";why.textContent=""}else if(phase==="done"&&L){st.textContent=L.head;st.className="scs ok";why.textContent=L.text}}}
   const b=$("bSelfCheck");if(b){b.disabled=phase==="running";b.textContent=phase==="running"?"CHECKING… (ABOUT 30 S)":"RUN SELF-CHECK"}
   const out=$("scResult"),cp=$("bSCCopy");
   if(phase==="done"&&SC.last){const e=SC.last.entry;out.innerHTML='<span class="ok">Sealed #'+e.seq+'</span> · '+esc(e.hash.slice(0,16))+' · '+esc(SC.last.rec.device.model)+' · '+esc(SC.last.rec.android)+' · '+esc(SC.last.rec.took_s+" s");cp.hidden=false}

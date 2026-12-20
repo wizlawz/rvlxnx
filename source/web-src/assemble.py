@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox; not phone-verified). Run: python3 web-src/assemble.py (build.sh runs it). Works with: web-src/*.js + her_rig.jpg -> app/assets/index.html. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+# Stamp history (amend, never erase): 3.04 unchanged file order. Prior stamp:
 # Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.03 (beta). Built: 2026-12-19 (first 2026-12-18).
 # 3.03: adds 33-selfcheck.js (Vitals self-check) before the boot script.
 # Assembles app/assets/index.html from web-src/ (the page must be one file: the app can load it from GitHub).

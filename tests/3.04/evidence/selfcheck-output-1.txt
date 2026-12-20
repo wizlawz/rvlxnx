@@ -1,0 +1,18 @@
+== web: 3.3 s · bubbles 1->1 · errors 0
+   Ears            FAIL           microphone permission denied to the recognizer
+   Voice           NOT AVAILABLE  this browser has no working voice output (browser voice did not start (synthesis-failed))
+   Interrupt       NOT AVAILABLE  interrupting her by voice uses the app's own microphone monitor; a web page can't listen while it speaks
+   Assistant seat  NOT AVAILABLE  a web page can't hold Android's assistant role; that seat belongs to the installed app
+   Voice latency (measured) —              her voice starts — (no voice) · in this check: no reply was heard, so no turn was timed · in conversation this session: no spoken turn yet
+== native-good: 6.9 s · bubbles 1->1 · errors 0
+   Ears            PASS           heard and transcribed: “yes I can hear you” · recognizer com.google.android.googlequicksearchbox/…GoogleRecognitionService
+   Voice           PASS           spoke “Self-check. Can you hear me?” (started in 121 ms, engine com.google.android.tts, voice en-us-x-sfg-local · media volume 9/15); mouth opened to 
+   Interrupt       PASS           stop path tripped mid-sentence by the self-check: voice stopped in 0 ms, listening again 363 ms later; mic listened during her speech (8 × 100 ms fram
+   Assistant seat  PASS           role held; Android opened her assist session and she came up in 420 ms (startAssistantActivity, running window) · no assist-gesture launch recorded ye
+   Voice latency (measured) 0.13 s         her voice starts 121 ms after a line · stop → listening 363 ms · in this check: your last word → her first word 129 ms (final words → her first word 1
+== native-real-barge: 4.7 s · bubbles 1->1 · errors 0
+   Ears            PASS           heard and transcribed: “yes I can hear you” · recognizer com.google.android.googlequicksearchbox/…GoogleRecognitionService
+   Voice           PASS           spoke “Self-check. Can you hear me?” (started in 121 ms, engine com.google.android.tts, voice en-us-x-sfg-local · media volume 9/15); mouth opened to 
+   Interrupt       PASS           your voice stopped her mid-line: voice stopped in 0 ms, listening again 361 ms later; mic listened during her speech (9 × 100 ms frames; her echo 700,
+   Assistant seat  PASS           role held; Android opened her assist session and she came up in 420 ms (startAssistantActivity, running window) · no assist-gesture launch recorded ye
+   Voice latency (measured) 0.15 s         her voice starts 121 ms after a line · stop → listening 361 ms · in this check: your last word → her first word 147 ms (final words → her first word 1

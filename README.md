@@ -1,3 +1,20 @@
+# RVLXNX — Revelexnex · build 3.04
+
+> Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested, and published here (Deployed to this repo and Pages); **not phone-verified**. Run: install `RVLXNX-Revelexnex-INSTALL-ME.apk` (3.04, code 38) over 3.03. It updates in place (same package, same key), or tap Update in the app. Vitals › RUN SELF-CHECK now also reports measured voice latency. Works with: RVLXNX page 3.04; apps 3.00–3.03 load the 3.04 page and simply don't call the 3.04 methods; Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+> Stamp history (amend, never erase): 3.01 (2026-12-18), 3.02 (2026-12-18), 3.03 (2026-12-19), 3.04 (2026-12-19). The 3.03, 3.02 and 3.01 text is kept in full below.
+
+## What changed in 3.04 (owner's order, 2026-12-19 19:33 CST: real time interactive, fix voice, front → passive background; RVLXNX SYNTH EXCELSIOR is THE primary user gate)
+
+**Not proven here, gaps first.** Nothing was run on a phone. The Java (engine queue, best voice, network fallback, engine rebuild, 0.7 s recognizer extras, echo following, open-at-once) compiles, dexes and signs, but it was not executed: there is no emulator in the sandbox. Gemini Live was not run (the build is keyless). Latency numbers come from headless Chromium with a scripted stand-in for Android, and they include modelled Android times. Full audit and receipts: `tests/3.04/RESULTS.md`.
+
+- **Real time.** Her answer starts on the first sentence, and the rest is queued straight into the voice engine (no gap per sentence). The 1.7 s wait before answering is gone. Listening ends 0.7 s after your last word. Hands-free keeps listening through silence and re-arms 350 ms after she finishes. Your voice stops her at any time, and she listens 60 ms later.
+- **Voice.** She uses the best installed voice: female en-US, by engine quality, with a network voice preferred and its local twin as the fallback. A dead engine is rebuilt and the waiting lines are re-spoken. Lines asked for at start-up are no longer dropped. Rate and pitch stay in a sane band. Nothing is spoken twice, and her last word is not clipped.
+- **Front.** She owns the screen. Under her are her caption and a minimal dock: MENU · mic · HANDS FREE · type. Ledger, catalog, receipts, registry, vitals, self-check, settings, conversation history and services keep running behind her, one MENU away. Nothing was removed. The banner is static.
+- **Web front page left as it is.** On 2026-12-19 at 06:25 CST, the owner's GitHub account uploaded `index.html` "RVLXNX build 3.04 UNLIMITED" through the GitHub web editor (commit cd4bea5). That page is left untouched at the root and is not overwritten. The 3.04 page is published at `/3.04/` (wizlawz.github.io/rvlxnx/3.04/), the same bytes as the page inside the APK. The UNLIMITED page has no `RVLXNX_BUILD` marker, so no app (3.01–3.04) adopts it as her page: they keep their bundled page. Moving the 3.04 page to the root is a one-file change, on the owner's word.
+- **Measured (harness):** your last word → her first spoken word, median **1.05 s** with the 0.7 s silence the app asks Android for (3.03: **4.47 s**), and **1.42 s** if a recognizer ignores that request. Tests: 3.01 suite 9/9, new 3.04 checks 61/61, front/back 37/37. Self-check scenarios match 3.03 and add the latency row. 3.03 is kept as `RVLXNX-3.03-previous.apk`.
+
+---
+
 # RVLXNX — Revelexnex · build 3.03
 
 > Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.03 (beta).

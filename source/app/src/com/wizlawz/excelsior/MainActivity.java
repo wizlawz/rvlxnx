@@ -1,11 +1,27 @@
 package com.wizlawz.excelsior;
 
 /*
- * Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.03 (beta).
- * Built: 2026-12-19. Status: Locally Tested (compiles, signs, passes sandbox checks). Ears, voice, interrupt and the
- * assistant seat are proven only by the phone's own Vitals self-check; none of the four is confirmed on the owner's phone yet.
- * Run: install RVLXNX-Revelexnex-INSTALL-ME.apk (3.03, code 37) over 3.02 (same package, same key). Works with: Unified Bridge v0.5 header;
- * Seed 3.01 spec. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+ * Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (compiles, signs,
+ * passes Hark's sandbox checks; NOT phone-verified: no voice, ear, interrupt or latency number here was measured on a phone).
+ * Run: install RVLXNX-Revelexnex-INSTALL-ME.apk (3.04, code 38) over 3.03 (same package, same key), or tap Update in the app.
+ * Works with: the RVLXNX page 3.04 (and 3.00-3.03 pages, which simply don't call the 3.04 methods); Unified Bridge v0.5 header.
+ * Questions or changes: bring them back to Hark. Always in beta. Show the work.
+ * Stamp history (amend, never erase): "Project: RVLXNX Excelsior build 3.03 (beta). Built: 2026-12-19. Status: Locally Tested
+ * (compiles, signs, passes sandbox checks)." - 3.01 (2026-12-18), 3.02 (2026-12-18), 3.03 (2026-12-19).
+ *
+ * 3.04 amendments in this file (amend, never erase): versionCode 38 / 3.04. Real-time voice.
+ *  QUEUE  - speakQueue(): every sentence of an answer is handed to the engine with QUEUE_ADD as soon as it exists, so the
+ *           engine plays sentence to sentence without a page round trip (3.03 flushed and re-started per sentence).
+ *  VOICE  - she starts on the best installed voice: female en-US by engine quality, a network voice preferred when present;
+ *           if a network voice fails (network error/timeout) she re-speaks the line on its local twin and stays local for
+ *           10 minutes. Lines asked for before the engine is ready wait and play when it is (3.03 dropped them).
+ *           A dead engine (service error, refused speak, or the page's stall watchdog) is shut down and rebuilt, and
+ *           every waiting line is spoken again; at most 2 rebuilds a minute, then the lines end with a recorded reason.
+ *           Rate held to 0.80-1.25, pitch 0.85-1.15.
+ *  EARS   - Android is asked to end listening after 0.7 s of silence (3.03 asked for 2.5 s and a 1.5 s minimum).
+ *  INTERRUPT - her echo level is followed through the whole answer (3.03 learned it only in the first 600 ms).
+ *  OPEN   - her page shows at once from the bundled copy (or a newer cached copy); the GitHub copy is fetched in the
+ *           background for the next start. 3.03 could hold a black screen up to 9 s on a slow network.
  *
  * 3.01 amendments in this file:
  *  1 ONE VOICE: speak() flushes the live player; livePlay() stops TTS. One speech channel, never two.
@@ -91,13 +107,20 @@ import java.util.Locale;
  */
 public class MainActivity extends Activity {
     private WebView web;
-    private TextToSpeech tts;
+    private volatile TextToSpeech tts;
     private boolean ttsReady = false;
     private SpeechRecognizer recognizer;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private static final int REQ_MIC = 376;
     private float speechRate = 0.97f;
     private float speechPitch = 0.99f;
+    // 3.04 voice queue: every line handed to the engine and not yet finished, in order (id -> text)
+    private final java.util.LinkedHashMap<String, String> ttsPending = new java.util.LinkedHashMap<>();
+    private volatile int ttsRestarts = 0;
+    private long ttsRestartWindowAt = 0;
+    private int ttsRestartsInWindow = 0;
+    private volatile long netVoiceFailedAt = 0;
+    private volatile String ttsVoiceWhy = "";
     static final String ACTION_ASSIST_SELF = "com.wizlawz.excelsior.ASSIST";
     private static final int REQ_FILE = 377;
     private ValueCallback<Uri[]> fileCb;
@@ -194,6 +217,12 @@ public class MainActivity extends Activity {
         ui.postDelayed(this::firstRunPin, 4000);
         ui.postDelayed(this::checkUpdate, 2500);
 
+        initTts();
+    }
+
+    // ---------------- 3.04 voice engine: one queue, best voice, network fallback, rebuild on death ----------------
+    private void initTts() {
+        ttsReady = false;
         tts = new TextToSpeech(this, status -> {
             ttsInitStatus = status;
             if (status == TextToSpeech.SUCCESS) {
@@ -203,29 +232,143 @@ public class MainActivity extends Activity {
                 if (lr < 0) { try { lr = tts.setLanguage(Locale.getDefault()); ttsLangUsed = Locale.getDefault().toLanguageTag(); } catch (Exception ignored) {} }
                 if (lr < 0) { try { if (tts.getVoices() != null) for (Voice v : tts.getVoices()) { if (v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue; tts.setVoice(v); lr = 0; ttsLangUsed = v.getLocale().toLanguageTag() + " (" + v.getName() + ")"; break; } } catch (Exception ignored) {} }
                 ttsLangResult = lr;
-                try {   // her own pick, kept from the last audition
+                // 3.04: her own pick (kept from the page's audition) if it is installed, else the best voice on the phone
+                try {
                     String vn = getSharedPreferences("excelsior", MODE_PRIVATE).getString("voiceName", "");
-                    if (!vn.isEmpty() && tts.getVoices() != null) for (Voice v : tts.getVoices()) if (vn.equals(v.getName())) { tts.setVoice(v); break; }
+                    Voice keep = null;
+                    if (!vn.isEmpty() && tts.getVoices() != null) for (Voice v : tts.getVoices()) if (vn.equals(v.getName()) && !notInstalled(v)) keep = v;
+                    if (keep != null && keep.isNetworkConnectionRequired() && System.currentTimeMillis() - netVoiceFailedAt < 600000) keep = localTwin(keep);
+                    Voice use = keep != null ? keep : bestVoice();
+                    if (use != null) { tts.setVoice(use); ttsVoiceWhy = (keep != null ? "her audition pick" : "best installed: " + voiceScore(use)) + " · " + use.getName(); }
                 } catch (Exception ignored) {}
                 try { tts.setAudioAttributes(capturable()); } catch (Exception ignored) {}
                 tts.setSpeechRate(speechRate);
                 tts.setPitch(speechPitch);
-                ttsReady = true;
                 tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override public void onStart(String id) { js("onSpeakStart(" + q(id) + ")"); }
-                    @Override public void onDone(String id) { js("onSpeakEnd(" + q(id) + ")"); }
-                    @Override public void onError(String id) { lastTtsError = "engine error"; js("onStageFail('voice','text-to-speech engine error')"); js("onSpeakEnd(" + q(id) + ")"); }
-                    @Override public void onError(String id, int code) { lastTtsError = ttsErrorName(code); js("onStageFail('voice'," + q("text-to-speech engine error: " + ttsErrorName(code)) + ")"); js("onSpeakEnd(" + q(id) + ")"); }
+                    @Override public void onDone(String id) { synchronized (ttsPending) { ttsPending.remove(id); } js("onSpeakEnd(" + q(id) + ")"); }
+                    @Override public void onError(String id) { onTtsError(id, -1); }
+                    @Override public void onError(String id, int code) { onTtsError(id, code); }
                     @Override public void onStop(String id, boolean interrupted) { }
                     // word timing for lip sync: the page maps the exact word to visemes
                     @Override public void onRangeStart(String id, int start, int end, int frame) { js("onWordRange(" + start + "," + end + ")"); }
                 });
+                ttsReady = true;
                 js("onVoiceReady(true)");
+                ui.post(this::replayPending);   // 3.04: lines asked for before the engine was ready play now
             } else {
                 lastTtsError = "engine failed to start (status " + status + ")";
                 js("onVoiceReady(false)");
+                ui.post(() -> endPending("text-to-speech engine failed to start (status " + status + ")"));
             }
         });
+    }
+
+    private static boolean notInstalled(Voice v) { return v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED); }
+
+    /** 3.04 voice score: en-US first, female by the engines' known names, engine quality, a network voice preferred. */
+    static int voiceScore(Voice v) {
+        String n = v.getName() == null ? "" : v.getName().toLowerCase(Locale.US);
+        String loc = v.getLocale() == null ? "" : v.getLocale().toLanguageTag().toLowerCase(Locale.US);
+        if (!loc.startsWith("en")) return -1;
+        int sc = 0;
+        if (loc.startsWith("en-us")) sc += 40; else if (loc.startsWith("en-gb")) sc += 15;
+        if (n.matches(".*en-us-x-(sfg|tpf|iob|iog|tpc).*")) sc += 60;           // Google's US female voices
+        if (n.matches(".*smtf\\d.*") || n.contains("female")) sc += 50;         // Samsung "SMTf", engines that say so
+        if (n.matches(".*(-iol|-iom|-tpd|smtm\\d|\\bmale).*") && !n.contains("female")) sc -= 80;
+        sc += Math.min(500, v.getQuality()) / 50;                               // QUALITY_HIGH 400 -> 8, VERY_HIGH 500 -> 10
+        if (v.isNetworkConnectionRequired() && v.getQuality() >= Voice.QUALITY_HIGH) sc += 6;
+        if (v.getLatency() >= Voice.LATENCY_HIGH) sc -= 4;
+        return sc;
+    }
+
+    private Voice bestVoice() {
+        Voice best = null; int bs = Integer.MIN_VALUE;
+        boolean avoidNet = System.currentTimeMillis() - netVoiceFailedAt < 600000;
+        try { for (Voice v : tts.getVoices()) {
+            if (notInstalled(v) || (avoidNet && v.isNetworkConnectionRequired())) continue;
+            int sc = voiceScore(v); if (sc > bs) { bs = sc; best = v; }
+        } } catch (Exception ignored) {}
+        return bs >= 0 ? best : null;
+    }
+
+    /** The same voice without the network: Google names them "<x>-network" / "<x>-local". */
+    private Voice localTwin(Voice v) {
+        try {
+            String twin = v.getName().replace("-network", "-local");
+            for (Voice o : tts.getVoices()) if (o.getName().equals(twin) && !o.isNetworkConnectionRequired() && !notInstalled(o)) return o;
+        } catch (Exception ignored) {}
+        return bestVoice();   // callers have set netVoiceFailedAt, so this skips network voices
+    }
+
+    /** Is her voice sounding? Safe from any thread, and while the engine is being rebuilt. */
+    private boolean ttsSpeaking() { TextToSpeech t = tts; try { return t != null && t.isSpeaking(); } catch (Exception e) { return false; } }
+
+    private void onTtsError(final String id, final int code) {
+        ui.post(() -> {
+            lastTtsError = ttsErrorName(code);
+            Voice cur = null; try { cur = tts.getVoice(); } catch (Exception ignored) {}
+            if ((code == -4 || code == -5) && cur != null && cur.isNetworkConnectionRequired()) {
+                // network voice failed: speak the same lines again on the local twin
+                netVoiceFailedAt = System.currentTimeMillis();
+                Voice local = localTwin(cur);
+                if (local != null) { try { tts.setVoice(local); ttsVoiceWhy = "local fallback after network error · " + local.getName(); } catch (Exception ignored) {}
+                    js("onVoiceFallback(" + q(cur.getName()) + "," + q(local.getName()) + ")"); replayPending(); return; }
+            }
+            if (code == -8 || code == -1 && !ttsReady) { restartTts("engine error " + ttsErrorName(code)); return; }
+            js("onStageFail('voice'," + q("text-to-speech engine error: " + ttsErrorName(code)) + ")");
+            synchronized (ttsPending) { ttsPending.remove(id); }
+            js("onSpeakEnd(" + q(id) + ")");
+        });
+    }
+
+    /** Speak every waiting line again, in order (first one flushes the engine). Runs on the UI thread. */
+    private void replayPending() {
+        if (!ttsReady || tts == null) return;
+        java.util.List<java.util.Map.Entry<String, String>> lines;
+        synchronized (ttsPending) { lines = new ArrayList<>(ttsPending.entrySet()); }
+        boolean first = true;
+        for (java.util.Map.Entry<String, String> e : lines) {
+            int r = TextToSpeech.ERROR;
+            try { r = tts.speak(spokenName(e.getValue()), first ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, new Bundle(), e.getKey()); } catch (Exception ignored) {}
+            first = false;
+            if (r != TextToSpeech.SUCCESS) { restartTts("speak() refused by the engine"); return; }
+        }
+    }
+
+    /** End every waiting line with a reason (the page then finishes the answer cleanly). */
+    private void endPending(String why) {
+        java.util.List<String> ids;
+        synchronized (ttsPending) { ids = new ArrayList<>(ttsPending.keySet()); ttsPending.clear(); }
+        if (!ids.isEmpty()) js("onStageFail('voice'," + q(why) + ")");
+        for (String id : ids) js("onSpeakEnd(" + q(id) + ")");
+    }
+
+    /** 3.04: a dead or stuck engine is rebuilt; waiting lines are spoken again. At most 2 rebuilds a minute. */
+    private void restartTts(String why) {
+        long now = System.currentTimeMillis();
+        if (now - ttsRestartWindowAt > 60000) { ttsRestartWindowAt = now; ttsRestartsInWindow = 0; }
+        lastTtsError = why;
+        if (ttsRestartsInWindow >= 2) { endPending("text-to-speech keeps failing (" + why + "); rebuilt twice this minute"); return; }
+        ttsRestartsInWindow++; ttsRestarts++;
+        js("onStageFail('voice'," + q("text-to-speech rebuilt: " + why) + ")");
+        try { if (tts != null) { tts.stop(); tts.shutdown(); } } catch (Exception ignored) {}
+        tts = null; ttsReady = false; ttsInitStatus = 99;
+        initTts();
+    }
+
+    /** Hand one line to the engine. flush=true starts a new answer; false queues behind what is playing. */
+    private void sayLine(final String text, final String id, final boolean flush) {
+        if (flush) {
+            playGen++; playQ.clear();
+            try { if (track != null) { track.pause(); track.flush(); track.play(); } } catch (Exception ignored) {}
+            synchronized (ttsPending) { ttsPending.clear(); }
+        }
+        synchronized (ttsPending) { ttsPending.put(id, text); }
+        if (tts == null || !ttsReady) { if (ttsInitStatus != 99 && ttsInitStatus != TextToSpeech.SUCCESS) restartTts("engine was not running"); return; }   // plays when ready
+        int r = TextToSpeech.ERROR;
+        try { r = tts.speak(spokenName(text), flush ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, new Bundle(), id); } catch (Exception ignored) {}
+        if (r != TextToSpeech.SUCCESS) restartTts("speak() refused by the engine");
     }
 
     static String ttsErrorName(int c) {
@@ -312,26 +455,25 @@ public class MainActivity extends Activity {
     }
 
     private void loadFace() {
+        // 3.04: her page shows AT ONCE. The bundled page, or a cached GitHub copy that is the same build or newer, loads
+        // immediately; the GitHub copy is fetched in the background and cached for the next start (only if its build is
+        // this app's or newer). 3.03 waited for the network first (up to 3 s connect + 6 s read) behind a black screen.
+        final java.io.File cache = new java.io.File(getFilesDir(), "face.html");
+        int localBuild = 0; String cached = null;
+        try { localBuild = buildOf(readAll(getAssets().open("index.html"))); } catch (Exception ignored) {}
+        try { if (cache.exists()) { String c = readAll(new java.io.FileInputStream(cache)); if (buildOf(c) >= localBuild && c.contains("EXCELSIOR") && c.contains("Native")) cached = c; else cache.delete(); } } catch (Exception ignored) {}
+        if (cached != null) showHtml(injectKeys(cached)); else web.loadUrl(BASE + "index.html");
+        final int lb = localBuild;
         new Thread(() -> {
-            java.io.File cache = new java.io.File(getFilesDir(), "face.html");
             try {
                 HttpURLConnection c = (HttpURLConnection) new URL(REMOTE + "?t=" + System.currentTimeMillis()).openConnection();
-                c.setConnectTimeout(3000); c.setReadTimeout(6000); c.setUseCaches(false);   // 3.02: shorter wait before the bundled page
+                c.setConnectTimeout(5000); c.setReadTimeout(10000); c.setUseCaches(false);
                 if (c.getResponseCode() == 200) {
                     String html = readAll(c.getInputStream());
-                    // 3.01 self-heal: an older remote page (e.g. 3.00) must never override this build's own page.
-                    int remoteBuild = buildOf(html), localBuild = buildOf(readAll(getAssets().open("index.html")));
-                    if (html.contains("EXCELSIOR") && html.contains("Native") && html.length() > 20000 && remoteBuild >= localBuild) {
-                        java.io.FileOutputStream o = new java.io.FileOutputStream(cache);
-                        o.write(html.getBytes("UTF-8")); o.close();
-                        showHtml(injectKeys(html));
-                        return;
-                    }
+                    // 3.01 self-heal kept: an older remote page must never override this build's own page.
+                    if (html.contains("EXCELSIOR") && html.contains("Native") && html.length() > 20000 && buildOf(html) >= lb) writeAtomic(cache, html);
                 }
             } catch (Exception ignored) {}
-            // A stale cached face overrode newer bundled builds (2.93 reverted on launch). Bundled copy wins now.
-            try { if (cache.exists()) cache.delete(); } catch (Exception ignored) {}
-            ui.post(() -> { if (web != null) web.loadUrl(BASE + "index.html"); });
         }).start();
     }
 
@@ -364,6 +506,7 @@ public class MainActivity extends Activity {
         if (!hasMic()) { if (Build.VERSION.SDK_INT >= 23) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC + 1); return; }
         if (recognizer != null) recognizer.cancel();
         bargeOn = false;
+        synchronized (ttsPending) { ttsPending.clear(); }
         if (tts != null) tts.stop();
         audioRouteLive(true);
         liveMicOn = true;
@@ -390,7 +533,7 @@ public class MainActivity extends Activity {
                     if (n <= 0) continue;
                     double rms = rmsOf(buf, n);
                     // amendment 5: tag speech vs room at intake; pass speech only. Room frames go out as silence.
-                    boolean speech = gate.process(NoiseGate.toShorts(buf, n), n / 2, playing || (tts != null && tts.isSpeaking()));
+                    boolean speech = gate.process(NoiseGate.toShorts(buf, n), n / 2, playing || ttsSpeaking());
                     if (!speech) java.util.Arrays.fill(buf, 0, n, (byte) 0);
                     String b64 = android.util.Base64.encodeToString(buf, 0, n, android.util.Base64.NO_WRAP);
                     js("onLiveIn('" + b64 + "'," + (int) rms + "," + speech + ")");
@@ -468,6 +611,7 @@ public class MainActivity extends Activity {
         if (!hasMic()) { if (Build.VERSION.SDK_INT >= 23) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC + 3); return; }
         if (liveMicOn) stopLive();
         if (recognizer != null) recognizer.cancel();
+        synchronized (ttsPending) { ttsPending.clear(); }
         if (tts != null) tts.stop();
         noteOn = true;
         new Thread(() -> {
@@ -560,12 +704,14 @@ public class MainActivity extends Activity {
                 byte[] buf = new byte[3200]; int warm = 0, loud = 0;
                 while (bargeOn) {
                     int n = rec.read(buf, 0, buf.length); if (n <= 0) continue;
-                    boolean herVoice = tts != null && tts.isSpeaking();
+                    boolean herVoice = ttsSpeaking();
                     bargeFrames++; if (herVoice) bargeFramesWhileSpeaking++;
                     boolean speech = g.process(NoiseGate.toShorts(buf, n), n / 2, true);
                     double r = g.lastRms; if (r > bargeMaxRms) bargeMaxRms = r;
                     if (warm < 6) { warm++; if (herVoice && r > bargeEchoRef) bargeEchoRef = r; continue; } // learn her echo first
                     boolean louder = r > Math.max(g.lastThreshold, bargeEchoRef * 1.6);
+                    // 3.04: follow her echo through the whole answer (a frame that isn't clearly louder is her, or the room)
+                    if (herVoice && !louder) bargeEchoRef = Math.max(bargeEchoRef * 0.995, r);
                     loud = speech && louder ? loud + 1 : 0;
                     if (loud > bargeLoudRuns) bargeLoudRuns = loud;
                     if (loud >= 3) { bargeOn = false; fireBarge("voice"); }
@@ -587,10 +733,11 @@ public class MainActivity extends Activity {
         ui.post(() -> {
             long t0 = System.currentTimeMillis();
             bargeOn = false;
+            synchronized (ttsPending) { ttsPending.clear(); }   // 3.04: nothing queued from the old answer plays after a stop
             if (tts != null) tts.stop();
             playGen++; playQ.clear();
             bargeStopMs = System.currentTimeMillis() - t0;
-            bargeStillSpeaking = tts != null && tts.isSpeaking();
+            bargeStillSpeaking = ttsSpeaking();
             js("onBargeIn(" + q(by) + ")");
         });
     }
@@ -616,7 +763,7 @@ public class MainActivity extends Activity {
             js("onListenError('norecognizer')");
             return;
         }
-        if (tts != null && tts.isSpeaking()) tts.stop();
+        if (ttsSpeaking()) { synchronized (ttsPending) { ttsPending.clear(); } tts.stop(); }
         if (liveMicOn) stopLive();
         releaseBargeMic();   // 3.03: the barge-in mic lets go before the recognizer opens
         if (recognizer == null) {
@@ -681,9 +828,10 @@ public class MainActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag());
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
-        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
-        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
-        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 1500L);
+        // 3.04: end after 0.7 s of silence (3.03: 2.5 s, plus a 1.5 s minimum). Some recognizers ignore these; the page
+        // also calls stopListening() 0.7 s after the last new word, which every recognizer honors.
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 700L);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 500L);
         maxRmsDb = -100f; rmsSeen = false;
         try { recognizer.startListening(i); }
         catch (Exception e) { lastListenError = "startListening threw " + e.getClass().getSimpleName(); js("onListenError(" + q("client error (" + e.getClass().getSimpleName() + ")") + ")"); }
@@ -723,8 +871,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean isNative() { return true; }
         @JavascriptInterface public void pinToHome() { ui.post(MainActivity.this::pinToHome); }
         @JavascriptInterface public void checkForUpdate() { checkUpdate(true); }
-        @JavascriptInterface public String appVersion() { return "3.03"; }
-        @JavascriptInterface public int appBuild() { return 303; }   // 3.03 (3.01 and 3.02 both answered 301)
+        @JavascriptInterface public String appVersion() { return "3.04"; }
+        @JavascriptInterface public int appBuild() { return 304; }   // 3.04 (3.03 answered 303; 3.01 and 3.02 both answered 301)
 
         // ---------------- 3.03 self-check bridge: facts only, read from Android ----------------
         @JavascriptInterface public String deviceInfo() {
@@ -733,7 +881,7 @@ public class MainActivity extends Activity {
                 o.put("manufacturer", Build.MANUFACTURER); o.put("model", Build.MODEL); o.put("device", Build.DEVICE);
                 o.put("android", Build.VERSION.RELEASE); o.put("sdk", Build.VERSION.SDK_INT);
                 if (Build.VERSION.SDK_INT >= 23) o.put("patch", Build.VERSION.SECURITY_PATCH);
-                o.put("appVersion", "3.03"); o.put("versionCode", myVersion());
+                o.put("appVersion", "3.04"); o.put("versionCode", myVersion());
                 try { if (Build.VERSION.SDK_INT >= 26) { android.content.pm.PackageInfo wv = WebView.getCurrentWebViewPackage(); if (wv != null) o.put("webview", wv.packageName + " " + wv.versionName); } } catch (Exception ignored) {}
             } catch (Exception ignored) {}
             return o.toString();
@@ -766,7 +914,9 @@ public class MainActivity extends Activity {
                 if (tts != null) {
                     o.put("engine", String.valueOf(tts.getDefaultEngine()));
                     org.json.JSONArray e = new org.json.JSONArray(); for (TextToSpeech.EngineInfo ei : tts.getEngines()) e.put(ei.name); o.put("engines", e);
-                    try { Voice v = tts.getVoice(); if (v != null) o.put("voice", v.getName()); } catch (Exception ignored) {}
+                    try { Voice v = tts.getVoice(); if (v != null) { o.put("voice", v.getName()); o.put("voiceQuality", v.getQuality()); o.put("voiceNetwork", v.isNetworkConnectionRequired()); } } catch (Exception ignored) {}
+                    o.put("voiceWhy", ttsVoiceWhy); o.put("restarts", ttsRestarts); o.put("rate", speechRate); o.put("pitch", speechPitch);
+                    synchronized (ttsPending) { o.put("waitingLines", ttsPending.size()); }
                     try { o.put("voices", tts.getVoices() == null ? 0 : tts.getVoices().size()); } catch (Exception ignored) {}
                 }
                 android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
@@ -782,7 +932,7 @@ public class MainActivity extends Activity {
                 o.put("peakRms", (int) bargeMaxRms); o.put("echoRef", (int) bargeEchoRef); o.put("longestLoudRun", bargeLoudRuns);
                 o.put("firedBy", bargeFiredBy); o.put("firedAt", bargeFiredAt); o.put("armedAt", bargeArmedAt);
                 o.put("stopMs", bargeStopMs); o.put("stillSpeakingAfterStop", bargeStillSpeaking);
-                o.put("speakingNow", tts != null && tts.isSpeaking());
+                o.put("speakingNow", ttsSpeaking());
             } catch (Exception ignored) {}
             return o.toString();
         }
@@ -864,7 +1014,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void liveStop() { ui.post(MainActivity.this::stopLive); }
         @JavascriptInterface public void livePlay(final String b64) {
             // one speech channel: her live voice cuts any TTS still sounding
-            try { if (tts != null && tts.isSpeaking()) tts.stop(); ensurePlayer(); playQ.offer(android.util.Base64.decode(b64, android.util.Base64.DEFAULT)); } catch (Exception ignored) {}
+            try { if (ttsSpeaking()) { synchronized (ttsPending) { ttsPending.clear(); } tts.stop(); } ensurePlayer(); playQ.offer(android.util.Base64.decode(b64, android.util.Base64.DEFAULT)); } catch (Exception ignored) {}
         }
         @JavascriptInterface public void liveFlush() {
             playGen++; playQ.clear();
@@ -873,32 +1023,15 @@ public class MainActivity extends Activity {
         }
 
 
-        @JavascriptInterface public void speak(final String text) {
-            ui.post(() -> {
-                if (!ttsReady) { js("onStageFail('voice','no text-to-speech engine ready')"); js("onSpeakEnd()"); return; }
-                // one speech channel: flush any live-voice audio first, then QUEUE_FLUSH replaces anything queued
-                playGen++; playQ.clear();
-                try { if (track != null) { track.pause(); track.flush(); track.play(); } } catch (Exception ignored) {}
-                Bundle b = new Bundle();
-                int r = TextToSpeech.ERROR;
-                try { r = tts.speak(spokenName(text), TextToSpeech.QUEUE_FLUSH, b, "ex" + System.currentTimeMillis()); } catch (Exception ignored) {}
-                if (r != TextToSpeech.SUCCESS) { lastTtsError = "speak() refused by the engine"; js("onStageFail('voice','text-to-speech refused the line (speak returned error)')"); js("onSpeakEnd()"); }
-            });
-        }
+        @JavascriptInterface public void speak(final String text) { final String id = "ex" + System.currentTimeMillis(); ui.post(() -> sayLine(text, id, true)); }
 
-        @JavascriptInterface public void stopSpeaking() { ui.post(() -> { bargeOn = false; if (tts != null) tts.stop(); }); }
-        /** One speech channel with ids, so the page always knows which sentence is sounding. */
-        @JavascriptInterface public void speakId(final String text, final String id) {
-            ui.post(() -> {
-                if (!ttsReady) { js("onStageFail('voice','no text-to-speech engine ready')"); js("onSpeakEnd(" + q(id) + ")"); return; }
-                playGen++; playQ.clear();
-                try { if (track != null) { track.pause(); track.flush(); track.play(); } } catch (Exception ignored) {}
-                // 3.03: a refused speak() never calls back; 3.02 then waited on her forever. Now it ends the line with a reason.
-                int r = TextToSpeech.ERROR;
-                try { r = tts.speak(spokenName(text), TextToSpeech.QUEUE_FLUSH, new Bundle(), id); } catch (Exception ignored) {}
-                if (r != TextToSpeech.SUCCESS) { lastTtsError = "speak() refused by the engine"; js("onStageFail('voice','text-to-speech refused the line (speak returned error)')"); js("onSpeakEnd(" + q(id) + ")"); }
-            });
-        }
+        @JavascriptInterface public void stopSpeaking() { ui.post(() -> { bargeOn = false; synchronized (ttsPending) { ttsPending.clear(); } if (tts != null) tts.stop(); }); }
+        /** One speech channel with ids, so the page always knows which sentence is sounding. Starts a new answer. */
+        @JavascriptInterface public void speakId(final String text, final String id) { ui.post(() -> sayLine(text, id, true)); }
+        /** 3.04: the next sentence of the same answer, queued behind the one playing (no gap, no round trip). */
+        @JavascriptInterface public void speakQueue(final String text, final String id) { ui.post(() -> sayLine(text, id, false)); }
+        /** 3.04: the page's stall watchdog asks for a rebuilt engine; waiting lines are spoken again. */
+        @JavascriptInterface public void ttsRestart() { ui.post(() -> restartTts("page watchdog: the engine went quiet")); }
         /** Barge-in: while she speaks, a gated mic listens; a real voice stops her and she listens. */
         @JavascriptInterface public void bargeArm(final boolean on) { if (on) ui.post(MainActivity.this::startBarge); else bargeOn = false; }
         /** Lineage: JSONL copy of a ledger into app-private storage, plus a dated copy per day. Nothing is pruned. */
@@ -951,7 +1084,8 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public void setVoice(final float rate, final float pitch) {
-            ui.post(() -> { speechRate = rate; speechPitch = pitch; if (tts != null) { tts.setSpeechRate(rate); tts.setPitch(pitch); } });
+            final float r = Math.max(0.80f, Math.min(1.25f, rate)), p = Math.max(0.85f, Math.min(1.15f, pitch));   // 3.04: sane band
+            ui.post(() -> { speechRate = r; speechPitch = p; if (tts != null) { tts.setSpeechRate(r); tts.setPitch(p); } });
         }
 
         @JavascriptInterface public void listen() { ui.post(MainActivity.this::startListening); }

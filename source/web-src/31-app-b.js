@@ -1,5 +1,7 @@
 /* =========================================================
-   ONE THREAD + GZX376 AETHER PIPELINE (3.01)
+   ONE THREAD + GZX376 AETHER PIPELINE (3.01; amended 3.04)
+   Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (sandbox; not phone-verified). Run: part of the RVLXNX page (web-src/assemble.py). Works with: RVLXNX app 3.00-3.04. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+   3.04: services (chips), attach and voice note live in the dock's MENU; unread replies light a dot on MENU.
    One door: text, image, code, file, voice note. intake → tag → encode → ledger → store → render → answer → receipt.
    ========================================================= */
 /* ---- 3.02 caption: her latest spoken line, low on screen in the dock, fading in and out; never over her ---- */
@@ -17,8 +19,8 @@ function notice(text){capPut("notice",text);captionFade(6500)}
 /* ---- receipts and stamps go to Vitals (and the ledger), not into the public conversation ---- */
 const RECEIPTS=[];
 function logReceipt(stamp,text){if(!text)return;RECEIPTS.unshift({stamp,text,time:nowISO()});if(RECEIPTS.length>200)RECEIPTS.length=200;if(typeof renderReceipts==="function")renderReceipts()}
-function setChips(list){const c=$("chips");c.innerHTML="";(list||[]).forEach(t=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=t;b.onclick=()=>handle(t,"text");c.appendChild(b)})}
-let unread=0;function bumpUnread(){if($("thread").classList.contains("open"))return;unread++;$("threadBadge").textContent=unread>9?"9+":String(unread)}
+function setChips(list){const c=$("chips");c.innerHTML="";(list||[]).forEach(t=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=t;b.onclick=()=>{if(typeof menuOpen==="function")menuOpen(false);handle(t,"text")};c.appendChild(b)})}
+let unread=0;function bumpUnread(){if($("thread").classList.contains("open"))return;unread++;$("threadBadge").textContent=unread>9?"9+":String(unread);const d=$("menuDot");if(d)d.textContent=" "}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c])}
 function localDay(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function stampLine(who){const d=new Date();return who+" · for Lighthouse (Wizlawz) · "+PROJECT+" "+BUILD+" · "+localDay(d)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+" · "+STATUS}
@@ -96,7 +98,7 @@ async function postUser(item,via){
   return{el,res}}
 
 /* ---- the attach door and the voice-note door ---- */
-$("attachBtn").onclick=()=>$("attachFile").click();
+$("attachBtn").onclick=()=>{if(typeof menuOpen==="function")menuOpen(false);$("attachFile").click()};
 $("attachFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
   let bytes;try{bytes=new Uint8Array(await f.arrayBuffer())}catch(err){stageFail("intake","could not read "+f.name+": "+err.message,"I couldn't open that file. Try sending it again.");return}
   const type=aetherType(f.name,f.type);const item={type,name:f.name,mime:f.type||null,bytes};

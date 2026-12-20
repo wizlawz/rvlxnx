@@ -1,0 +1,48 @@
+PASS 3.02 portrait embedded and byte-identical
+PASS 3.02 rig starts from the embedded portrait
+PASS 3.02 stageFail never posts a chat bubble
+PASS 3.02 stageFail still seals stage_fail
+PASS banner: own row, opaque, no blur
+PASS banner: no animation, transition or opacity
+PASS banner: nothing in script touches it
+PASS no zoom: viewport user-scalable=no, no scale()/zoom in CSS
+PASS no zoom in the app: WebView zoom off
+PASS no red in the page's CSS colours  — none
+PASS legal name nowhere (by hash): page, /get/, manifest, Java  — 0 hits
+PASS no API key in page or Java
+PASS visitors stamped 'You'
+PASS layout unchanged: stage on top, dock below, thread behind a tap
+FAIL build 3.03: RVLXNX_BUILD=303 in comment and code, banner, Vitals
+FAIL Java buildOf reads 303 first (comment carries the same number)
+FAIL manifest versionCode 37 / versionName 3.03
+FAIL bridge reports 3.03 / 303
+FAIL header stamp 3.03 in page, manifest, MainActivity, VIS, Session, RecognitionService
+FAIL /get/ says Version 3.03 and code 37
+PASS /get/ in-app path: one Copy the link button (3ec9c39), plain download link kept
+PASS self-check module present (runSelfCheck, 30 s budget)
+PASS Vitals card: 4 rows (Ears, Voice, Interrupt, Assistant seat) + RUN + COPY REPORT
+PASS self-check card lives inside the Vitals screen
+PASS verdicts are PASS / FAIL / NOT AVAILABLE only
+PASS self-check never posts to the conversation (no addMsg / postUser / handle)
+PASS a reply heard during the check is swallowed (never handled into the thread)
+PASS sealed as a ledger receipt: self_check with device, android, build, time
+PASS report carries header stamp with an honest status and 'Always in beta'
+PASS old app (3.02) loading this page: each native call guarded (scHas)
+PASS FAIL colour is violet/amber, never red (.bad uses --violet)
+PASS EARS: confidence 0.0 no longer counts as room noise
+PASS EARS: no level reports no longer counts as room noise
+PASS EARS: denied mic ends listening (onListenError permission)
+PASS EARS: refusing recognizer replaced by the next one
+PASS EARS: busy retries capped (native and page)
+PASS EARS: barge mic released before the recognizer opens
+PASS EARS: recognizer ranking puts the Google app first, Private Compute last
+PASS VOICE: language fallback + named TTS errors + refused speak() ends the line
+PASS VOICE: page watchdog ends a line the engine never starts (6 s)
+PASS INTERRUPT: one fireBarge path for voice and self-check
+PASS INTERRUPT: echo learned first, stop only for a louder voice (3 frames)
+PASS ASSISTANT: RoleManager available/held read
+PASS ASSISTANT: probe through Android (showSession) and landing recorded
+PASS ASSISTANT: one copy of her (assist launch handed to the running copy)
+PASS manifest keeps VoiceInteractionService, session, recognizer, ASSIST
+
+40 passed, 6 failed

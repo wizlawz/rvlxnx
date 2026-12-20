@@ -1,0 +1,9 @@
+(regenerated from latency-3.03-baseline.json, run 2026-12-19 ~19:50 CST before any 3.04 change; a later re-run hit the 118 s tool limit because 3.03 is slow)
+{"last_word_to_first_spoken_word_ms": {"median": 4471, "max": 4673, "all": [4429, 4471, 4510, 4416, 4673]}, "final_result_to_first_spoken_word_ms": {"median": 1989, "max": 2054, "all": [2051, 1989, 1978, 1908, 2054]}, "page_errors": 0}
+loop: {'silent_timeouts': 1, 'listen_calls_in_11_5_s': 1, 'still_listening_after_two_silences': False, 'verdict': 'loop stopped after silence'}
+barge: {'listen_opened_after_ms': 416, 'old_answer_spoke_again_after_barge': False, 'state_after': 'listening'}
+  'hello'                      lastword->voice  4429 ms · final->voice  2051 ms · sentences 2 calls ['speakId', 'speakId'] gaps [253] rearm 1006
+  'what do you offer'          lastword->voice  4471 ms · final->voice  1989 ms · sentences 5 calls ['speakId', 'speakId', 'speakId', 'speakId', 'speakId'] gaps [249, 248, 263, 164] rearm 999
+  'who are you'                lastword->voice  4510 ms · final->voice  1978 ms · sentences 2 calls ['speakId', 'speakId'] gaps [163] rearm 1003
+  'how much does it cost'      lastword->voice  4416 ms · final->voice  1908 ms · sentences 5 calls ['speakId', 'speakId', 'speakId', 'speakId', 'speakId'] gaps [175, 250, 162, 163] rearm 953
+  'thank you'                  lastword->voice  4673 ms · final->voice  2054 ms · sentences 2 calls ['speakId', 'speakId'] gaps [249] rearm 993

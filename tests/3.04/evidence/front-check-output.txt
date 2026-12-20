@@ -1,0 +1,39 @@
+PASS on open the screen is her (only #her is on)  — ['her']
+PASS her section is labelled RVLXNX SYNTH EXCELSIOR
+PASS no bottom nav bar on the front
+PASS she owns the screen: stage is the largest region (>= 60% of the viewport height)  — stage 596px, dock 178px, banner 30px
+PASS nothing over her on open (only her figure is visible in the stage)
+PASS minimal dock: MENU, mic orb, hands-free, type box, send  — ['menuBtn', 'orb', 'hf', 'q', 'sendBtn']
+PASS caption sits below her (in the dock, under the stage)  — {'w': 412, 'h': 42, 'x': 0, 'y': 633.203125, 'vis': True}
+PASS #menu not in front by default
+PASS #thread not in front by default
+PASS #chips not in front by default
+PASS #threadBtn not in front by default
+PASS #attachBtn not in front by default
+PASS #noteBtn not in front by default
+PASS #registry not in front by default
+PASS #vitals not in front by default
+PASS #settings not in front by default
+PASS banner static text 3.04
+PASS background ledger runs while hidden (seals and auto-verifies)  — 7->8, verify True
+PASS background ledger status kept current while hidden  — REGISTRYLast verify: PASS 8 entries, head 10a56d3240fa551b · 02:11:15 AMTamper d
+PASS vitals clock keeps running while hidden  — 13s -> 14s
+PASS MENU opens the background sheet
+PASS the open menu stays below her face (top of sheet below the upper 40% of the stage)  — sheet top 362, stage top 30, stage h 596
+PASS menu holds conversation, attach, voice note, ledger/catalog, vitals/self-check, settings  — ['CONVERSATION', 'ATTACH', 'VOICE NOTE', 'LEDGER · CATALOG', 'VITALS · SELF‑CHECK', 'SETTINGS']
+PASS services (chips) are in the menu  — ['What do you offer?', 'Book a Trail Check', 'Show me the catalog']
+PASS menu → registry → BACK TO HER
+PASS Vitals shows the voice latency row  — no spoken turn yet
+PASS Vitals keeps Run Self-check
+PASS menu → vitals → BACK TO HER
+PASS menu → settings → BACK TO HER
+PASS menu → conversation opens the thread (history kept)
+PASS Android back closes the thread and returns to her
+PASS Android back closes the menu
+PASS typing still works from the dock
+PASS typed message answered while the thread stays behind her
+PASS unread dot lights on MENU
+PASS face rig running  — procedural (WebGL)
+PASS 0 page errors
+
+37 passed, 0 failed

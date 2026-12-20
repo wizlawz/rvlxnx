@@ -1,6 +1,9 @@
 /* =========================================================
    LIVE — real-time conversation (Gemini Live): she hears you continuously,
    answers in her own voice as you finish, and stops the moment you cut in.
+   Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (sandbox; not phone-verified). Run: part of the RVLXNX page (web-src/assemble.py). Works with: RVLXNX app 3.00-3.04. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+   3.04: the live line hands the turn over after 0.7 s of silence with high end-of-speech sensitivity (3.03: 1.1 s, low).
+   Not run against the live API in this build (the sandbox build is keyless); the setup is the documented one.
    ========================================================= */
 const LIVE_MODELS=["gemini-3.1-flash-live-preview","gemini-2.5-flash-native-audio-latest"];
 const LV={on:false,ws:null,ready:false,model:0,handle:null,you:"",her:"",retry:0,speaking:false,lastIn:0};
@@ -21,7 +24,7 @@ function liveConnect(){
   CAP.mode="hint";setHint("One moment…");clearTimeout(LV.guard);LV.guard=setTimeout(()=>{if(LV.on&&!LV.ready){stageFail("live line","no setup reply within 8 s ("+model+")");liveFallback()}},8000);
   ws.onopen=()=>{const setup={model:"models/"+model,generationConfig:{responseModalities:["AUDIO"],speechConfig:{languageCode:"en-US",voiceConfig:{prebuiltVoiceConfig:{voiceName:S.liveVoice||"Aoede"}}}},
       systemInstruction:{parts:[{text:liveSystem()}]},tools:liveTools(),inputAudioTranscription:{},outputAudioTranscription:{},
-      realtimeInputConfig:{automaticActivityDetection:{startOfSpeechSensitivity:"START_SENSITIVITY_LOW",endOfSpeechSensitivity:"END_SENSITIVITY_LOW",silenceDurationMs:1100,prefixPaddingMs:200}},
+      realtimeInputConfig:{automaticActivityDetection:{startOfSpeechSensitivity:"START_SENSITIVITY_LOW",endOfSpeechSensitivity:"END_SENSITIVITY_HIGH",silenceDurationMs:700,prefixPaddingMs:200}},
       contextWindowCompression:{slidingWindow:{}},sessionResumption:LV.handle?{handle:LV.handle}:{}};
     liveSend({setup})};
   ws.onmessage=ev=>{let m;try{m=JSON.parse(typeof ev.data==="string"?ev.data:new TextDecoder().decode(ev.data))}catch(e){return}liveMsg(m)};

@@ -1,5 +1,9 @@
 /* =========================================================
-   REGISTRY / VITALS / SETTINGS + BOOT (3.01; amended 3.02, 3.03) — Built by Hark, for Lighthouse (Wizlawz). Always in beta.
+   REGISTRY / VITALS / SETTINGS + BOOT (3.01; amended 3.02, 3.03, 3.04)
+   Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (sandbox; not phone-verified). Run: part of the RVLXNX page. Works with: RVLXNX app 3.00-3.04.
+   Questions or changes: bring them back to Hark. Always in beta. Show the work.
+   3.04: RVLXNX SYNTH EXCELSIOR is the primary user gate. The app opens on her, always; the background screens open
+   only from the dock's MENU and each has BACK TO HER. Everything that ran before still runs, unseen, behind her.
    ========================================================= */
 function summary(e){const d=e.data||{};
   if(e.kind==="booking")return (d.type||"")+" · "+(d.name||"")+" · "+(d.contact||"");
@@ -71,12 +75,18 @@ $("bRepick").onclick=()=>auditionVoices(true);
 if(window.speechSynthesis&&!NATIVE)speechSynthesis.onvoiceschanged=()=>auditionVoices(false);
 /* nav */
 let current="her";
-function show(s){current=s;document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id===s));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));if(s==="registry")renderRegistry();if(s==="vitals"){renderReceipts();renderFaults()}if(s==="her")sizeStage()}
+function show(s){current=s;menuOpen(false);document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id===s));document.querySelectorAll("#menu .mi[data-s]").forEach(b=>b.classList.toggle("lit",b.dataset.s===s));if(s==="registry")renderRegistry();if(s==="vitals"){renderReceipts();renderFaults();renderLatency()}if(s==="her")sizeStage();else{const sc=$(s);if(sc)sc.scrollTop=0}}
+/* 3.04: the one MENU in the dock - the door to everything running behind her */
+function menuOpen(on){const m=$("menu");if(!m)return;m.classList.toggle("open",!!on);$("menuBtn").classList.toggle("lit",!!on)}
+$("menuBtn").onclick=()=>{if(current!=="her"){show("her");return}if($("thread").classList.contains("open"))threadOpen(false);menuOpen(!$("menu").classList.contains("open"))};
+$("menuClose").onclick=()=>menuOpen(false);
+document.querySelectorAll("#menu .mi[data-s]").forEach(b=>b.onclick=()=>show(b.dataset.s));
+document.querySelectorAll(".hdr .back").forEach(b=>b.onclick=()=>show("her"));
+$("stage").addEventListener("click",e=>{if($("menu").classList.contains("open")&&!e.target.closest("#menu"))menuOpen(false)});
 /* the conversation, behind a tap */
-function threadOpen(on){$("thread").classList.toggle("open",!!on);$("threadBtn").classList.toggle("lit",!!on);if(on){unread=0;$("threadBadge").textContent="";$("log").scrollTop=$("log").scrollHeight}}
+function threadOpen(on){if(on)menuOpen(false);$("thread").classList.toggle("open",!!on);$("threadBtn").classList.toggle("lit",!!on);if(on){unread=0;$("threadBadge").textContent="";$("menuDot").textContent="";$("log").scrollTop=$("log").scrollHeight}}
 $("threadBtn").onclick=()=>threadOpen(!$("thread").classList.contains("open"));$("threadClose").onclick=()=>threadOpen(false);$("caption").onclick=()=>threadOpen(true);
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.s===current){const sc=$(current);if(sc)sc.scrollTop=0;return}show(b.dataset.s)});
-window.goBack=()=>{if($("thread").classList.contains("open")){threadOpen(false);return true}if(current!=="her"){show("her");return true}return false};
+window.goBack=()=>{if($("menu").classList.contains("open")){menuOpen(false);return true}if($("thread").classList.contains("open")){threadOpen(false);return true}if(current!=="her"){show("her");return true}return false};
 function sendTyped(){const t=$("q").value;$("q").value="";autoGrow();if(t.trim()){_woke=true;handle(t.replace(/\s+$/,""),"text")}}
 function autoGrow(){const q=$("q");q.style.height="auto";q.style.height=Math.min(120,q.scrollHeight)+"px"}
 $("q").addEventListener("input",autoGrow);
@@ -108,10 +118,16 @@ seal("awakening",{identity_sha256:ID_HASH,build:BUILD,cycles:store.get("ex.cycle
 setInterval(autoDrill,3600000);
 renderAuto();setState("idle");
 addMsg("ex",INTRO,null,{chips:["What do you offer?","Book a Trail Check","Show me the catalog"],receipt:"receipt · build "+BUILD+" · registry "+(REG.L.lastVerify.pass?"✓ ":"✗ ")+REG.entries().length+" · aether "+(AETH.L.lastVerify.pass?"✓ ":"✗ ")+AETH.entries().length});
-unread=0;$("threadBadge").textContent="";captionHer(INTRO);captionFade(9000);
+unread=0;$("threadBadge").textContent="";$("menuDot").textContent="";captionHer(INTRO);captionFade(9000);renderLatency();
 let _woke=false;function wake(){if(_woke)return;_woke=true;
   try{const C=window.AudioContext||window.webkitAudioContext;if(C){const c=new C();c.resume();const o=c.createBuffer(1,1,22050),n=c.createBufferSource();n.buffer=o;n.connect(c.destination);n.start(0)}}catch(e){}
   say(INTRO)}
 document.addEventListener("pointerdown",e=>{if(!_woke&&!e.target.closest("#orb,button,input,textarea,a,select"))wake()},true);
 document.addEventListener("click",e=>{if(!_woke&&e.target.closest("#orb,button"))_woke=true},true);
 if(NATIVE&&Native.consumeAssist&&Native.consumeAssist())setTimeout(()=>onAssist(),600);
+/* 3.04: with hands-free on, she is listening as soon as she is open (the app's microphone permission is already held) */
+else if(NATIVE&&S.handsFree&&Native.micGranted())setTimeout(()=>{if(state==="idle"&&!V.active&&!busy&&!liveIsOn()&&current==="her")listen()},1200);
+/* 3.04: she is the gate - after a real absence (over a minute away) the app comes back to her, not to a back screen.
+   A quick hop out (say, to copy a key into Settings) returns where you were. */
+let _pausedAt=0;const _onPause=window.onAppPause;window.onAppPause=()=>{_pausedAt=Date.now();if(_onPause)_onPause()};
+window.onAppResume=()=>{if(current!=="her"&&_pausedAt&&Date.now()-_pausedAt>60000)show("her")};

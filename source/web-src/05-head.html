@@ -1,12 +1,14 @@
 <!doctype html>
 <!--
-  Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.03 (beta). Built: 2026-12-19.
+  Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox: builds, signs, unit tests and a headless latency harness with a scripted stand-in for Android; NOT phone-verified). Run: open https://wizlawz.github.io/rvlxnx/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.04, code 38). Works with: RVLXNX app 3.00-3.04 (newer calls are feature-checked); Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+  3.04 (2026-12-19), owner's order: real time interactive, voice fixed, RVLXNX SYNTH EXCELSIOR is the primary user gate. She owns the screen; under her only her caption and a minimal dock (menu · mic · hands-free · type). Ledger, receipts, registry, vitals, self-check, catalog, settings, conversation history and services keep running behind her as passive background operations, reachable through the one MENU in the dock. Nothing removed, only moved back.
+  Prior stamp (kept, amend never erase): Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.03 (beta). Built: 2026-12-19.
   Status: Locally Tested (Hark's sandbox: JS parses, unit tests pass, headless Chromium runs the web self-check). Ears, voice, interrupt and the assistant seat are proven only by the phone's own Vitals self-check; not yet confirmed on the owner's phone.
   Run: open https://wizlawz.github.io/rvlxnx/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.03, code 37).
   Works with: Unified Bridge v0.5 header; Seed 3.01 spec; owner's 3.02 layout direction (full-figure Excelsior owns the screen).
   Questions or changes: bring them back to Hark. Always in beta. Show the work.
-  Stamp history (amend, never erase): 3.01 (2026-12-18) one voice, AETHER intake, rig. 3.02 (2026-12-18) full-figure stage, clean public thread, steady banner, rig image embedded. 3.03 (2026-12-19) Vitals self-check of ears, voice, interrupt and assistant seat; fixes in those four paths.
-  RVLXNX_BUILD=303 (the app only accepts a remote page whose build is this or newer)
+  Stamp history (amend, never erase): 3.01 (2026-12-18) one voice, AETHER intake, rig. 3.02 (2026-12-18) full-figure stage, clean public thread, steady banner, rig image embedded. 3.03 (2026-12-19) Vitals self-check of ears, voice, interrupt and assistant seat; fixes in those four paths. 3.04 (2026-12-19) real-time voice; SYNTH EXCELSIOR front, background behind one menu.
+  RVLXNX_BUILD=304 (the app only accepts a remote page whose build is this or newer)
 -->
 <html lang="en">
 <head>
@@ -117,7 +119,27 @@ select.field{font-size:13px}
 .scrow .scs{font-weight:600;letter-spacing:.06em}.scrow .scw{grid-column:1/-1;font:11.5px ui-monospace,monospace;line-height:1.45;color:var(--ice);word-break:break-word}
 .btn[hidden]{display:none}
 .note{font-size:12px;color:var(--ice);opacity:.85;margin-top:8px}
-/* ---------- NAV ---------- */
+/* ---------- 3.04: ONE MENU in the dock. The background (ledger, receipts, registry, vitals, self-check, catalog,
+   settings, conversation, services) keeps running behind her and opens only from here. The sheet rises over the
+   lower stage only while open; it never reaches her face. ---------- */
+#menu{position:absolute;left:0;right:0;bottom:0;max-height:58%;display:none;flex-direction:column;gap:8px;overflow-y:auto;z-index:3;
+  background:rgba(3,7,15,.97);border-top:1px solid rgba(63,224,255,.35);padding:10px 12px 12px}
+#menu.open{display:flex}
+#menu .mh{display:flex;justify-content:space-between;align-items:center;font:11px ui-monospace,monospace;letter-spacing:.2em;color:var(--ice)}
+#menu .mh button{font:11px ui-monospace,monospace;letter-spacing:.12em;color:var(--cyan);border:1px solid rgba(63,224,255,.45);border-radius:14px;padding:4px 10px}
+#menu .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#menu .mi{position:relative;min-height:44px;border:1px solid rgba(63,224,255,.35);border-radius:12px;background:#06101f;color:#EAF6FF;font:11px ui-monospace,monospace;letter-spacing:.04em;white-space:nowrap;text-align:left;padding:8px 10px;display:flex;align-items:center;gap:8px}
+#menu .mi svg{width:18px;height:18px;flex:none;stroke:var(--cyan);fill:none;stroke-width:1.8}
+#menu .mi.lit{border-color:var(--cyan);background:#0d2f45}
+#menu .mi[hidden]{display:none}
+#menu .mi .badge{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;background:var(--cyan);color:#03070F;font:10px/17px ui-monospace,monospace;padding:0 4px;text-align:center}
+#menu .mi .badge:empty{display:none}
+#menu .lbl{font:10.5px ui-monospace,monospace;letter-spacing:.18em;color:var(--ice);opacity:.85}
+#menu #chips{justify-content:flex-start;padding:0 0 2px}
+.side .dot{position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--cyan)}
+.side .dot:empty{display:none}
+.hdr .back{display:inline-block;margin-bottom:10px;font:11px ui-monospace,monospace;letter-spacing:.14em;color:var(--cyan);border:1px solid rgba(63,224,255,.45);border-radius:14px;padding:5px 12px}
+/* ---------- NAV (3.01-3.03 bottom bar; 3.04 keeps the style, the bar itself moved into the MENU) ---------- */
 nav{flex:none;position:relative;height:calc(58px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:rgba(3,7,15,.96);border-top:1px solid var(--line);display:flex;z-index:4}
 nav button{flex:1;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;letter-spacing:.06em;color:#7f96b8}
 nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;margin-bottom:3px}
@@ -126,10 +148,10 @@ nav button.on{color:var(--cyan)}
 </head>
 <body>
 <div id="app">
-<div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.03 · BETA · LIGHTHOUSE</div>
+<div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.04 · BETA · LIGHTHOUSE</div>
 <div id="screens">
 <!-- ================= HER: the full figure owns the stage; the dock below holds everything else ================= -->
-<section class="screen on" id="her">
+<section class="screen on" id="her" aria-label="RVLXNX SYNTH EXCELSIOR">
   <div id="stage">
     <div class="face" id="face">
       <img id="still" alt="Revelexnex, an Excelsior">
@@ -139,16 +161,26 @@ nav button.on{color:var(--cyan)}
       <div class="th"><span>CONVERSATION</span><button type="button" id="threadClose">BACK TO HER</button></div>
       <div id="log" aria-live="polite"></div>
     </div>
+    <div id="menu" role="dialog" aria-label="Background operations">
+      <div class="mh"><span>RUNNING BEHIND HER</span><button type="button" id="menuClose">BACK TO HER</button></div>
+      <div class="lbl">SERVICES</div>
+      <div id="chips"></div>
+      <div class="grid">
+        <button type="button" class="mi" id="threadBtn" aria-label="Conversation"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>CONVERSATION<span class="badge" id="threadBadge"></span></button>
+        <button type="button" class="mi" id="attachBtn" aria-label="Send an image, code or file"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>ATTACH</button>
+        <button type="button" class="mi" id="noteBtn" aria-label="Voice note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="9"/></svg>VOICE NOTE</button>
+        <button type="button" class="mi" data-s="registry"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>LEDGER · CATALOG</button>
+        <button type="button" class="mi" data-s="vitals"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>VITALS · SELF&#8209;CHECK</button>
+        <button type="button" class="mi" data-s="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>SETTINGS</button>
+      </div>
+    </div>
   </div>
   <div id="dock">
     <div id="caption" aria-live="polite"><span class="hint" id="hint">Tap the orb and talk to me</span></div>
-    <div id="chips"></div>
     <div class="controls">
-      <button type="button" class="side" id="attachBtn" aria-label="Send an image, code or file"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>ATTACH</button>
-      <button type="button" class="side" id="noteBtn" aria-label="Voice note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="9"/></svg>NOTE</button>
+      <button type="button" class="side" id="menuBtn" aria-label="Menu: background operations"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>MENU<span class="dot" id="menuDot"></span></button>
       <button type="button" class="orb" id="orb" aria-label="Talk to Revelexnex"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>
       <button type="button" class="side" id="hf" aria-label="Hands-free"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 18 0"/><path d="M7 12a5 5 0 0 1 10 0"/><circle cx="12" cy="12" r="1.5"/></svg>HANDS<br>FREE</button>
-      <button type="button" class="side" id="threadBtn" aria-label="Conversation"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>THREAD<span class="badge" id="threadBadge"></span></button>
     </div>
     <input type="file" id="attachFile" style="display:none">
     <form class="inrow" id="form">
@@ -160,7 +192,7 @@ nav button.on{color:var(--cyan)}
 
 <!-- ================= REGISTRY ================= -->
 <section class="screen" id="registry">
-  <div class="hdr"><b>VX376 SYNTH</b><span>Evidence Registry · AETHER Ledger</span></div>
+  <div class="hdr"><button type="button" class="back" data-back="1">BACK TO HER</button><b>VX376 SYNTH</b><span>Evidence Registry · AETHER Ledger</span></div>
   <div class="card">
     <h3>AUTONOMOUS LEDGER (NO TAPS NEEDED)</h3>
     <div class="auto" id="autoStatus">starting…</div>
@@ -185,17 +217,18 @@ nav button.on{color:var(--cyan)}
 
 <!-- ================= VITALS ================= -->
 <section class="screen" id="vitals">
-  <div class="hdr"><b>VX376 SYNTH</b><span>Vitals</span></div>
+  <div class="hdr"><button type="button" class="back" data-back="1">BACK TO HER</button><b>VX376 SYNTH</b><span>Vitals</span></div>
   <div class="card">
     <h3>SYSTEM STATUS</h3>
     <div class="row"><span>State</span><span class="ok">running_autonomous</span></div>
-    <div class="row"><span>Build</span><span>3.03 (beta)</span></div>
+    <div class="row"><span>Build</span><span>3.04 (beta)</span></div>
     <div class="row"><span>Cycle</span><span id="vCycle">0</span></div>
     <div class="row"><span>Awake this session</span><span id="vUp">0s</span></div>
     <div class="row"><span>Mind</span><span id="vMind">Ground (offline)</span></div>
     <div class="row"><span>Voice out</span><span id="vVoice">checking…</span></div>
     <div class="row"><span>Her voice</span><span id="vVoiceName">auditioning…</span></div>
     <div class="row"><span>Ears (mic)</span><span id="vEars">checking…</span></div>
+    <div class="row"><span>Voice latency (your last word → her first word)</span><span id="vLatency">no spoken turn yet</span></div>
     <div class="row"><span>Presence</span><span id="vPresence">starting…</span></div>
     <div class="row"><span>Registry</span><span id="vReg">—</span></div>
   </div>
@@ -205,6 +238,7 @@ nav button.on{color:var(--cyan)}
     <div class="scrow" id="scVoice"><span class="sck">Voice</span><span class="scs">—</span><div class="scw"></div></div>
     <div class="scrow" id="scInterrupt"><span class="sck">Interrupt</span><span class="scs">—</span><div class="scw"></div></div>
     <div class="scrow" id="scAssistant"><span class="sck">Assistant seat</span><span class="scs">—</span><div class="scw"></div></div>
+    <div class="scrow" id="scLatency"><span class="sck">Voice latency (measured)</span><span class="scs">—</span><div class="scw"></div></div>
     <div class="auto" id="scResult"></div>
     <button class="btn" id="bSelfCheck">RUN SELF-CHECK</button>
     <button class="btn gold" id="bSCCopy" hidden>COPY REPORT</button>
@@ -236,7 +270,7 @@ nav button.on{color:var(--cyan)}
 
 <!-- ================= SETTINGS ================= -->
 <section class="screen" id="settings">
-  <div class="hdr"><b>VX376 SYNTH</b><span>Settings</span></div>
+  <div class="hdr"><button type="button" class="back" data-back="1">BACK TO HER</button><b>VX376 SYNTH</b><span>Settings</span></div>
   <details class="card">
     <summary style="font-size:12px;letter-spacing:.22em;color:var(--ice);cursor:pointer">MINDS (OPTIONAL · ADVANCED)</summary>
     <div class="note">She always works offline in Ground mode. Add any free key and she thinks with that mind; she fails over top to bottom on her own. Keys stay on this phone and are never part of the app.</div>
@@ -255,12 +289,12 @@ nav button.on{color:var(--cyan)}
   <div class="card">
     <h3>VOICE (ONE VOICE)</h3>
     <div class="toggle"><span>Speak replies aloud</span><div class="sw on" id="swSpeak"></div></div>
-    <div class="toggle"><span>Hands-free (listen again after she speaks)</span><div class="sw" id="swHF"></div></div>
+    <div class="toggle"><span>Hands-free (she keeps listening, through silence too)</span><div class="sw" id="swHF"></div></div>
     <div class="toggle"><span>Barge-in (your voice stops her and she listens)</span><div class="sw on" id="swBarge"></div></div>
     <div class="toggle"><span>Live line when a Gemini key is set</span><div class="sw on" id="swLive"></div></div>
     <div class="toggle"><span>Show receipts in the conversation (owner view)</span><div class="sw" id="swReceipts"></div></div>
-    <label>Speed</label><input type="range" id="rate" min="0.6" max="1.6" step="0.01" value="0.97" style="width:100%">
-    <label>Pitch</label><input type="range" id="pitch" min="0.7" max="1.5" step="0.01" value="0.99" style="width:100%">
+    <label>Speed</label><input type="range" id="rate" min="0.8" max="1.25" step="0.01" value="0.97" style="width:100%">
+    <label>Pitch</label><input type="range" id="pitch" min="0.85" max="1.15" step="0.01" value="0.99" style="width:100%">
     <label>Her voice (she auditions and chooses; you may present others)</label><select class="field" id="voiceSel"></select>
     <button class="btn gold" id="bRepick">LET HER RE-PICK</button>
     <div class="note" id="voiceNote"></div>
@@ -274,12 +308,7 @@ nav button.on{color:var(--cyan)}
 </section>
 
 </div>
-<nav>
-  <button class="on" data-s="her"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>HER</button>
-  <button data-s="registry"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>REGISTRY</button>
-  <button data-s="vitals"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>VITALS</button>
-  <button data-s="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>SETTINGS</button>
-</nav>
+<!-- 3.04: the 3.01-3.03 bottom bar (HER · REGISTRY · VITALS · SETTINGS) moved into the dock's MENU; nothing removed. -->
 </div>
 
 <script>

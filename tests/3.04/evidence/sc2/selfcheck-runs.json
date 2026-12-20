@@ -1,0 +1,223 @@
+[
+ {
+  "scenario": "native-denied",
+  "wall_seconds": 2.7,
+  "sealed_took_s": 2.3,
+  "rows": [
+   {
+    "item": "Ears",
+    "status": "FAIL",
+    "cls": "scs bad",
+    "reason": "microphone permission denied (Android will not ask again; it is off under App info \u203a Permissions)"
+   },
+   {
+    "item": "Voice",
+    "status": "PASS",
+    "cls": "scs ok",
+    "reason": "spoke \u201cSelf-check. Can you hear me?\u201d (started in 121 ms, engine com.google.android.tts, voice en-us-x-sfg-local \u00b7 media volume 9/15); mouth opened to 0.7 over 43 frames; 5 word timings from the engine"
+   },
+   {
+    "item": "Interrupt",
+    "status": "FAIL",
+    "cls": "scs bad",
+    "reason": "can't listen while she speaks: microphone permission denied (Android will not ask again; it is off under App info \u203a Permissions)"
+   },
+   {
+    "item": "Assistant seat",
+    "status": "FAIL",
+    "cls": "scs bad",
+    "reason": "role not held: RVLXNX is not this phone's default digital assistant \u00b7 listed as a candidate: yes \u00b7 no assist-gesture launch recorded yet on this install"
+   },
+   {
+    "item": "Voice latency (measured)",
+    "status": "voice 121 ms",
+    "cls": "scs ok",
+    "reason": "her voice starts 121 ms after a line \u00b7 in this check: no reply was heard, so no turn was timed \u00b7 in conversation this session: no spoken turn yet"
+   }
+  ],
+  "report": "RVLXNX self-check report\nBuilt by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.04 (beta). Built: 2026-12-19. Status: Self-checked on this phone: 1 of 4 PASS. Always in beta. Show the work.\nTime: Sun Dec 20 2026 02:11:13 GMT+0000 (Coordinated Universal Time) (2026-12-20T02:11:13.350Z)\nDevice: StubCo Bridge Stand-in \u00b7 Android 14 (SDK 34) \u00b7 app 3.04 (code 38) \u00b7 page 3.04 (304) \u00b7 WebView com.google.android.webview 143\nTook: 2.3 s (+ 0.4 s on Android's microphone prompt)\n\nEARS: FAIL \u2014 microphone permission denied (Android will not ask again; it is off under App info \u203a Permissions)\nVOICE: PASS \u2014 spoke \u201cSelf-check. Can you hear me?\u201d (started in 121 ms, engine com.google.android.tts, voice en-us-x-sfg-local \u00b7 media volume 9/15); mouth opened to 0.7 over 43 frames; 5 word timings from the engine\nINTERRUPT: FAIL \u2014 can't listen while she speaks: microphone permission denied (Android will not ask again; it is off under App info \u203a Permissions)\nASSISTANT SEAT: FAIL \u2014 role not held: RVLXNX is not this phone's default digital assistant \u00b7 listed as a candidate: yes \u00b7 no assist-gesture launch recorded yet on this install\nLATENCY (measured on this device): her voice starts 121 ms after a line \u00b7 in this check: no reply was heard, so no turn was timed \u00b7 in conversation this session: no spoken turn yet \u00b7 settings: page ends listening 700 ms after your last word, Android asked for 700 ms of silence, engine queue (app 3.04)\n\nSealed: registry #8 \u00b7 self_check \u00b7 hash dad9261f2f00137be05f5eb8055f471c2c6f8dfe9b7d72725800d2c554bd557c \u00b7 prev 509ec734ed24d34f\nEvents: 151ms mic=microphone permission denied (Android wi, 272ms speakStart=v1, 733ms speakEnd=v1, 874ms speakStart=v2, 2024ms speakEnd=v2",
+  "copy_button": true,
+  "copied_equals_report": true,
+  "self_check_entry": {
+   "seq": 8,
+   "hash": "dad9261f2f00137be05f5eb8055f471c2c6f8dfe9b7d72725800d2c554bd557c"
+  },
+  "sealed_fields": [
+   "android",
+   "app",
+   "build",
+   "device",
+   "latency",
+   "mic_prompt_wait_s",
+   "results",
+   "time",
+   "time_local",
+   "took_s"
+  ],
+  "chain_verify": {
+   "ok": true,
+   "pass": true,
+   "n": 8,
+   "head": "dad9261f2f00137be05f5eb8055f471c2c6f8dfe9b7d72725800d2c554bd557c",
+   "time": "2026-12-20T02:11:16.423Z",
+   "broke": null
+  },
+  "chat_bubbles_before": 1,
+  "chat_bubbles_after": 1,
+  "caption_after": "Copied",
+  "page_errors": [],
+  "stub_calls": [
+   "speakId:Self-check.",
+   "speakQueue:Can you hear me?",
+   "speakId:Can you hear me?"
+  ]
+ },
+ {
+  "scenario": "native-no-tts",
+  "wall_seconds": 6.2,
+  "sealed_took_s": 6.1,
+  "rows": [
+   {
+    "item": "Ears",
+    "status": "FAIL",
+    "cls": "scs bad",
+    "reason": "the recognizer was ready but no words were heard \u00b7 peak input level 6.5 dB \u00b7 recognizer com.google.android.googlequicksearchbox/\u2026GoogleRecognitionService"
+   },
+   {
+    "item": "Voice",
+    "status": "FAIL",
+    "cls": "scs bad",
+    "reason": "text-to-speech has no usable voice: missing voice data (engine com.google.android.tts) [engine com.google.android.tts \u00b7 voices 0]"
+   },
+   {
+    "item": "Interrupt",
+    "status": "FAIL",
+    "cls": "scs bad",
+    "reason": "can't be tested: her voice did not start (see VOICE)"
+   },
+   {
+    "item": "Assistant seat",
+    "status": "PASS",
+    "cls": "scs ok",
+    "reason": "role held; Android opened her assist session and she came up in 421 ms (startAssistantActivity, running window) \u00b7 no assist-gesture launch recorded yet on this install"
+   },
+   {
+    "item": "Voice latency (measured)",
+    "status": "\u2014",
+    "cls": "scs ok",
+    "reason": "her voice starts \u2014 (no voice) \u00b7 in this check: no reply was heard, so no turn was timed \u00b7 in conversation this session: no spoken turn yet"
+   }
+  ],
+  "report": "RVLXNX self-check report\nBuilt by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.04 (beta). Built: 2026-12-19. Status: Self-checked on this phone: 1 of 4 PASS. Always in beta. Show the work.\nTime: Sun Dec 20 2026 02:11:29 GMT+0000 (Coordinated Universal Time) (2026-12-20T02:11:29.446Z)\nDevice: StubCo Bridge Stand-in \u00b7 Android 14 (SDK 34) \u00b7 app 3.04 (code 38) \u00b7 page 3.04 (304) \u00b7 WebView com.google.android.webview 143\nTook: 6.1 s\n\nEARS: FAIL \u2014 the recognizer was ready but no words were heard \u00b7 peak input level 6.5 dB \u00b7 recognizer com.google.android.googlequicksearchbox/\u2026GoogleRecognitionService\nVOICE: FAIL \u2014 text-to-speech has no usable voice: missing voice data (engine com.google.android.tts) [engine com.google.android.tts \u00b7 voices 0]\nINTERRUPT: FAIL \u2014 can't be tested: her voice did not start (see VOICE)\nASSISTANT SEAT: PASS \u2014 role held; Android opened her assist session and she came up in 421 ms (startAssistantActivity, running window) \u00b7 no assist-gesture launch recorded yet on this install\nLATENCY (measured on this device): her voice starts \u2014 (no voice) \u00b7 in this check: no reply was heard, so no turn was timed \u00b7 in conversation this session: no spoken turn yet \u00b7 settings: page ends listening 700 ms after your last word, Android asked for 700 ms of silence, engine queue (app 3.04)\n\nSealed: registry #10 \u00b7 self_check \u00b7 hash 253c96460cf5b9a67e441416920502cbdd86b5eaaeaef36823e672f6ef6cfcef \u00b7 prev 9f8edf4468700dab\nEvents: 151ms mic=already granted, 156ms speakEnd=v1, 159ms speakEnd=v2, 753ms listen=ready, 5453ms listenErr=timeout, 6088ms assistProbe",
+  "copy_button": true,
+  "copied_equals_report": true,
+  "self_check_entry": {
+   "seq": 10,
+   "hash": "253c96460cf5b9a67e441416920502cbdd86b5eaaeaef36823e672f6ef6cfcef"
+  },
+  "sealed_fields": [
+   "android",
+   "app",
+   "build",
+   "device",
+   "latency",
+   "mic_prompt_wait_s",
+   "results",
+   "time",
+   "time_local",
+   "took_s"
+  ],
+  "chain_verify": {
+   "ok": true,
+   "pass": true,
+   "n": 10,
+   "head": "253c96460cf5b9a67e441416920502cbdd86b5eaaeaef36823e672f6ef6cfcef",
+   "time": "2026-12-20T02:11:35.967Z",
+   "broke": null
+  },
+  "chat_bubbles_before": 1,
+  "chat_bubbles_after": 1,
+  "caption_after": "Copied",
+  "page_errors": [],
+  "stub_calls": [
+   "speakId:Self-check.",
+   "speakQueue:Can you hear me?",
+   "speakId:Can you hear me?",
+   "listen"
+  ]
+ },
+ {
+  "scenario": "native-old-app",
+  "wall_seconds": 5.1,
+  "sealed_took_s": 5,
+  "rows": [
+   {
+    "item": "Ears",
+    "status": "PASS",
+    "cls": "scs ok",
+    "reason": "heard and transcribed: \u201chello\u201d"
+   },
+   {
+    "item": "Voice",
+    "status": "PASS",
+    "cls": "scs ok",
+    "reason": "spoke \u201cSelf-check. Can you hear me?\u201d (started in 121 ms); mouth opened to 0.68 over 43 frames; 5 word timings from the engine"
+   },
+   {
+    "item": "Interrupt",
+    "status": "NOT AVAILABLE",
+    "cls": "scs warn",
+    "reason": "needs app 3.03 (this app can't report its interrupt monitor)"
+   },
+   {
+    "item": "Assistant seat",
+    "status": "NOT AVAILABLE",
+    "cls": "scs warn",
+    "reason": "needs app 3.03 (this app can't read the assistant role)"
+   },
+   {
+    "item": "Voice latency (measured)",
+    "status": "0.13 s",
+    "cls": "scs ok",
+    "reason": "her voice starts 121 ms after a line \u00b7 in this check: your last word \u2192 her first word 128 ms (final words \u2192 her first word 128 ms) \u00b7 in conversation this session: no spoken turn yet"
+   }
+  ],
+  "report": "RVLXNX self-check report\nBuilt by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.04 (beta). Built: 2026-12-19. Status: Self-checked on this phone: 2 of 4 PASS. Always in beta. Show the work.\nTime: Sun Dec 20 2026 02:11:48 GMT+0000 (Coordinated Universal Time) (2026-12-20T02:11:48.306Z)\nDevice: (this app build can't report the model) \u00b7 Android 14 \u00b7 app 3.02 \u00b7 page 3.04 (304)\nTook: 5 s\n\nEARS: PASS \u2014 heard and transcribed: \u201chello\u201d\nVOICE: PASS \u2014 spoke \u201cSelf-check. Can you hear me?\u201d (started in 121 ms); mouth opened to 0.68 over 43 frames; 5 word timings from the engine\nINTERRUPT: NOT AVAILABLE \u2014 needs app 3.03 (this app can't report its interrupt monitor)\nASSISTANT SEAT: NOT AVAILABLE \u2014 needs app 3.03 (this app can't read the assistant role)\nLATENCY (measured on this device): her voice starts 121 ms after a line \u00b7 in this check: your last word \u2192 her first word 128 ms (final words \u2192 her first word 128 ms) \u00b7 in conversation this session: no spoken turn yet \u00b7 settings: page ends listening 700 ms after your last word, Android asked for 2500 ms of silence, one line at a time\n\nSealed: registry #8 \u00b7 self_check \u00b7 hash 7425bba7f07d635bb1bd1eb652ab1bab7873d2682f758b8fa17b6c0e3d7511c4 \u00b7 prev b8621f19e7d27465\nEvents: 152ms mic=already granted, 273ms speakStart=v1, 734ms speakEnd=v1, 854ms speakStart=v2, 2004ms speakEnd=v2, 2560ms listen=ready, 3761ms heard=hello, 3889ms speakStart=v3, 4809ms speakEnd=v3",
+  "copy_button": true,
+  "copied_equals_report": true,
+  "self_check_entry": {
+   "seq": 8,
+   "hash": "7425bba7f07d635bb1bd1eb652ab1bab7873d2682f758b8fa17b6c0e3d7511c4"
+  },
+  "sealed_fields": [
+   "android",
+   "app",
+   "build",
+   "device",
+   "latency",
+   "mic_prompt_wait_s",
+   "results",
+   "time",
+   "time_local",
+   "took_s"
+  ],
+  "chain_verify": {
+   "ok": true,
+   "pass": true,
+   "n": 8,
+   "head": "7425bba7f07d635bb1bd1eb652ab1bab7873d2682f758b8fa17b6c0e3d7511c4",
+   "time": "2026-12-20T02:11:53.708Z",
+   "broke": null
+  },
+  "chat_bubbles_before": 1,
+  "chat_bubbles_after": 1,
+  "caption_after": "Copied",
+  "page_errors": [],
+  "stub_calls": [
+   "speakId:Self-check.",
+   "speakId:Can you hear me?",
+   "listen",
+   "speakId:I heard you."
+  ]
+ }
+]
