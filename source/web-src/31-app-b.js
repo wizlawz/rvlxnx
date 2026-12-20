@@ -184,7 +184,9 @@ async function handle(text,via,shown,extra){extra=extra||{};
   if(via!=="pipeline")captionYou(ownerAnswer?"••••":text.slice(0,140));setState("thinking");
   let r;const failed=[];
   if(CATGATE&&via!=="pipeline"){r=Object.assign({mind:"ground (catalog gate)",trail:["catalog_answer"]},catalogAnswer(text))}
-  else if(via!=="pipeline"&&(r=ownerClaim(text))){r=Object.assign({mind:"ground (owner key)"},r)}
+  else if(via!=="pipeline"&&(r=ownerClaim(text))){r=Object.assign({mind:"ground (owner key)"},r);try{arrivePassive(text,via)}catch(e){stageFail("arrival",String(e))}}
+  /* 3.07: passive identification: a name or kind said in passing is recorded behind her; only a refused name gets a word in front */
+  else if(via!=="pipeline"&&(r=(()=>{try{return arrivePassive(text,via)}catch(e){stageFail("arrival",String(e));return null}})())){r=Object.assign({mind:"ground (arrival)"},r)}
   else{const m=/^\s*(?:please\s+)?(?:register|add|put)\s+(.+?)\s+(?:in|into|to)\s+(?:the\s+|your\s+)?catalog\b[:\s-]*(.*)$/i.exec(text)||/^\s*(?:register|catalog)\s*[:\-]\s*(.+?)(?:\s+[-–—:]\s+(.*))?$/i.exec(text);
     if(m&&via!=="pipeline")r=Object.assign({mind:"ground (catalog gate)",trail:["catalog_challenge"]},catalogChallenge(m[1],m[2]))}
   hist.push({role:"user",content:extra.image?[{type:"text",text},{type:"image_url",image_url:{url:"data:"+extra.image.mime+";base64,"+extra.image.b64}}]:text,text});
@@ -192,7 +194,7 @@ async function handle(text,via,shown,extra){extra=extra||{};
   if(!r){try{r=await think(hist,{onText:t=>{streamed=true;streamer.push(t)}})}catch(e){failed.push("think: "+String(e&&e.message||e).slice(0,120));r={reply:"Sorry, I lost that thought. Could you ask me again?",mind:"ground",trail:[]}}}
   if(r.failed)failed.push(...r.failed);r.failed=failed;
   /* self-healing: break a repeat loop instead of saying the same thing again */
-  const rh=sha256(r.reply.trim().toLowerCase());if(lastReplies.filter(x=>x===rh).length>=1&&!streamed&&!(r.trail||[]).includes("owner_claim")){/* 3.05: an owner-key refusal is said plainly every time */seal("self_heal",{stage:"answer",reason:"repeat loop broken",reply_sha256:rh});
+  const rh=sha256(r.reply.trim().toLowerCase());if(lastReplies.filter(x=>x===rh).length>=1&&!streamed&&!(r.trail||[]).includes("owner_claim")&&!(r.trail||[]).includes("arrival")){/* 3.05/3.07: owner-key and arrival refusals are said plainly every time */seal("self_heal",{stage:"answer",reason:"repeat loop broken",reply_sha256:rh});
     r.reply="I was about to repeat myself, so I've broken that loop. Tell me what you want next, or ask it another way.";r.trail=(r.trail||[]).concat(["self_heal"])}
   lastReplies.push(rh);lastReplies=lastReplies.slice(-3);
   hist.push({role:"assistant",content:r.reply,text:r.reply});

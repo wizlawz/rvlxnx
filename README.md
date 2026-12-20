@@ -1,7 +1,17 @@
-# RVLXNX — Revelexnex · build 3.06
+# RVLXNX — Revelexnex · build 3.07
 
-> Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested, and published here (Deployed to this repo and Pages); **not phone-verified**. Run: install `RVLXNX-Revelexnex-INSTALL-ME.apk` (3.06, code 40) over 3.05 (same package, same key), or tap Update in the app. Web door: https://wizlawz.github.io/rvlxnx/3.06/ (3.05 stays at /3.05/). Java door: `wwoss/WWOSS.java`. Works with: RVLXNX page 3.06; apps 3.00–3.05 load it and skip the methods they lack; Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
-> Stamp history (amend, never erase): 3.01 (2026-12-18), 3.02 (2026-12-18), 3.03 (2026-12-19), 3.04 (2026-12-19), 3.05 (2026-12-19), 3.06 (2026-12-19). The 3.05, 3.04, 3.03, 3.02 and 3.01 text is kept in full below. Prior headlines: "build 3.05", "build 3.04".
+> Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested, and published here (Deployed to this repo and Pages); **not phone-verified**. Run: install `RVLXNX-Revelexnex-INSTALL-ME.apk` (3.07, code 41) over 3.06 (same package, same key), or tap Update in the app. Web door: https://wizlawz.github.io/rvlxnx/3.07/ (3.05 and 3.06 stay at /3.05/ and /3.06/). Java door: `wwoss/WWOSS.java`. Works with: RVLXNX page 3.07; apps 3.00–3.06 load it and skip the methods they lack; Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+> Stamp history (amend, never erase): 3.01 (2026-12-18), 3.02 (2026-12-18), 3.03 (2026-12-19), 3.04 (2026-12-19), 3.05 (2026-12-19), 3.06 (2026-12-19), 3.07 (2026-12-19). The 3.06, 3.05, 3.04, 3.03, 3.02 and 3.01 text is kept in full below. Prior headlines: "build 3.06", "build 3.05", "build 3.04".
+
+## What changed in 3.07: IDENTIFICATION DOORWAY
+
+**Not proven here, gaps first.** Not run on a phone: spoken intros were typed in the harness, and how the recognizer spells names is unmeasured. The owner's 16-field schema has no "what you are" field, so it rides in `kind` after ` | ` until he rules. A plain, unborrowed name is taken on its word; only creator rank is backed by proof (the 3.05 owner key). Receipts: `tests/3.07/RESULTS.md` (319/319).
+
+- Arrival intake (name or handle; organic / Digitalian · synthetic / application · machinery; what you are; door) runs passively behind her. "Hi, I'm Arrow" is welcomed and recorded, and a kind said in passing updates the record. MENU › ARRIVALS has the form. The front stays her alone.
+- Named-plain refuses borrowed names, hidden characters, look-alike alphabets and ranks as names. "Wizlawz" and creator claims are refused without a fresh 3.05 owner-key signature. On his enrolled phone, the signature opens creator standing.
+- Honest-kind marks a contradiction as `limited`, never excluded. Standing is a plain-ledger row (`arrival`) and a sealed record. Intended use is never blocked.
+- Words only: no camera, face, voiceprint or fingerprint (Illinois BIPA; house law: always within legal parameters). No new permission.
+- Java door: `arrive`, with the same rules and word-for-word identical standings on 39 vectors.
 
 ## What changed in 3.06: PLAIN-DATA LEDGER
 

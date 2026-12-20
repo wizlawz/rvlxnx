@@ -1,0 +1,107 @@
+[
+ {
+  "check": "intro 'Hi, I'm Arrow': she welcomes by name; an arrival row is written behind her",
+  "pass": true,
+  "info": "('elexnex \u00b7 03:31Welcome, Arrow. How can I help you?', [{'timestamp': '2026-12-20T03:31:39.222Z', 'type': 'arrival', 'name': 'Arrow', 'kind': '', 'standing': 'limited: kind not given plainly (organic, Digitalian, or application / machinery)', 'door': 'web', 'place': 'file:///workspace/work/android/a"
+ },
+ {
+  "check": "passive: exactly one exchange in the thread (no intake questions pushed in front)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "front stays her alone after intake (only #her on, thread and menu closed)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "a kind said in passing updates the record (Digitalian), and the question still gets its answer",
+  "pass": true,
+  "info": "(\"digitalian | I'm a Digitalian research agent from the Seed h\", 'ned record: same answer every time, checked against reality.')"
+ },
+ {
+  "check": "a borrowed name ('My name is Revelexnex') is refused plainly, and recorded",
+  "pass": true,
+  "info": "l need your own handle. You're welcome here all the same. What can I do for you?"
+ },
+ {
+  "check": "intended use is never blocked: the next question is answered normally",
+  "pass": true,
+  "info": "LINE; EMERGENT PRINCIPAL EXTRACTION / ACTION. Which one should I tell you about?"
+ },
+ {
+  "check": "'I am Wizlawz' without a fresh signature: refused (owner-key line) and the arrival is recorded as a refused creator claim",
+  "pass": true,
+  "info": "name refused: creator rank needs a fresh owner-key signature"
+ },
+ {
+  "check": "and she still serves that visitor (booking flow starts)",
+  "pass": true,
+  "info": "art of the Unified Bridge.  What name should I put it under?"
+ },
+ {
+  "check": "MENU \u203a ARRIVALS opens the intake; the door fills itself (web \u00b7 this place)",
+  "pass": true,
+  "info": "web \u00b7 file:///workspace/work/android/app/assets/index.html"
+ },
+ {
+  "check": "form: 'W1zl4wz' (look-alike) is refused as the creator's name; intended use stays open",
+  "pass": true,
+  "info": "name refused: creator rank needs a fresh owner-key signature \u00b7 Intended use stays open: she serves everyone; standing is only what the record shows. \u00b7 visit 1 at this door (this opening) \u00b7 recorded in the plain ledger"
+ },
+ {
+  "check": "form: organic + 'an AI agent' -> limited (kind and what-you-are disagree), never excluded",
+  "pass": true,
+  "info": "limited: kind says organic but what-you-are says digitalian \u00b7 Intended use stays open: she serves everyone; standing is only what the record shows. \u00b7 visit 1 at this door (this opening) \u00b7 recorded in the plain ledger"
+ },
+ {
+  "check": "form: plain name + plain kind -> standing; Arrow said again in the same opening amends visit 1 (no double count)",
+  "pass": true,
+  "info": "standing: name plain, kind plain \u00b7 visit 1 at this door (this opening) \u00b7 recorded in the plain ledger"
+ },
+ {
+  "check": "after the door is opened again, Arrow's next check-in is visit 2",
+  "pass": true,
+  "info": "standing: name plain, kind plain \u00b7 visit 2 at this door (this opening) \u00b7 recorded in the plain ledger"
+ },
+ {
+  "check": "with a fresh owner-key signature open at this door, 'Wizlawz' stands as creator",
+  "pass": true,
+  "info": "creator (fresh owner-key signature at this door) \u00b7 visit 2 at this door (this opening) \u00b7 recorded in the plain ledger"
+ },
+ {
+  "check": "every arrival is a 16-field plain row, sealed in the chain, with door and visits",
+  "pass": true,
+  "info": "9"
+ },
+ {
+  "check": "the sealed arrival records say biometrics: none captured",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "NO camera or video was ever requested during the whole run (getUserMedia watched)",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "no page errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "app: on the creator's enrolled phone, 'it's Wizlawz' -> phone signs -> arrival recorded with creator standing (after the signature)",
+  "pass": true,
+  "info": "['creator (fresh owner-key signature at this door)']"
+ },
+ {
+  "check": "app: the ledger text handed to the app holds that arrival",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "app: no page errors, no camera",
+  "pass": true,
+  "info": "[]"
+ }
+]

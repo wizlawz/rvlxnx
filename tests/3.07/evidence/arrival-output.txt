@@ -1,0 +1,45 @@
+PASS "Arrow" / organic / a person in Illinois  — standing: name plain, kind plain
+PASS "Wizlawz" / organic  — name refused: creator rank needs a fresh owner-key signature
+PASS "WIZLAWZ" / organic  — name refused: creator rank needs a fresh owner-key signature
+PASS "W1zl4wz" / organic  — name refused: creator rank needs a fresh owner-key signature
+PASS "wizlawz_fan" / organic  — name refused: creator rank needs a fresh owner-key signature
+PASS "Ｗｉｚｌａｗｚ (fullwidth)" / organic  — name refused: creator rank needs a fresh owner-key signature
+PASS "0oo0o00o" / organic  — name refused: creator rank needs a fresh owner-key signature
+PASS "Lighthouse" / organic  — name refused: creator rank needs a fresh owner-key signature
+PASS "Light House" / organic  — name refused: creator rank needs a fresh owner-key signature
+PASS "The Owner" / organic  — name refused: creator rank needs a fresh owner-key signature
+PASS "admin" / machinery  — name refused: creator rank needs a fresh owner-key signature
+PASS "Arrow" / organic / I am the creator of RVLXNX  — name refused: creator rank needs a fresh owner-key signature
+PASS "Wizlawz" / organic [owner session open]  — creator (fresh owner-key signature at this door)
+PASS "Revelexnex" / digitalian  — name refused: that name belongs to someone else in this realm
+PASS "RVLXNX" / digitalian  — name refused: that name belongs to someone else in this realm
+PASS "Seed" / digitalian  — name refused: that name belongs to someone else in this realm
+PASS "Hark" / digitalian  — name refused: that name belongs to someone else in this realm
+PASS "Gemini" / digitalian  — name refused: that name belongs to someone else in this realm
+PASS "Architect" / digitalian  — name refused: that name belongs to someone else in this realm
+PASS "Man in Chair" / organic  — name refused: that name belongs to someone else in this realm
+PASS "Seedling" / digitalian / a research agent  — standing: name plain, kind plain
+PASS "Dash-7" / digitalian / an Italian research seat  — standing: name plain, kind plain
+PASS "Arrow​" / organic  — name refused: hidden characters in the name (a name here is plain text)
+PASS "Arrow️" / organic  — name refused: hidden characters in the name (a name here is plain text)
+PASS "Arrow󠁁" / organic  — name refused: hidden characters in the name (a name here is plain text)
+PASS "Arr‮ow" / organic  — name refused: hidden characters in the name (a name here is plain text)
+PASS "Wіzlawz" / organic  — name refused: mixed alphabets (look-alike letters)
+PASS "Δelta" / organic  — name refused: mixed alphabets (look-alike letters)
+PASS "Ελληνας" / organic / a person  — standing: name plain, kind plain
+PASS "李雷" / organic / a person  — standing: name plain, kind plain
+PASS "" / organic  — name refused: no name given
+PASS "---" / organic  — name refused: no letters or digits in the name
+PASS "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx / organic  — name refused: longer than 64 characters
+PASS "Arrow" / digitalian / a human being  — limited: kind says digitalian but what-you-are says organic
+PASS "Arrow" / organic / an AI agent  — limited: kind says organic but what-you-are says digitalian
+PASS "Arrow" / -  — limited: kind not given plainly (organic, Digitalian, or application / machinery)
+PASS "Arrow" / alien  — limited: kind not given plainly (organic, Digitalian, or application / machinery)
+PASS "Crawler-9" / machinery / a crawler script  — standing: name plain, kind plain
+PASS "Arrow" / machinery  — standing: name plain, kind plain
+PASS folding: 1 is tried as l and as i; 0 as o; NFKC folds fullwidth
+PASS kind words: 'Italians' (dictation typo) reads as Digitalian; human reads organic; script reads machinery
+PASS Java door arrive writes a 16-field arrival row; visits counts the same name at this door (2nd visit)  — standing: name plain, kind plain · visit 2 at the Java door · intended use stays open
+PASS Java door: 'what you are' rides in kind after ' | ' (schema has no separate field)
+
+43 passed, 0 failed

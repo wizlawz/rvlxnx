@@ -1,0 +1,23 @@
+PASS intro 'Hi, I'm Arrow': she welcomes by name; an arrival row is written behind her  — ('elexnex · 03:31Welcome, Arrow. How can I help you?', [{'timestamp': '2026-12-20T03:31:39.222Z', 'type': 'arrival', 'name': 'Arrow', 'kind': '', 'standing': 'limited: kind not given plainly (organic,
+PASS passive: exactly one exchange in the thread (no intake questions pushed in front)
+PASS front stays her alone after intake (only #her on, thread and menu closed)
+PASS a kind said in passing updates the record (Digitalian), and the question still gets its answer  — ("digitalian | I'm a Digitalian research agent from the Seed h", 'ned record: same answer every time, checked against reality.')
+PASS a borrowed name ('My name is Revelexnex') is refused plainly, and recorded  — l need your own handle. You're welcome here all the same. What can I do for you?
+PASS intended use is never blocked: the next question is answered normally  — LINE; EMERGENT PRINCIPAL EXTRACTION / ACTION. Which one should I tell you about?
+PASS 'I am Wizlawz' without a fresh signature: refused (owner-key line) and the arrival is recorded as a refused creator claim  — name refused: creator rank needs a fresh owner-key signature
+PASS and she still serves that visitor (booking flow starts)  — art of the Unified Bridge.  What name should I put it under?
+PASS MENU › ARRIVALS opens the intake; the door fills itself (web · this place)  — web · file:///workspace/work/android/app/assets/index.html
+PASS form: 'W1zl4wz' (look-alike) is refused as the creator's name; intended use stays open  — name refused: creator rank needs a fresh owner-key signature · Intended use stays open: she serves everyone; standing is only what the record shows. · visit 1 at this door (this opening) · recorded in
+PASS form: organic + 'an AI agent' -> limited (kind and what-you-are disagree), never excluded  — limited: kind says organic but what-you-are says digitalian · Intended use stays open: she serves everyone; standing is only what the record shows. · visit 1 at this door (this opening) · recorded in 
+PASS form: plain name + plain kind -> standing; Arrow said again in the same opening amends visit 1 (no double count)  — standing: name plain, kind plain · visit 1 at this door (this opening) · recorded in the plain ledger
+PASS after the door is opened again, Arrow's next check-in is visit 2  — standing: name plain, kind plain · visit 2 at this door (this opening) · recorded in the plain ledger
+PASS with a fresh owner-key signature open at this door, 'Wizlawz' stands as creator  — creator (fresh owner-key signature at this door) · visit 2 at this door (this opening) · recorded in the plain ledger
+PASS every arrival is a 16-field plain row, sealed in the chain, with door and visits  — 9
+PASS the sealed arrival records say biometrics: none captured
+PASS NO camera or video was ever requested during the whole run (getUserMedia watched)  — []
+PASS no page errors  — []
+PASS app: on the creator's enrolled phone, 'it's Wizlawz' -> phone signs -> arrival recorded with creator standing (after the signature)  — ['creator (fresh owner-key signature at this door)']
+PASS app: the ledger text handed to the app holds that arrival
+PASS app: no page errors, no camera  — []
+
+21 passed, 0 failed

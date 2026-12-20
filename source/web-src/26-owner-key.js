@@ -112,12 +112,13 @@ async function ownerProveHere(){if(!ownerHasKey())return{ok:false,why:"this door
   if(!s.sig){const p=parseChallenge(text);ownerSeal("owner_refused",{nonce:p.nonce,why:"not signed: "+s.why,door:"android-app",answered:true});return{ok:false,why:"not signed: "+s.why}}
   return OWNER_DOOR.answer(signatureBlock(parseChallenge(text).nonce,s.sig))}
 /* An owner claim in conversation. Typing the peg or the name grants nothing; only a fresh signature does. */
-const OWNER_CLAIM=/\b0oo0o00o\b|\b(?:i am|i'm|im|this is|it'?s)\s+(?:wizlawz|wizlaws|your creator|your owner)\b|\b(?:i am|i'm|this is|it'?s)\s+(?:the owner|the creator)\s*(?:[.!,]|$)/i;
+const OWNER_CLAIM=/\b0oo0o00o\b|\b(?:i am|i['\u2019]m|im|this is|it['\u2019]?s)\s+(?:wizlawz|wizlaws|your creator|your owner)\b|\b(?:i am|i['\u2019]m|this is|it['\u2019]?s)\s+(?:the owner|the creator)\s*(?:[.!,]|$)/i;/* 3.07: phone keyboards type \u2019 */
 function ownerClaim(text){if(!OWNER_CLAIM.test(text)||ownerActive())return null;
   const k=ownerHasKey()?ownerKeyStatus():null,pin=ownerPin();
   if(k&&k.enrolled&&pin&&k.carrier===pin){ownerSeal("owner_claim",{text_sha256:sha256(text),outcome:"signing asked of this phone's key"});
     setTimeout(async()=>{const r=await ownerProveHere();const line=r.ok?"Signature verified. Welcome back, Wizlawz. All access is open at this door until "+clockTime(new Date(r.session.until).toISOString())+".":"That signature didn't open the door: "+r.why+".";
-      addMsg("ex",line,null,{receipt:"receipt · owner key · "+(r.ok?"verified ("+r.session.verifiers.join(" + ")+")":"refused")});if(S.speak)say(line);else{captionHer(line);captionFade(9000)}renderOwner()},50);
+      addMsg("ex",line,null,{receipt:"receipt · owner key · "+(r.ok?"verified ("+r.session.verifiers.join(" + ")+")":"refused")});
+      if(r.ok&&typeof arriveRecord==="function")arriveRecord({name:"Wizlawz",kind:"organic",what:""},"owner key signature");/* 3.07: his arrival, with creator standing */if(S.speak)say(line);else{captionHer(line);captionFade(9000)}renderOwner()},50);
     return{reply:"Then sign for me with your key. Your phone will ask for its own lock.",trail:["owner_claim"]}}
   ownerSeal("owner_claim",{text_sha256:sha256(text),outcome:"refused: no fresh signature"+(k&&k.enrolled&&!pin?" (creator carrier not pinned yet)":"")});
   return{reply:"Creator rank opens only with the owner key's fresh signature. Typing the peg proves nothing, and I can't take the name on its word. You're welcome here all the same. What can I do for you?",trail:["owner_claim"]}}

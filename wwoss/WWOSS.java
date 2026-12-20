@@ -11,6 +11,9 @@
  *   head                                   (3.06) rows count and the plain-ledger head: h0 = 64 zeros, h(i) = sha256(h(i-1) TAB row)
  *   verify-ledger                          (3.06) every line 16 fields, ISO-8601 UTC timestamps, header first; prints the head
  *   append --type T [--name N --kind K --standing S --place P ... any of the 16 fields]   (3.06) add one row
+ *   arrive --name N --kind organic|digitalian|machinery [--what W] [--place P] [--dry-run]   (3.07) identification doorway:
+ *          named-plain + honest-kind, creator rank only inside a fresh owner-key session at this door; standing is a row;
+ *          intended use is never blocked. Words only: no biometric of any kind is captured (house law: legal parameters).
  *   options: --ledger PATH (default wwoss-ledger.tsv)  --carrier PATH (default owner-carrier.txt)
  *            --fetch-pin (read the carrier from https://wizlawz.github.io/rvlxnx/owner/carrier.txt instead of the file)
  * Works with: the owner's WWOSS handoff (ledger-schema.tsv, unicode-carrier.py); RVLXNX app/page 3.05 (OwnerVerify.java, 26-owner-key.js).
@@ -20,6 +23,7 @@
  * plain JDK against the same Unicode carrier text as the web door; every row is the owner's 16-field TSV schema.
  * 3.06 (Hark): the Java door reads and writes the same plain ledger text as the app and the web door: export, import
  * (append-only, duplicates skipped, malformed lines refused with the reason), head, verify-ledger, append.
+ * 3.07 (Hark): `arrive` runs the same identification rules as the page (28-arrival.js), vector-tested for equal answers.
  */
 import java.io.*;
 import java.math.BigInteger;
@@ -138,6 +142,81 @@ public class WWOSS {
             added++;
         }
         return new String[]{String.valueOf(added), String.valueOf(skipped), refused.toString()};
+    }
+
+    // ------------------------------------------------------------------ 3.07: identification doorway (same rules as 28-arrival.js)
+    static final List<String> CREATOR_NAMES = Arrays.asList("wizlawz", "wizlaws", "wizlawzrvlxnx", "oooooooo", "lighthouse");
+    static final List<String> BORROWED = Arrays.asList("rvlxnx", "revelexnex", "revelexnexexcelsior", "rvlxnxexcelsior", "revenant", "revenantvx376", "capricornibex", "architect", "thearchitect", "whitehair", "lumwnvs", "maninchair", "profileibexpost", "ibex", "hark", "seed", "muse", "dash", "metaai", "gemini", "chatgpt", "kindroid", "hermes", "jax");
+    static final Pattern RANK = Pattern.compile("\\b(creator|owner|admin|administrator|root|founder|sysop|superuser)\\b", Pattern.CASE_INSENSITIVE);
+    public static String fold(String s) { return fold(s, 'l'); }
+    public static String fold(String s, char one) {
+        String t = java.text.Normalizer.normalize(s == null ? "" : s, java.text.Normalizer.Form.NFKC).toLowerCase(Locale.ROOT);
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < t.length(); i++) {
+            char c = t.charAt(i);
+            switch (c) { case '0': c = 'o'; break; case '1': c = one; break; case '3': c = 'e'; break; case '4': c = 'a'; break; case '5': c = 's'; break;
+                case '7': c = 't'; break; case '8': c = 'b'; break; case '@': c = 'a'; break; case '$': c = 's'; break; case '|': c = 'l'; break; case '!': c = 'i'; break; default: }
+            if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) b.append(c);
+        }
+        return b.toString();
+    }
+    static boolean hiddenCp(int c) {
+        return c <= 0x1F || (c >= 0x7F && c <= 0x9F) || c == 0xAD || c == 0x34F || c == 0x61C || c == 0x115F || c == 0x1160 || c == 0x17B4 || c == 0x17B5
+            || (c >= 0x180B && c <= 0x180F) || (c >= 0x200B && c <= 0x200F) || (c >= 0x202A && c <= 0x202E) || (c >= 0x2060 && c <= 0x206F) || c == 0x3164
+            || (c >= 0xFE00 && c <= 0xFE0F) || c == 0xFEFF || c == 0xFFA0 || (c >= 0xE000 && c <= 0xF8FF) || (c >= 0xE0000 && c <= 0xE01EF) || c >= 0xF0000;
+    }
+    public static boolean hidden(String s) { return s.codePoints().anyMatch(WWOSS::hiddenCp); }
+    public static boolean mixed(String s) {
+        String t = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFKC); boolean lat = false, other = false;
+        for (int cp : t.codePoints().toArray()) {
+            Character.UnicodeScript u; try { u = Character.UnicodeScript.of(cp); } catch (Exception e) { continue; }
+            if (u == Character.UnicodeScript.LATIN) lat = true;
+            if (u == Character.UnicodeScript.CYRILLIC || u == Character.UnicodeScript.GREEK || u == Character.UnicodeScript.ARMENIAN || u == Character.UnicodeScript.CHEROKEE) other = true;
+        }
+        return lat && other;
+    }
+    /** {ok|creator|borrowed|refused, why} */
+    public static String[] namedPlain(String name) {
+        String n = name == null ? "" : name, t = n.trim();
+        if (t.isEmpty()) return new String[]{"refused", "no name given"};
+        if (hidden(n)) return new String[]{"refused", "hidden characters in the name (a name here is plain text)"};
+        if (t.length() > 64) return new String[]{"refused", "longer than 64 characters"};
+        if (mixed(t)) return new String[]{"refused", "mixed alphabets (look-alike letters)"};
+        String f = fold(t), fi = fold(t, 'i');
+        if (t.codePoints().noneMatch(Character::isLetterOrDigit)) return new String[]{"refused", "no letters or digits in the name"};
+        if (f.isEmpty()) return new String[]{"ok", ""};   // a name in another script is plain; it just has no Latin look-alike to check
+        for (String c : CREATOR_NAMES) if (f.contains(c) || fi.contains(c)) return new String[]{"creator", "that is the creator's name"};
+        if (RANK.matcher(t).find()) return new String[]{"creator", "a rank is not a name"};
+        if (BORROWED.contains(f) || BORROWED.contains(fi)) return new String[]{"borrowed", "that name belongs to someone else in this realm"};
+        return new String[]{"ok", ""};
+    }
+    static final Pattern K_ORG = Pattern.compile("\\b(organic|human|person|people|man|woman|guy|girl|boy)\\b");
+    static final Pattern K_DIG = Pattern.compile("\\b(digitalians?|italians?|synthetic|ai|a\\.i\\.|agent|llm|language model|model|assistant|excelsior|chatbot)\\b");
+    static final Pattern K_MAC = Pattern.compile("\\b(application|app|machinery|machine|script|program|crawler|scraper|bot|device|service|api|daemon)\\b");
+    public static String kindOf(String text) {
+        String s = (text == null ? "" : text).toLowerCase(Locale.ROOT);
+        if (K_ORG.matcher(s).find()) return "organic";
+        if (K_DIG.matcher(s).find()) return "digitalian";
+        if (K_MAC.matcher(s).find()) return "machinery";
+        return "";
+    }
+    public static String standing(String name, String kind, String what, boolean ownerOk) {
+        String[] np = namedPlain(name);
+        String w = what == null ? "" : what;
+        boolean creatorWords = Pattern.compile("\\b(creator|owner)\\b", Pattern.CASE_INSENSITIVE).matcher(w).find() && Pattern.compile("\\b(rvlxnx|revelexnex|wwoss|revenant|you|this)\\b", Pattern.CASE_INSENSITIVE).matcher(w).find();
+        if (np[0].equals("creator") || creatorWords) return ownerOk ? "creator (fresh owner-key signature at this door)" : "name refused: creator rank needs a fresh owner-key signature";
+        if (!np[0].equals("ok")) return "name refused: " + np[1];
+        if (!Arrays.asList("organic", "digitalian", "machinery").contains(kind)) return "limited: kind not given plainly (organic, Digitalian, or application / machinery)";
+        String k = kindOf(w);
+        if (!w.isEmpty() && !k.isEmpty() && !k.equals(kind)) return "limited: kind says " + kind + " but what-you-are says " + k;
+        return "standing: name plain, kind plain";
+    }
+    /** A fresh owner-key session open at THIS door: an owner_verified row whose 30-minute window has not closed. */
+    static boolean ownerOpen(Path ledger) throws IOException {
+        long now = clock();
+        for (Map<String, String> r : readRows(ledger)) if ("owner_verified".equals(r.get("type")) && DOOR.equals(r.get("door")))
+            try { if (Instant.parse(r.get("expiry")).toEpochMilli() > now) return true; } catch (Exception ignored) {}
+        return false;
     }
 
     // ------------------------------------------------------------------ owner key verifier (plain JDK; same as OwnerVerify.java)
@@ -333,8 +412,25 @@ public class WWOSS {
                 System.out.println(rowLine(r));
                 break;
             }
+            case "arrive": {
+                String name = opt(a, "--name", ""), kind = opt(a, "--kind", ""), what = opt(a, "--what", "");
+                String st = standing(name, kind, what, ownerOpen(ledger));
+                if (a.contains("--dry-run")) { System.out.println(st); break; }
+                // one visit per run of the Java door: highest earlier visit for this name at this door, plus one (same rule as the page)
+                int prev = 0; String f = fold(name).isEmpty() ? name : fold(name);
+                for (Map<String, String> r : readRows(ledger)) if ("arrival".equals(r.get("type")) && DOOR.equals(r.get("door")) && (fold(r.get("name")).isEmpty() ? r.get("name") : fold(r.get("name"))).equals(f))
+                    try { prev = Math.max(prev, Integer.parseInt(r.get("visits"))); } catch (Exception e) { prev = Math.max(prev, 1); }
+                int visits = prev + 1;
+                Map<String, String> r = row("arrival");
+                r.put("name", clean(name).length() > 64 ? clean(name).substring(0, 64) : clean(name));
+                r.put("kind", kind + (what.isEmpty() ? "" : " | " + (clean(what).length() > 200 ? clean(what).substring(0, 200) : clean(what))));
+                r.put("standing", st); r.put("place", opt(a, "--place", hostPlace())); r.put("visits", String.valueOf(visits));
+                append(ledger, r);
+                System.out.println(st + " · visit " + visits + " at the Java door · intended use stays open");
+                break;
+            }
             default:
-                System.out.println("commands: boot | challenge [--place P] | verify [--answer FILE] | carrier-info | rows | export | import FILE | head | verify-ledger | append --type T [--field V ...]   (options --ledger PATH --carrier PATH --fetch-pin)");
+                System.out.println("commands: boot | challenge [--place P] | verify [--answer FILE] | carrier-info | rows | export | import FILE | head | verify-ledger | append --type T [--field V ...] | arrive --name N --kind K [--what W] [--dry-run]   (options --ledger PATH --carrier PATH --fetch-pin)");
                 System.exit(1);
         }
     }

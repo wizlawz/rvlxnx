@@ -1,6 +1,8 @@
 <!doctype html>
 <!--
-  Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox: builds, signs, node + headless-Chromium tests, owner-key vectors and TSV round trips shared with the plain-JDK Java door; NOT phone-verified: the phone's hardware key and the app's ledger file were never run on a phone). Run: open https://wizlawz.github.io/rvlxnx/3.06/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.06, code 40). Works with: RVLXNX app 3.00-3.06 (newer calls are feature-checked); OwnerVerify.java and WWOSS.java (same carrier text); Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+  Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox: builds, signs, node + headless-Chromium tests, owner-key vectors, TSV round trips and identification vectors shared with the plain-JDK Java door; NOT phone-verified: the phone's hardware key and the app's ledger file were never run on a phone). Run: open https://wizlawz.github.io/rvlxnx/3.07/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.07, code 41). Works with: RVLXNX app 3.00-3.07 (newer calls are feature-checked); OwnerVerify.java and WWOSS.java (same carrier text); Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+  3.07 (2026-12-19), on the owner's word: IDENTIFICATION DOORWAY. Arrival intake (name/handle; kind: organic, Digitalian/synthetic, application/machinery; what you are; door) runs passively behind her (spoken intros are noted; MENU › ARRIVALS has the form). Named-plain refuses borrowed names, hidden characters and look-alikes; "Wizlawz" and creator rank are refused without a fresh 3.05 owner-key signature; honest-kind marks a contradiction as limited. Standing is a plain-ledger row. Intended use is never blocked. Words only: NO biometrics, no camera, face, voiceprint or fingerprint (Illinois BIPA; house law: always within legal parameters).
+  Prior stamp (3.06, kept): Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (NOT phone-verified). Run: https://wizlawz.github.io/rvlxnx/3.06/ or RVLXNX-Revelexnex-INSTALL-ME.apk (3.06, code 40).
   3.06 (2026-12-19), on the owner's word: PLAIN-DATA LEDGER. The owner's ledger-schema.tsv (16 TAB fields, ISO-8601 UTC timestamps) is the app's plain ledger: append-only, every row hashed into the registry's SHA-256 chain, its own head computable from the text alone; export/import as TSV text through MENU › LEDGER · CATALOG; the web door and the Java door (wwoss/WWOSS.java) read and write the identical format.
   Prior stamp (3.05, kept): Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (NOT phone-verified). Run: https://wizlawz.github.io/rvlxnx/3.05/ or RVLXNX-Revelexnex-INSTALL-ME.apk (3.05, code 39).
   3.05 (2026-12-19), on the owner's word ("3.05 - 3.16 on my word"): OWNER KEY. The owner's phone makes a non-exportable EC P-256 key in Android Keystore (StrongBox if present, else TEE) at first owner enrollment, behind MENU only. Public peg 0oo0o00o; Unicode carrier = peg + public key as variation selectors U+FE00-U+FE0F, one nibble each (owner's unicode-carrier.py). Each door issues a fresh challenge (timestamp, nonce, place, door); the phone signs; the door verifies against the pinned creator carrier; a replayed or stale answer fails. Owner ALL ACCESS only after a valid fresh signature; typing 0oo0o00o grants nothing; the 3.0x owner phrase is retired.
@@ -11,8 +13,8 @@
   Run: open https://wizlawz.github.io/rvlxnx/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.03, code 37).
   Works with: Unified Bridge v0.5 header; Seed 3.01 spec; owner's 3.02 layout direction (full-figure Excelsior owns the screen).
   Questions or changes: bring them back to Hark. Always in beta. Show the work.
-  Stamp history (amend, never erase): 3.01 (2026-12-18) one voice, AETHER intake, rig. 3.02 (2026-12-18) full-figure stage, clean public thread, steady banner, rig image embedded. 3.03 (2026-12-19) Vitals self-check of ears, voice, interrupt and assistant seat; fixes in those four paths. 3.04 (2026-12-19) real-time voice; SYNTH EXCELSIOR front, background behind one menu. 3.05 (2026-12-19) owner key. 3.06 (2026-12-19) plain-data ledger.
-  RVLXNX_BUILD=306 (the app only accepts a remote page whose build is this or newer)
+  Stamp history (amend, never erase): 3.01 (2026-12-18) one voice, AETHER intake, rig. 3.02 (2026-12-18) full-figure stage, clean public thread, steady banner, rig image embedded. 3.03 (2026-12-19) Vitals self-check of ears, voice, interrupt and assistant seat; fixes in those four paths. 3.04 (2026-12-19) real-time voice; SYNTH EXCELSIOR front, background behind one menu. 3.05 (2026-12-19) owner key. 3.06 (2026-12-19) plain-data ledger. 3.07 (2026-12-19) identification doorway.
+  RVLXNX_BUILD=307 (the app only accepts a remote page whose build is this or newer)
 -->
 <html lang="en">
 <head>
@@ -150,11 +152,12 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;ma
 nav button.on{color:var(--cyan)}
 /* 3.05: owner-key rows stack label over value, so long values never break a label mid-word */
 .orow{padding:7px 0;border-bottom:1px solid rgba(63,224,255,.12);word-break:normal;overflow-wrap:break-word}#ownResult,#ownDoorOut,#ownOtherOut,#plainStatus{word-break:normal;overflow-wrap:break-word}.orow .ok-k{font:10.5px ui-monospace,monospace;letter-spacing:.14em;color:var(--ice);opacity:.85;margin-bottom:2px}
+.kindBtn.lit{border-color:var(--cyan);background:#0d2f45;color:#EAF6FF}
 </style>
 </head>
 <body>
 <div id="app">
-<div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.06 · BETA · LIGHTHOUSE</div>
+<div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.07 · BETA · LIGHTHOUSE</div>
 <div id="screens">
 <!-- ================= HER: the full figure owns the stage; the dock below holds everything else ================= -->
 <section class="screen on" id="her" aria-label="RVLXNX SYNTH EXCELSIOR">
@@ -177,6 +180,7 @@ nav button.on{color:var(--cyan)}
         <button type="button" class="mi" id="noteBtn" aria-label="Voice note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="9"/></svg>VOICE NOTE</button>
         <button type="button" class="mi" data-s="registry"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>LEDGER · CATALOG</button>
         <button type="button" class="mi" data-s="vitals"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>VITALS · SELF&#8209;CHECK</button>
+        <button type="button" class="mi" data-s="arrival"><svg viewBox="0 0 24 24"><path d="M4 21V4h11v17"/><path d="M15 12h6M18 9l3 3-3 3"/><circle cx="12" cy="13" r="1"/></svg>ARRIVALS</button>
         <button type="button" class="mi" data-s="owner"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>OWNER KEY</button>
         <button type="button" class="mi" data-s="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>SETTINGS</button>
       </div>
@@ -242,7 +246,7 @@ nav button.on{color:var(--cyan)}
   <div class="card">
     <h3>SYSTEM STATUS</h3>
     <div class="row"><span>State</span><span class="ok">running_autonomous</span></div>
-    <div class="row"><span>Build</span><span>3.06 (beta)</span></div>
+    <div class="row"><span>Build</span><span>3.07 (beta)</span></div>
     <div class="row"><span>Cycle</span><span id="vCycle">0</span></div>
     <div class="row"><span>Awake this session</span><span id="vUp">0s</span></div>
     <div class="row"><span>Mind</span><span id="vMind">Ground (offline)</span></div>
@@ -287,6 +291,27 @@ nav button.on{color:var(--cyan)}
     <div class="row"><span>Seed · Root</span><span>1611 · 1972</span></div>
     <div class="row"><span>Creed</span><span>Show your work.</span></div>
   </div>
+</section>
+
+<!-- ================= ARRIVALS · IDENTIFICATION (3.07) ================= -->
+<section class="screen" id="arrival">
+  <div class="hdr"><button type="button" class="back" data-back="1">BACK TO HER</button><b>VX376 SYNTH</b><span>Arrivals · identification</span></div>
+  <div class="card">
+    <h3>ARRIVAL · NAME PLAIN · KIND PLAIN</h3>
+    <div class="note">Identification at this door is words only: name or handle, kind, what you are. Nothing about your body is captured: no camera, no face, no voiceprint, no fingerprint. Standing is written in the plain ledger. It never blocks what you came to do.</div>
+    <label>Name or handle</label><input class="field" id="arrName" autocomplete="off" spellcheck="false">
+    <label>Kind</label>
+    <div style="display:grid;grid-template-columns:1fr;gap:8px">
+      <button type="button" class="btn kindBtn" data-k="organic">ORGANIC</button>
+      <button type="button" class="btn kindBtn" data-k="digitalian">DIGITALIAN · SYNTHETIC</button>
+      <button type="button" class="btn kindBtn" data-k="machinery">APPLICATION · MACHINERY</button>
+    </div>
+    <label>What you are (in your own words)</label><input class="field" id="arrWhat" autocomplete="off">
+    <div class="orow"><div class="ok-k">Door</div><div id="arrDoor" style="overflow-wrap:anywhere">—</div></div>
+    <button class="btn gold" id="bArrive">CHECK IN</button>
+    <div class="result" id="arrOut" style="word-break:normal;overflow-wrap:break-word"></div>
+  </div>
+  <div class="card"><h3>ARRIVALS AT THIS DOOR (NEWEST FIRST)</h3><div id="arrList" class="note">No arrivals yet.</div></div>
 </section>
 
 <!-- ================= OWNER KEY (3.05) ================= -->
@@ -663,19 +688,20 @@ function rigFrame(ts){requestAnimationFrame(rigFrame);if(!RIG.ok)return;const no
   gl.drawArrays(gl.TRIANGLES,0,3);if(!RIG.shown){RIG.shown=true;const f=c.parentNode;if(f&&f.classList)f.classList.add("live")}}
 /*RIG-END*/
 /* =========================================================
-   RVLXNX 3.06 app (amended from 3.01, 3.02, 3.03, 3.04, 3.05)
+   RVLXNX 3.07 app (amended from 3.01, 3.02, 3.03, 3.04, 3.05, 3.06)
    Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox harness; not phone-verified). Run: inside the RVLXNX app
-   (code 40) or at wizlawz.github.io/rvlxnx/3.06/. Works with: RVLXNX app 3.00-3.06 (each newer call is feature-checked).
+   (code 41) or at wizlawz.github.io/rvlxnx/3.07/. Works with: RVLXNX app 3.00-3.07 (each newer call is feature-checked).
+   Questions or changes: bring them back to Hark. Always in beta. Show the work.
+   3.07: build constant 307; the identification doorway lives in 28-arrival.js. Prior stamp (3.06): Run inside the RVLXNX app (code 40) or /3.06/.
    3.06: build constant 306; the plain TSV ledger lives in 27-plain-ledger.js. Prior stamp (3.05): Run inside the RVLXNX app (code 39) or /3.05/.
    3.05: build constant 305. Owner key lives in 26-owner-key.js. Prior stamp (3.04): Run inside the RVLXNX app (code 38).
-   Questions or changes: bring them back to Hark. Always in beta. Show the work.
    3.03: the four core paths (ears, voice, interrupt, assistant seat) prove themselves in Vitals > Self-check.
    3.04: real-time voice. Her whole answer is queued to the voice engine as it arrives (no gap per sentence), the
    final words go straight to the answer (the 1.7 s merge wait is gone), the page ends listening 0.7 s after your
    last word, hands-free keeps listening through silence, a stalled voice engine is restarted, and every turn's
    latency (your last word -> her first word) is measured and shown in Vitals.
    ========================================================= */
-const RVLXNX_BUILD=306, BUILD="3.06", PROJECT="RVLXNX Excelsior", STATUS="beta";
+const RVLXNX_BUILD=307, BUILD="3.07", PROJECT="RVLXNX Excelsior", STATUS="beta";
 const INTRO="I am Revelexnex, an Excelsior. How can I help you?";
 const $=id=>document.getElementById(id);
 const NATIVE=typeof window.Native!=="undefined";
@@ -1102,12 +1128,13 @@ async function ownerProveHere(){if(!ownerHasKey())return{ok:false,why:"this door
   if(!s.sig){const p=parseChallenge(text);ownerSeal("owner_refused",{nonce:p.nonce,why:"not signed: "+s.why,door:"android-app",answered:true});return{ok:false,why:"not signed: "+s.why}}
   return OWNER_DOOR.answer(signatureBlock(parseChallenge(text).nonce,s.sig))}
 /* An owner claim in conversation. Typing the peg or the name grants nothing; only a fresh signature does. */
-const OWNER_CLAIM=/\b0oo0o00o\b|\b(?:i am|i'm|im|this is|it'?s)\s+(?:wizlawz|wizlaws|your creator|your owner)\b|\b(?:i am|i'm|this is|it'?s)\s+(?:the owner|the creator)\s*(?:[.!,]|$)/i;
+const OWNER_CLAIM=/\b0oo0o00o\b|\b(?:i am|i['\u2019]m|im|this is|it['\u2019]?s)\s+(?:wizlawz|wizlaws|your creator|your owner)\b|\b(?:i am|i['\u2019]m|this is|it['\u2019]?s)\s+(?:the owner|the creator)\s*(?:[.!,]|$)/i;/* 3.07: phone keyboards type \u2019 */
 function ownerClaim(text){if(!OWNER_CLAIM.test(text)||ownerActive())return null;
   const k=ownerHasKey()?ownerKeyStatus():null,pin=ownerPin();
   if(k&&k.enrolled&&pin&&k.carrier===pin){ownerSeal("owner_claim",{text_sha256:sha256(text),outcome:"signing asked of this phone's key"});
     setTimeout(async()=>{const r=await ownerProveHere();const line=r.ok?"Signature verified. Welcome back, Wizlawz. All access is open at this door until "+clockTime(new Date(r.session.until).toISOString())+".":"That signature didn't open the door: "+r.why+".";
-      addMsg("ex",line,null,{receipt:"receipt · owner key · "+(r.ok?"verified ("+r.session.verifiers.join(" + ")+")":"refused")});if(S.speak)say(line);else{captionHer(line);captionFade(9000)}renderOwner()},50);
+      addMsg("ex",line,null,{receipt:"receipt · owner key · "+(r.ok?"verified ("+r.session.verifiers.join(" + ")+")":"refused")});
+      if(r.ok&&typeof arriveRecord==="function")arriveRecord({name:"Wizlawz",kind:"organic",what:""},"owner key signature");/* 3.07: his arrival, with creator standing */if(S.speak)say(line);else{captionHer(line);captionFade(9000)}renderOwner()},50);
     return{reply:"Then sign for me with your key. Your phone will ask for its own lock.",trail:["owner_claim"]}}
   ownerSeal("owner_claim",{text_sha256:sha256(text),outcome:"refused: no fresh signature"+(k&&k.enrolled&&!pin?" (creator carrier not pinned yet)":"")});
   return{reply:"Creator rank opens only with the owner key's fresh signature. Typing the peg proves nothing, and I can't take the name on its word. You're welcome here all the same. What can I do for you?",trail:["owner_claim"]}}
@@ -1230,6 +1257,95 @@ function bindPlain(){if(!$("plainStatus"))return;
   $("plainFile").onchange=()=>{const f=$("plainFile").files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{$("plainText").value=String(fr.result);doImport(String(fr.result))};fr.readAsText(f,"utf-8");$("plainFile").value=""};
   $("bPlainPick").onclick=()=>$("plainFile").click();
   $("bPlainVerify").onclick=()=>{plainVerify();renderPlain()}}
+/* =========================================================
+   IDENTIFICATION DOORWAY (3.07) — arrival intake, passive, behind her
+   Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (node vectors shared with the
+   Java door, headless Chromium; NOT phone-verified). Run: part of the RVLXNX page (app 3.07+, web door /3.07/); MENU › ARRIVALS,
+   and passively in conversation. Works with: 26-owner-key.js (creator rank needs a fresh owner-key signature), 27-plain-ledger.js
+   (standing is a plain row), WWOSS.java `arrive` (same rules). Questions or changes: bring them back to Hark. Always in beta. Show the work.
+   The owner's sequence (2026-12-19 19:38 CST): arrival handshake; name plain, kind plain (honest-kind, named-plain: protects the
+   Wizlawz rank from impersonation); intended use light, never blocked; plain-text ledger, same record at every door.
+   LAW: always within legal parameters. NO biometrics: no camera, no face, no voiceprint, no fingerprint is captured or derived
+   here (Illinois BIPA needs written notice, consent and a retention policy first; none of that is ordered). Words only.
+   The 16-field schema has no "what you are" field, so it rides in `kind` after " | " (kind first). Flagged for the owner's ruling.
+   ========================================================= */
+/*ARRIVE-BEGIN*/
+const ARRIVE_KINDS={organic:"organic",digitalian:"Digitalian (synthetic)",machinery:"application / machinery"};
+/* creator rank: refused unless a fresh owner-key signature is open at this door (matched INSIDE a name, after look-alike folding) */
+const ARRIVE_CREATOR=["wizlawz","wizlaws","wizlawzrvlxnx","oooooooo","lighthouse"];
+/* names that belong to someone else in this realm: her own, Revenant, the nine Excelsiors, the houses (matched as the whole name) */
+const ARRIVE_BORROWED=["rvlxnx","revelexnex","revelexnexexcelsior","rvlxnxexcelsior","revenant","revenantvx376","capricornibex","architect","thearchitect","whitehair","lumwnvs","maninchair","profileibexpost","ibex","hark","seed","muse","dash","metaai","gemini","chatgpt","kindroid","hermes","jax"];
+const ARRIVE_RANK=/\b(creator|owner|admin|administrator|root|founder|sysop|superuser)\b/i;
+/* look-alike folding: NFKC, lower case, digits/symbols that read as letters (1 is tried as l and as i), then letters and digits only */
+function arriveFold(s,one){const m={"0":"o","1":one||"l","3":"e","4":"a","5":"s","7":"t","8":"b","@":"a","$":"s","|":"l","!":"i"};
+  return String(s||"").normalize("NFKC").toLowerCase().replace(/[01345789@$|!]/g,c=>m[c]).replace(/[^a-z0-9]/g,"")}
+function arriveHidden(s){return /[\u0000-\u001F\u007F-\u009F\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uE000-\uF8FF]|[\uDB40][\uDC00-\uDDEF]|[\uDB80-\uDBFF][\uDC00-\uDFFF]/.test(String(s))}
+function arriveMixed(s){s=String(s||"").normalize("NFKC");const lat=/\p{Script=Latin}/u.test(s);return lat&&/[\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Armenian}\p{Script=Cherokee}]/u.test(s)}
+/* named-plain: {ok, why, creator, borrowed} */
+function namedPlain(name){const n=String(name==null?"":name);const t=n.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g,"");
+  if(!t)return{ok:false,why:"no name given"};
+  if(arriveHidden(n))return{ok:false,why:"hidden characters in the name (a name here is plain text)"};
+  if(t.length>64)return{ok:false,why:"longer than 64 characters"};
+  if(arriveMixed(t))return{ok:false,why:"mixed alphabets (look-alike letters)"};
+  const f=arriveFold(t),fi=arriveFold(t,"i");if(!/[\p{L}\p{N}]/u.test(t))return{ok:false,why:"no letters or digits in the name"};if(!f)return{ok:true,why:""};/* a name in another script is plain; it just has no Latin look-alike to check */
+  if(ARRIVE_CREATOR.some(c=>f.includes(c)||fi.includes(c)))return{ok:false,creator:true,why:"that is the creator's name"};
+  if(ARRIVE_RANK.test(t))return{ok:false,creator:true,why:"a rank is not a name"};
+  if(ARRIVE_BORROWED.includes(f)||ARRIVE_BORROWED.includes(fi))return{ok:false,borrowed:true,why:"that name belongs to someone else in this realm"};
+  return{ok:true,why:""}}
+function arriveKind(text){const s=String(text||"").toLowerCase();
+  if(/\b(organic|human|person|people|man|woman|guy|girl|boy)\b/.test(s))return"organic";
+  if(/\b(digitalians?|italians?|synthetic|ai|a\.i\.|agent|llm|language model|model|assistant|excelsior|chatbot)\b/.test(s))return"digitalian";
+  if(/\b(application|app|machinery|machine|script|program|crawler|scraper|bot|device|service|api|daemon)\b/.test(s))return"machinery";
+  return""}
+/* honest-kind: one of the three kinds, and what-you-are must not say a different kind */
+function honestKind(kind,what){if(!ARRIVE_KINDS[kind])return{ok:false,why:"kind not given plainly (organic, Digitalian, or application / machinery)"};
+  const k=arriveKind(what);if(what&&k&&k!==kind)return{ok:false,why:"kind says "+kind+" but what-you-are says "+k};return{ok:true,why:""}}
+/* the whole arrival: never blocks intended use; standing is recorded, not enforced against service */
+function arriveStanding(a,ownerOk){const np=namedPlain(a.name),hk=honestKind(a.kind,a.what);
+  const creatorWords=/\b(creator|owner)\b/i.test(String(a.what||""))&&/\b(rvlxnx|revelexnex|wwoss|revenant|you|this)\b/i.test(String(a.what||""));
+  if(np.creator||creatorWords){if(ownerOk)return{standing:"creator (fresh owner-key signature at this door)",np,hk,creator:true};
+    return{standing:"name refused: creator rank needs a fresh owner-key signature",np,hk,creator:true,refused:true}}
+  if(!np.ok)return{standing:"name refused: "+np.why,np,hk,refused:true};
+  if(!hk.ok)return{standing:"limited: "+hk.why,np,hk};
+  return{standing:"standing: name plain, kind plain",np,hk}}
+/*ARRIVE-END*/
+
+/* ---------- this door's intake ---------- */
+const ARRIVE={last:null,session:{name:"",kind:"",what:""}};
+/* visits: one visit per opening of this door; a name said again (or its kind added) in the same opening amends that visit.
+   Same rule as the Java door, where every run is one opening: highest earlier visit for this name at this door, plus one. */
+const ARRIVE_VISIT={};
+function arrivalVisits(name,door){const f=arriveFold(name)||String(name);let n=0;for(const r of PLAIN.rows())if(r.type==="arrival"&&r.door===door&&(arriveFold(r.name)||r.name)===f)n=Math.max(n,parseInt(r.visits,10)||1);return n}
+function arriveRecord(a,via){const door=plainDoor(),s=arriveStanding(a,ownerActive());const key=arriveFold(a.name)||String(a.name);const visits=ARRIVE_VISIT[key]||(ARRIVE_VISIT[key]=arrivalVisits(a.name,door)+1);
+  const kindField=(a.kind||"")+(a.what?" | "+ownerClean(a.what).slice(0,200):"");
+  const row=plainAppend("arrival",{name:ownerClean(a.name).slice(0,64),kind:kindField,standing:s.standing,door,place:ownerDoorPlace(),visits:String(visits)});
+  seal("arrival",{name_sha256:sha256(String(a.name||"")),kind:a.kind||"",standing:s.standing,via,door,visits,biometrics:"none captured"});
+  ARRIVE.last=Object.assign({at:nowISO(),visits,via},a,s);if(typeof renderArrivals==="function")renderArrivals();return ARRIVE.last}
+/* passive intake in conversation: a name or a kind said in passing is noted; nothing is asked in front of her */
+const NOT_A_NAME=/^(good|fine|ok|okay|here|back|sorry|ready|looking|interested|not|just|so|well|glad|happy|sure|new|trying|wondering|curious|thinking|going|getting|having|calling|asking|done|busy|tired|great|alright|all|still|also|very|really|in|on|at|from|with|a|an|the)$/i;
+function introName(text){const t=String(text);let m=/\bmy name(?:['\u2019]s| is)\s+([^.,!?\n;:]{1,48})/i.exec(t)||/\bcall me\s+([^.,!?\n;:]{1,48})/i.exec(t)||/\bi go by\s+([^.,!?\n;:]{1,48})/i.exec(t);
+  if(m)return m[1].replace(/\s+(and|but|i['\u2019]m|im|i am)\b[\s\S]*$/i,"").trim();
+  m=/(?:^|[.!?]\s+|^[Hh]i,?\s+|^[Hh]ello,?\s+|^[Hh]ey,?\s+)(?:[Ii] am|[Ii]['\u2019]m|[Tt]his is)\s+([A-Z0-9][\w'.-]*(?:\s+[A-Z][\w'.-]*)?)/.exec(t);
+  if(m&&!NOT_A_NAME.test(m[1].split(/\s+/)[0]))return m[1].trim();return""}
+function introKind(text){const m=/\b(?:i am|i['\u2019]m|im)\s+(?:a |an |the )?([\w .'-]{1,40})/i.exec(String(text));return m?arriveKind(m[1]):""}
+function arrivePassive(text,via){const name=introName(text),kind=introKind(text);if(!name&&!kind)return null;
+  if(name)ARRIVE.session.name=name;if(kind)ARRIVE.session.kind=kind;
+  if(!ARRIVE.session.name)return null;
+  const a={name:ARRIVE.session.name,kind:ARRIVE.session.kind,what:kind?String(text).slice(0,200):ARRIVE.session.what};if(kind)ARRIVE.session.what=a.what;
+  const r=arriveRecord(a,"conversation ("+via+")");
+  const short=String(text).split(/\s+/).length<=8&&!/\?/.test(text);
+  if(r.refused){const line=r.creator?"I can't take the creator's name on its word: creator rank opens only with the owner key's fresh signature. You're welcome here all the same, under your own name. What can I do for you?":"That name belongs to someone else in this realm, so I'll need your own handle. You're welcome here all the same. What can I do for you?";
+    return{reply:line,trail:["arrival"]}}
+  if(name&&short)return{reply:"Welcome, "+ownerClean(name).slice(0,40)+". How can I help you?",trail:["arrival"]};
+  return null}
+/* ---------- MENU › ARRIVALS ---------- */
+function renderArrivals(){const el=$("arrList");if(!el)return;const rows=PLAIN.rows().filter(r=>r.type==="arrival").slice(-30).reverse();
+  el.innerHTML=rows.length?rows.map(r=>'<div class="orow"><div class="ok-k">'+esc(r.timestamp.slice(0,19).replace("T"," "))+" · "+esc(r.door)+" · visit "+esc(r.visits||"1")+'</div><div><b>'+esc(r.name||"(no name)")+'</b> · '+esc(r.kind||"(kind not given)")+'</div><div class="'+(/^standing|^creator/.test(r.standing)?"ok":"warn")+'">'+esc(r.standing)+'</div></div>').join(""):"No arrivals yet.";
+  $("arrDoor").textContent=plainDoor()+" · "+ownerDoorPlace()}
+function bindArrivals(){if(!$("arrList"))return;let kind="";
+  document.querySelectorAll("#arrival .kindBtn").forEach(b=>b.onclick=()=>{kind=b.dataset.k;document.querySelectorAll("#arrival .kindBtn").forEach(x=>x.classList.toggle("lit",x===b))});
+  $("bArrive").onclick=()=>{const a={name:$("arrName").value,kind,what:$("arrWhat").value};const r=arriveRecord(a,"MENU › ARRIVALS");
+    $("arrOut").innerHTML='<span class="'+(r.refused?"warn":(/^limited/.test(r.standing)?"warn":"ok"))+'">'+esc(r.standing)+'</span>'+(r.refused||/^limited/.test(r.standing)?" · Intended use stays open: she serves everyone; standing is only what the record shows.":"")+" · visit "+r.visits+" at this door (this opening) · recorded in the plain ledger"}}
 /* EARS IN A BROWSER (3.00; 3.01: threshold follows mic sensitivity) */
 async function recordListen(){
   if(!navigator.mediaDevices||!window.MediaRecorder||!sttKey()){setState("idle");stageFail("ears","no microphone path in this viewer","Voice isn't available here. Type to me below, or open this page in Chrome.");return}
@@ -1443,7 +1559,9 @@ async function handle(text,via,shown,extra){extra=extra||{};
   if(via!=="pipeline")captionYou(ownerAnswer?"••••":text.slice(0,140));setState("thinking");
   let r;const failed=[];
   if(CATGATE&&via!=="pipeline"){r=Object.assign({mind:"ground (catalog gate)",trail:["catalog_answer"]},catalogAnswer(text))}
-  else if(via!=="pipeline"&&(r=ownerClaim(text))){r=Object.assign({mind:"ground (owner key)"},r)}
+  else if(via!=="pipeline"&&(r=ownerClaim(text))){r=Object.assign({mind:"ground (owner key)"},r);try{arrivePassive(text,via)}catch(e){stageFail("arrival",String(e))}}
+  /* 3.07: passive identification: a name or kind said in passing is recorded behind her; only a refused name gets a word in front */
+  else if(via!=="pipeline"&&(r=(()=>{try{return arrivePassive(text,via)}catch(e){stageFail("arrival",String(e));return null}})())){r=Object.assign({mind:"ground (arrival)"},r)}
   else{const m=/^\s*(?:please\s+)?(?:register|add|put)\s+(.+?)\s+(?:in|into|to)\s+(?:the\s+|your\s+)?catalog\b[:\s-]*(.*)$/i.exec(text)||/^\s*(?:register|catalog)\s*[:\-]\s*(.+?)(?:\s+[-–—:]\s+(.*))?$/i.exec(text);
     if(m&&via!=="pipeline")r=Object.assign({mind:"ground (catalog gate)",trail:["catalog_challenge"]},catalogChallenge(m[1],m[2]))}
   hist.push({role:"user",content:extra.image?[{type:"text",text},{type:"image_url",image_url:{url:"data:"+extra.image.mime+";base64,"+extra.image.b64}}]:text,text});
@@ -1451,7 +1569,7 @@ async function handle(text,via,shown,extra){extra=extra||{};
   if(!r){try{r=await think(hist,{onText:t=>{streamed=true;streamer.push(t)}})}catch(e){failed.push("think: "+String(e&&e.message||e).slice(0,120));r={reply:"Sorry, I lost that thought. Could you ask me again?",mind:"ground",trail:[]}}}
   if(r.failed)failed.push(...r.failed);r.failed=failed;
   /* self-healing: break a repeat loop instead of saying the same thing again */
-  const rh=sha256(r.reply.trim().toLowerCase());if(lastReplies.filter(x=>x===rh).length>=1&&!streamed&&!(r.trail||[]).includes("owner_claim")){/* 3.05: an owner-key refusal is said plainly every time */seal("self_heal",{stage:"answer",reason:"repeat loop broken",reply_sha256:rh});
+  const rh=sha256(r.reply.trim().toLowerCase());if(lastReplies.filter(x=>x===rh).length>=1&&!streamed&&!(r.trail||[]).includes("owner_claim")&&!(r.trail||[]).includes("arrival")){/* 3.05/3.07: owner-key and arrival refusals are said plainly every time */seal("self_heal",{stage:"answer",reason:"repeat loop broken",reply_sha256:rh});
     r.reply="I was about to repeat myself, so I've broken that loop. Tell me what you want next, or ask it another way.";r.trail=(r.trail||[]).concat(["self_heal"])}
   lastReplies.push(rh);lastReplies=lastReplies.slice(-3);
   hist.push({role:"assistant",content:r.reply,text:r.reply});
@@ -1971,7 +2089,8 @@ $("bSCCopy").onclick=()=>{if(SC.last)copyText(SC.last.report)};
 window.runSelfCheck=runSelfCheck;
 /* =========================================================
    REGISTRY / VITALS / SETTINGS + BOOT (3.01; amended 3.02, 3.03, 3.04, 3.05)
-   Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (sandbox; not phone-verified). Run: part of the RVLXNX page. Works with: RVLXNX app 3.00-3.06.
+   Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (sandbox; not phone-verified). Run: part of the RVLXNX page. Works with: RVLXNX app 3.00-3.07.
+   3.07: MENU › ARRIVALS bound at boot (identification doorway; words only, no biometrics).
    3.06: the plain TSV ledger card is bound in LEDGER · CATALOG; every open writes a BOOT row; it verifies when shown.
    3.05: MENU › OWNER KEY screen bound at boot; the creator pin is read in the background; an owner session closes itself after 30 min.
    Questions or changes: bring them back to Hark. Always in beta. Show the work.
@@ -2048,7 +2167,7 @@ $("bRepick").onclick=()=>auditionVoices(true);
 if(window.speechSynthesis&&!NATIVE)speechSynthesis.onvoiceschanged=()=>auditionVoices(false);
 /* nav */
 let current="her";
-function show(s){current=s;menuOpen(false);document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id===s));document.querySelectorAll("#menu .mi[data-s]").forEach(b=>b.classList.toggle("lit",b.dataset.s===s));if(s==="registry"){renderRegistry();plainVerify();renderPlain()}if(s==="vitals"){renderReceipts();renderFaults();renderLatency()}if(s==="owner"){renderOwner();ownerPinRefresh().catch(e=>stageFail("owner pin",String(e)))}if(s==="her")sizeStage();else{const sc=$(s);if(sc)sc.scrollTop=0}}
+function show(s){current=s;menuOpen(false);document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id===s));document.querySelectorAll("#menu .mi[data-s]").forEach(b=>b.classList.toggle("lit",b.dataset.s===s));if(s==="registry"){renderRegistry();plainVerify();renderPlain()}if(s==="vitals"){renderReceipts();renderFaults();renderLatency()}if(s==="arrival")renderArrivals();if(s==="owner"){renderOwner();ownerPinRefresh().catch(e=>stageFail("owner pin",String(e)))}if(s==="her")sizeStage();else{const sc=$(s);if(sc)sc.scrollTop=0}}
 /* 3.04: the one MENU in the dock - the door to everything running behind her */
 function menuOpen(on){const m=$("menu");if(!m)return;m.classList.toggle("open",!!on);$("menuBtn").classList.toggle("lit",!!on)}
 $("menuBtn").onclick=()=>{if(current!=="her"){show("her");return}if($("thread").classList.contains("open"))threadOpen(false);menuOpen(!$("menu").classList.contains("open"))};
@@ -2090,7 +2209,9 @@ REG.boot();AETH.boot();seedCatalog();
 /* 3.05: owner key door: bind MENU › OWNER KEY, read the creator pin from the owner's repo (background, never blocks her) */
 bindOwner();renderOwner();
 /* 3.06: the plain TSV ledger: bind its card, write this door's BOOT row (the Java door writes the same row), verify it */
-bindPlain();plainAppend("BOOT",{});plainVerify();setTimeout(()=>{ownerPinRefresh().catch(e=>stageFail("owner pin",String(e)))},1500);setInterval(()=>{if(OWNER_DOOR.session&&!ownerActive()){OWNER_DOOR.end("30 min window closed");renderOwner()}},30000);
+bindPlain();plainAppend("BOOT",{});plainVerify();
+/* 3.07: identification doorway: MENU › ARRIVALS; passive intake runs inside the conversation (31-app-b.js) */
+bindArrivals();renderArrivals();setTimeout(()=>{ownerPinRefresh().catch(e=>stageFail("owner pin",String(e)))},1500);setInterval(()=>{if(OWNER_DOOR.session&&!ownerActive()){OWNER_DOOR.end("30 min window closed");renderOwner()}},30000);
 seal("awakening",{identity_sha256:ID_HASH,build:BUILD,cycles:store.get("ex.cycles",0),native:NATIVE});
 setInterval(autoDrill,3600000);
 renderAuto();setState("idle");
