@@ -6,6 +6,11 @@
  *   verify [--answer FILE]                 take the phone's answer (stdin by default) and check it against the pinned carrier
  *   carrier-info                           read the pinned carrier: peg, key size, fingerprint
  *   rows                                   print the ledger rows as they are stored
+ *   export                                 (3.06) print the whole ledger text: header + rows, exactly the file's format
+ *   import FILE                            (3.06) append the rows of FILE that are not already here (append-only), report refused lines
+ *   head                                   (3.06) rows count and the plain-ledger head: h0 = 64 zeros, h(i) = sha256(h(i-1) TAB row)
+ *   verify-ledger                          (3.06) every line 16 fields, ISO-8601 UTC timestamps, header first; prints the head
+ *   append --type T [--name N --kind K --standing S --place P ... any of the 16 fields]   (3.06) add one row
  *   options: --ledger PATH (default wwoss-ledger.tsv)  --carrier PATH (default owner-carrier.txt)
  *            --fetch-pin (read the carrier from https://wizlawz.github.io/rvlxnx/owner/carrier.txt instead of the file)
  * Works with: the owner's WWOSS handoff (ledger-schema.tsv, unicode-carrier.py); RVLXNX app/page 3.05 (OwnerVerify.java, 26-owner-key.js).
@@ -13,6 +18,8 @@
  * Stamp history (amend, never erase): the owner's handoff stub (2026-12-19 19:53 CST) is kept verbatim beside this file as
  * WWOSS-handoff-original.java. 3.05 (Hark): the Java door issues owner challenges and verifies the phone's signature with the
  * plain JDK against the same Unicode carrier text as the web door; every row is the owner's 16-field TSV schema.
+ * 3.06 (Hark): the Java door reads and writes the same plain ledger text as the app and the web door: export, import
+ * (append-only, duplicates skipped, malformed lines refused with the reason), head, verify-ledger, append.
  */
 import java.io.*;
 import java.math.BigInteger;
@@ -94,6 +101,43 @@ public class WWOSS {
     public static void append(Path p, Map<String, String> r) throws IOException {
         String pre = Files.exists(p) && Files.size(p) > 0 ? "" : HEADER + "\n";
         Files.writeString(p, pre + rowLine(r) + "\n", StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+    }
+
+    // ------------------------------------------------------------------ 3.06: the plain ledger as text
+    static final Pattern ROW_TS = Pattern.compile("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z");
+    /** Why a line is not a row, or null (same rule as the web door's tsvReject). */
+    public static String reject(String line) {
+        String[] p = line.split("\t", -1);
+        if (p.length != FIELDS.length) return p.length + " fields, not 16";
+        Map<String, String> r = parseLine(line);
+        if (!ROW_TS.matcher(r.get("timestamp")).matches()) return "timestamp is not ISO-8601 UTC";
+        if (r.get("type").isEmpty()) return "type is empty";
+        return null;
+    }
+    public static List<String> lines(Path p) throws IOException {
+        List<String> out = new ArrayList<>();
+        if (!Files.exists(p)) return out;
+        for (String l : Files.readAllLines(p, StandardCharsets.UTF_8)) if (!l.isEmpty() && !l.equals(HEADER)) out.add(l);
+        return out;
+    }
+    public static String head(List<String> lines) { String h = "0".repeat(64); for (String l : lines) h = sha256((h + "\t" + l).getBytes(StandardCharsets.UTF_8)); return h; }
+    public static String text(List<String> lines) { StringBuilder b = new StringBuilder(HEADER).append('\n'); for (String l : lines) b.append(l).append('\n'); return b.toString(); }
+    /** Append-only import: rows not already present are added in file order; returns {added, skipped, refused-report}. */
+    public static String[] importText(Path ledger, String text) throws IOException {
+        List<String> have = lines(ledger); Set<String> seen = new HashSet<>(have);
+        int added = 0, skipped = 0, n = 0; StringBuilder refused = new StringBuilder();
+        for (String l : text.replace("\r\n", "\n").split("\n", -1)) {
+            n++;
+            if (l.isEmpty() || l.equals(HEADER)) continue;
+            String why = reject(l);
+            if (why != null) { refused.append("line ").append(n).append(": ").append(why).append('\n'); continue; }
+            if (seen.contains(l)) { skipped++; continue; }
+            seen.add(l);
+            String pre = Files.exists(ledger) && Files.size(ledger) > 0 ? "" : HEADER + "\n";
+            Files.writeString(ledger, pre + l + "\n", StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            added++;
+        }
+        return new String[]{String.valueOf(added), String.valueOf(skipped), refused.toString()};
     }
 
     // ------------------------------------------------------------------ owner key verifier (plain JDK; same as OwnerVerify.java)
@@ -253,8 +297,44 @@ public class WWOSS {
                 for (Map<String, String> r : readRows(ledger)) System.out.println(rowLine(r));
                 break;
             }
+            case "export": {
+                System.out.print(text(lines(ledger)));
+                break;
+            }
+            case "import": {
+                if (a.size() < 2) { System.out.println("import FILE"); System.exit(1); }
+                String[] r = importText(ledger, Files.readString(Paths.get(a.get(1)), StandardCharsets.UTF_8));
+                List<String> now = lines(ledger);
+                System.out.println("imported " + r[0] + " new rows, " + r[1] + " already here; " + now.size() + " rows, head " + head(now));
+                if (!r[2].isEmpty()) System.out.print("refused:\n" + r[2]);
+                break;
+            }
+            case "head": {
+                List<String> l = lines(ledger);
+                System.out.println(l.size() + " rows, head " + head(l));
+                break;
+            }
+            case "verify-ledger": {
+                if (!Files.exists(ledger)) { System.out.println("no ledger at " + ledger); System.exit(2); }
+                List<String> raw = Files.readAllLines(ledger, StandardCharsets.UTF_8); int bad = 0;
+                if (raw.isEmpty() || !HEADER.equals(raw.get(0))) { System.out.println("FAIL: the first line is not the schema header"); bad++; }
+                for (int i = 1; i < raw.size(); i++) { String l = raw.get(i); if (l.isEmpty()) continue; String w = reject(l); if (w != null) { System.out.println("FAIL line " + (i + 1) + ": " + w); bad++; } }
+                List<String> l = lines(ledger);
+                System.out.println((bad == 0 ? "PASS " : "FAIL ") + l.size() + " rows, head " + head(l));
+                if (bad > 0) System.exit(2);
+                break;
+            }
+            case "append": {
+                String t = opt(a, "--type", "");
+                if (t.isEmpty()) { System.out.println("append --type T [--name N ...]"); System.exit(1); }
+                Map<String, String> r = row(t);
+                for (String f : FIELDS) { String v = opt(a, "--" + f, null); if (v != null && !f.equals("type")) r.put(f, v); }
+                append(ledger, r);
+                System.out.println(rowLine(r));
+                break;
+            }
             default:
-                System.out.println("commands: boot | challenge [--place P] | verify [--answer FILE] | carrier-info | rows   (options --ledger PATH --carrier PATH --fetch-pin)");
+                System.out.println("commands: boot | challenge [--place P] | verify [--answer FILE] | carrier-info | rows | export | import FILE | head | verify-ledger | append --type T [--field V ...]   (options --ledger PATH --carrier PATH --fetch-pin)");
                 System.exit(1);
         }
     }

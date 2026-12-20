@@ -1,6 +1,7 @@
 /* =========================================================
    REGISTRY / VITALS / SETTINGS + BOOT (3.01; amended 3.02, 3.03, 3.04, 3.05)
-   Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (sandbox; not phone-verified). Run: part of the RVLXNX page. Works with: RVLXNX app 3.00-3.05.
+   Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (sandbox; not phone-verified). Run: part of the RVLXNX page. Works with: RVLXNX app 3.00-3.06.
+   3.06: the plain TSV ledger card is bound in LEDGER · CATALOG; every open writes a BOOT row; it verifies when shown.
    3.05: MENU › OWNER KEY screen bound at boot; the creator pin is read in the background; an owner session closes itself after 30 min.
    Questions or changes: bring them back to Hark. Always in beta. Show the work.
    3.04: RVLXNX SYNTH EXCELSIOR is the primary user gate. The app opens on her, always; the background screens open
@@ -76,7 +77,7 @@ $("bRepick").onclick=()=>auditionVoices(true);
 if(window.speechSynthesis&&!NATIVE)speechSynthesis.onvoiceschanged=()=>auditionVoices(false);
 /* nav */
 let current="her";
-function show(s){current=s;menuOpen(false);document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id===s));document.querySelectorAll("#menu .mi[data-s]").forEach(b=>b.classList.toggle("lit",b.dataset.s===s));if(s==="registry")renderRegistry();if(s==="vitals"){renderReceipts();renderFaults();renderLatency()}if(s==="owner"){renderOwner();ownerPinRefresh().catch(e=>stageFail("owner pin",String(e)))}if(s==="her")sizeStage();else{const sc=$(s);if(sc)sc.scrollTop=0}}
+function show(s){current=s;menuOpen(false);document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id===s));document.querySelectorAll("#menu .mi[data-s]").forEach(b=>b.classList.toggle("lit",b.dataset.s===s));if(s==="registry"){renderRegistry();plainVerify();renderPlain()}if(s==="vitals"){renderReceipts();renderFaults();renderLatency()}if(s==="owner"){renderOwner();ownerPinRefresh().catch(e=>stageFail("owner pin",String(e)))}if(s==="her")sizeStage();else{const sc=$(s);if(sc)sc.scrollTop=0}}
 /* 3.04: the one MENU in the dock - the door to everything running behind her */
 function menuOpen(on){const m=$("menu");if(!m)return;m.classList.toggle("open",!!on);$("menuBtn").classList.toggle("lit",!!on)}
 $("menuBtn").onclick=()=>{if(current!=="her"){show("her");return}if($("thread").classList.contains("open"))threadOpen(false);menuOpen(!$("menu").classList.contains("open"))};
@@ -116,7 +117,9 @@ if(NATIVE&&Native.setMicGate)Native.setMicGate(S.micSens);
 $("vMind").textContent=liveMinds().length?liveMinds()[0].name+" (+ ground)":"Ground (offline)";
 REG.boot();AETH.boot();seedCatalog();
 /* 3.05: owner key door: bind MENU › OWNER KEY, read the creator pin from the owner's repo (background, never blocks her) */
-bindOwner();renderOwner();setTimeout(()=>{ownerPinRefresh().catch(e=>stageFail("owner pin",String(e)))},1500);setInterval(()=>{if(OWNER_DOOR.session&&!ownerActive()){OWNER_DOOR.end("30 min window closed");renderOwner()}},30000);
+bindOwner();renderOwner();
+/* 3.06: the plain TSV ledger: bind its card, write this door's BOOT row (the Java door writes the same row), verify it */
+bindPlain();plainAppend("BOOT",{});plainVerify();setTimeout(()=>{ownerPinRefresh().catch(e=>stageFail("owner pin",String(e)))},1500);setInterval(()=>{if(OWNER_DOOR.session&&!ownerActive()){OWNER_DOOR.end("30 min window closed");renderOwner()}},30000);
 seal("awakening",{identity_sha256:ID_HASH,build:BUILD,cycles:store.get("ex.cycles",0),native:NATIVE});
 setInterval(autoDrill,3600000);
 renderAuto();setState("idle");

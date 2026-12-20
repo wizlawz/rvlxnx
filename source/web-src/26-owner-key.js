@@ -2,7 +2,8 @@
    OWNER KEY (3.05)
    Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (node + headless Chromium
    WebCrypto vectors shared with the plain-JDK verifier and the Java door; the phone's Keystore half is NOT phone-verified).
-   Run: part of the RVLXNX page (app 3.05+, and every web door: wizlawz.github.io/rvlxnx/3.05/). Works with: OwnerVerify.java,
+   Run: part of the RVLXNX page (app 3.05+, and every web door: wizlawz.github.io/rvlxnx/3.05/, /3.06/).
+   3.06 amendment: owner-key records are also plain TSV rows (ownerSeal), the same rows the Java door writes. Works with: OwnerVerify.java,
    OwnerKey.java, WWOSS.java, the owner's unicode-carrier.py. Questions or changes: bring them back to Hark. Always in beta. Show the work.
 
    Law (Wizlawz, 2026-12-19 19:41/19:42 CST, amendment entered beside the earlier carrier law, kept):
@@ -77,13 +78,15 @@ function makeOwnerDoor(o){const ttl=o.ttl||OWNER_TTL_MS;const D={session:null};
 /* ---------- the door in this page: app door or web door ---------- */
 const OWNER_PIN_URL="https://wizlawz.github.io/rvlxnx/owner/carrier.txt";
 const OWNER_CARRIER_PINNED="";/* baked creator carrier: empty until Wizlawz enrolls on his phone and the carrier is pinned */
+/* 3.06: every owner-key record is sealed in the registry AND written as a plain TSV row (27-plain-ledger.js) */
+function ownerSeal(k,d){const e=seal(k,d);try{if(typeof ownerTsv==="function")ownerTsv(k,d)}catch(x){}return e}
 const OWNER={pin:store.get("ex.ownerPin",null),key:null,last:null,pendingSign:{},seq:0};
 function ownerPin(){const b=jtrim(OWNER_CARRIER_PINNED);if(b)return b;return OWNER.pin&&OWNER.pin.carrier||""}
 function ownerDoorPlace(){try{return NATIVE?"RVLXNX app · com.wizlawz.excelsior":(location.origin&&location.origin!=="null"?location.origin+location.pathname:"local page")}catch(e){return "local page"}}
 const OWNER_VERIFIERS=[async(c,t,s)=>Object.assign({name:"webcrypto"},await verifyOwnerSig(c,t,s))];
 if(NATIVE&&typeof Native.ownerVerify==="function")OWNER_VERIFIERS.push(async(c,t,s)=>{let r="";try{r=Native.ownerVerify(c,t,s)}catch(e){r="plain-JDK verifier failed: "+e}return r==="ok"?{ok:true,name:"plain-JDK"}:{ok:false,why:r,name:"plain-JDK"}});
 const OWNER_DOOR=makeOwnerDoor({door:NATIVE?"android-app":"web",place:ownerDoorPlace(),now:()=>Date.now(),
-  rand:n=>crypto.getRandomValues(new Uint8Array(n)),record:(k,d)=>seal(k,d),history:()=>REG.entries(),pin:ownerPin,verifiers:OWNER_VERIFIERS});
+  rand:n=>crypto.getRandomValues(new Uint8Array(n)),record:(k,d)=>ownerSeal(k,d),history:()=>REG.entries(),pin:ownerPin,verifiers:OWNER_VERIFIERS});
 function ownerActive(){return OWNER_DOOR.active()}
 function ownerHasKey(){return NATIVE&&typeof Native.ownerKeyStatus==="function"}
 function ownerKeyStatus(){if(!ownerHasKey())return null;try{OWNER.key=JSON.parse(Native.ownerKeyStatus())}catch(e){OWNER.key={error:String(e)}}return OWNER.key}
@@ -93,30 +96,30 @@ async function ownerPinRefresh(){if(jtrim(OWNER_CARRIER_PINNED))return;
   if(r.code===200){const line=jtrim(String(r.body).split("\n")[0]);const ok=carrierVisible(line)===OWNER_PEG&&carrierDecode(line).length>=64;
     OWNER.pin=ok?{carrier:line,fetched_at:nowISO(),source:OWNER_PIN_URL}:null}
   else if(r.code===404)OWNER.pin=null;else return;
-  store.set("ex.ownerPin",OWNER.pin);if(ownerPin()!==prev)seal("owner_pin",{pinned:!!ownerPin(),spki_sha256:ownerPin()?sha256Hex(carrierDecode(ownerPin())):null,source:OWNER_PIN_URL});
+  store.set("ex.ownerPin",OWNER.pin);if(ownerPin()!==prev)ownerSeal("owner_pin",{pinned:!!ownerPin(),spki_sha256:ownerPin()?sha256Hex(carrierDecode(ownerPin())):null,source:OWNER_PIN_URL});
   if(typeof renderOwner==="function")renderOwner()}
 function sha256Hex(u8){return sha256(u8 instanceof Uint8Array?u8:new Uint8Array(u8))}
 /* the phone signs inside its hardware; the answer comes back on onOwnerSigned */
 function ownerSignHere(text){return new Promise(res=>{const id="o"+(++OWNER.seq);OWNER.pendingSign[id]=res;try{Native.ownerSign(id,text)}catch(e){delete OWNER.pendingSign[id];res({sig:"",why:String(e)})}})}
 window.onOwnerSigned=(id,sig,why)=>{const p=OWNER.pendingSign[id];if(p){delete OWNER.pendingSign[id];p({sig,why})}};
 window.onOwnerKey=(id,json)=>{let j={};try{j=JSON.parse(json)}catch(e){j={error:json}}OWNER.key=j;
-  if(j.carrier&&!j.note)seal("owner_enrolled",{carrier:j.carrier,spki_sha256:j.spki_sha256,level:j.level,lock_gate:!!j.lockGate,requested:j.requested||null,fallbacks:j.fallbacks||null});
+  if(j.carrier&&!j.note)ownerSeal("owner_enrolled",{carrier:j.carrier,spki_sha256:j.spki_sha256,level:j.level,lock_gate:!!j.lockGate,requested:j.requested||null,fallbacks:j.fallbacks||null});
   if(j.error)stageFail("owner key",j.error);renderOwner()};
 /* Prove the owner at THIS door with THIS phone's key: issue, sign in hardware, verify (WebCrypto + plain JDK). */
 async function ownerProveHere(){if(!ownerHasKey())return{ok:false,why:"this door has no hardware key (prove from the phone app)"};
   const k=ownerKeyStatus();if(!k||!k.enrolled)return{ok:false,why:"no owner key on this phone yet (MENU › OWNER KEY › ENROLL)"};
   const text=OWNER_DOOR.issue();const s=await ownerSignHere(text);
-  if(!s.sig){const p=parseChallenge(text);seal("owner_refused",{nonce:p.nonce,why:"not signed: "+s.why,door:"android-app",answered:true});return{ok:false,why:"not signed: "+s.why}}
+  if(!s.sig){const p=parseChallenge(text);ownerSeal("owner_refused",{nonce:p.nonce,why:"not signed: "+s.why,door:"android-app",answered:true});return{ok:false,why:"not signed: "+s.why}}
   return OWNER_DOOR.answer(signatureBlock(parseChallenge(text).nonce,s.sig))}
 /* An owner claim in conversation. Typing the peg or the name grants nothing; only a fresh signature does. */
 const OWNER_CLAIM=/\b0oo0o00o\b|\b(?:i am|i'm|im|this is|it'?s)\s+(?:wizlawz|wizlaws|your creator|your owner)\b|\b(?:i am|i'm|this is|it'?s)\s+(?:the owner|the creator)\s*(?:[.!,]|$)/i;
 function ownerClaim(text){if(!OWNER_CLAIM.test(text)||ownerActive())return null;
   const k=ownerHasKey()?ownerKeyStatus():null,pin=ownerPin();
-  if(k&&k.enrolled&&pin&&k.carrier===pin){seal("owner_claim",{text_sha256:sha256(text),outcome:"signing asked of this phone's key"});
+  if(k&&k.enrolled&&pin&&k.carrier===pin){ownerSeal("owner_claim",{text_sha256:sha256(text),outcome:"signing asked of this phone's key"});
     setTimeout(async()=>{const r=await ownerProveHere();const line=r.ok?"Signature verified. Welcome back, Wizlawz. All access is open at this door until "+clockTime(new Date(r.session.until).toISOString())+".":"That signature didn't open the door: "+r.why+".";
       addMsg("ex",line,null,{receipt:"receipt · owner key · "+(r.ok?"verified ("+r.session.verifiers.join(" + ")+")":"refused")});if(S.speak)say(line);else{captionHer(line);captionFade(9000)}renderOwner()},50);
     return{reply:"Then sign for me with your key. Your phone will ask for its own lock.",trail:["owner_claim"]}}
-  seal("owner_claim",{text_sha256:sha256(text),outcome:"refused: no fresh signature"+(k&&k.enrolled&&!pin?" (creator carrier not pinned yet)":"")});
+  ownerSeal("owner_claim",{text_sha256:sha256(text),outcome:"refused: no fresh signature"+(k&&k.enrolled&&!pin?" (creator carrier not pinned yet)":"")});
   return{reply:"Creator rank opens only with the owner key's fresh signature. Typing the peg proves nothing, and I can't take the name on its word. You're welcome here all the same. What can I do for you?",trail:["owner_claim"]}}
 /* ---------- MENU › OWNER KEY ---------- */
 function ownerRow(k,v,cls){return '<div class="orow"><div class="ok-k">'+esc(k)+'</div><div'+(cls?' class="'+cls+'"':'')+'>'+esc(v)+'</div></div>'}
@@ -143,7 +146,7 @@ function bindOwner(){if(!$("ownStatus"))return;
     const age=Date.now()-Date.parse(c.ts);if(Math.abs(age)>600000){$("ownOtherOut").innerHTML='<span class="warn">That challenge is '+Math.round(age/60000)+' min old. Ask the door for a fresh one.</span>';return}
     $("ownOtherOut").textContent="Signing for door "+c.door+" at "+c.place+"…";const s=await ownerSignHere(t);
     if(!s.sig){$("ownOtherOut").innerHTML='<span class="warn">Not signed: '+esc(s.why)+'</span>';return}
-    const block=signatureBlock(c.nonce,s.sig);seal("owner_signed_for_door",{nonce:c.nonce,door:c.door,place:c.place,ts:c.ts});
+    const block=signatureBlock(c.nonce,s.sig);ownerSeal("owner_signed_for_door",{nonce:c.nonce,door:c.door,place:c.place,ts:c.ts});
     $("ownOtherOut").innerHTML='<pre class="mono" style="white-space:pre-wrap;word-break:break-all">'+esc(block)+'</pre>';ownerCopy(block,()=>{$("ownOtherOut").insertAdjacentHTML("beforeend",'<span class="ok">Answer copied. Paste it into that door.</span>')})};
   $("bOwnIssue").onclick=()=>{const t=OWNER_DOOR.issue();$("ownChal").textContent=t;$("ownDoorOut").textContent="Fresh challenge issued. It is good for one answer within 5 minutes.";ownerCopy(t,()=>{$("ownDoorOut").textContent="Challenge copied. Sign it on the owner's phone (MENU › OWNER KEY › SIGN ANOTHER DOOR'S CHALLENGE), then paste the answer below."})};
   $("bOwnVerify").onclick=async()=>{const r=await OWNER_DOOR.answer($("ownAnswer").value);$("ownAnswer").value="";

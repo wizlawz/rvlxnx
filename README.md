@@ -1,7 +1,16 @@
-# RVLXNX — Revelexnex · build 3.05
+# RVLXNX — Revelexnex · build 3.06
 
-> Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested, and published here (Deployed to this repo and Pages); **not phone-verified**. Run: install `RVLXNX-Revelexnex-INSTALL-ME.apk` (3.05, code 39) over 3.04 (same package, same key), or tap Update in the app. Web door: https://wizlawz.github.io/rvlxnx/3.05/. Java door: `wwoss/WWOSS.java`. Works with: RVLXNX page 3.05; apps 3.00–3.04 load it and skip the methods they lack; Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
-> Stamp history (amend, never erase): 3.01 (2026-12-18), 3.02 (2026-12-18), 3.03 (2026-12-19), 3.04 (2026-12-19), 3.05 (2026-12-19). The 3.04, 3.03, 3.02 and 3.01 text is kept in full below. Prior headline: "RVLXNX — Revelexnex · build 3.04".
+> Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested, and published here (Deployed to this repo and Pages); **not phone-verified**. Run: install `RVLXNX-Revelexnex-INSTALL-ME.apk` (3.06, code 40) over 3.05 (same package, same key), or tap Update in the app. Web door: https://wizlawz.github.io/rvlxnx/3.06/ (3.05 stays at /3.05/). Java door: `wwoss/WWOSS.java`. Works with: RVLXNX page 3.06; apps 3.00–3.05 load it and skip the methods they lack; Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+> Stamp history (amend, never erase): 3.01 (2026-12-18), 3.02 (2026-12-18), 3.03 (2026-12-19), 3.04 (2026-12-19), 3.05 (2026-12-19), 3.06 (2026-12-19). The 3.05, 3.04, 3.03, 3.02 and 3.01 text is kept in full below. Prior headlines: "build 3.05", "build 3.04".
+
+## What changed in 3.06: PLAIN-DATA LEDGER
+
+**Not proven here, gaps first.** The app's ledger file (files/wwoss/wwoss-ledger.tsv) was never written on a phone. The page was tested against a stand-in that captures the exact text. The web door's copy lives in that browser and leaves only as exported text; nothing syncs between doors by itself. Files from the owner's 3-field handoff stub are refused as "not 16 fields". Receipts: `tests/3.06/RESULTS.md` (244/244).
+
+- The owner's `ledger-schema.tsv` (16 tab fields, header first, UTF-8, ISO-8601 UTC) is her plain ledger. It is append-only, every row is hashed into the registry chain, and it has its own head that any door can compute from the text (h0 = 64 zeros, h(i) = sha256(h(i−1) TAB row)).
+- BOOT rows and every owner-key record are rows, in the Java door's mapping.
+- MENU › LEDGER · CATALOG › PLAIN LEDGER: EXPORT TSV (download or share), IMPORT (paste or file, append-only, refusals with reasons), VERIFY.
+- Java door `wwoss/WWOSS.java` adds `export`, `import`, `head`, `verify-ledger` and `append`, and writes byte-identical text.
 
 ## What changed in 3.05 (owner's word, 2026-12-19 19:43 CST: "3.05 - 3.16 on my word"): OWNER KEY
 

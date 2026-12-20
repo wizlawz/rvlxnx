@@ -1,6 +1,8 @@
 <!doctype html>
 <!--
-  Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox: builds, signs, node + headless-Chromium tests, owner-key vectors shared with the plain-JDK and Java-door verifiers; NOT phone-verified: the phone's hardware key was never made or used on a phone). Run: open https://wizlawz.github.io/rvlxnx/3.05/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.05, code 39). Works with: RVLXNX app 3.00-3.05 (newer calls are feature-checked); OwnerVerify.java and WWOSS.java (same carrier text); Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+  Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox: builds, signs, node + headless-Chromium tests, owner-key vectors and TSV round trips shared with the plain-JDK Java door; NOT phone-verified: the phone's hardware key and the app's ledger file were never run on a phone). Run: open https://wizlawz.github.io/rvlxnx/3.06/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.06, code 40). Works with: RVLXNX app 3.00-3.06 (newer calls are feature-checked); OwnerVerify.java and WWOSS.java (same carrier text); Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+  3.06 (2026-12-19), on the owner's word: PLAIN-DATA LEDGER. The owner's ledger-schema.tsv (16 TAB fields, ISO-8601 UTC timestamps) is the app's plain ledger: append-only, every row hashed into the registry's SHA-256 chain, its own head computable from the text alone; export/import as TSV text through MENU › LEDGER · CATALOG; the web door and the Java door (wwoss/WWOSS.java) read and write the identical format.
+  Prior stamp (3.05, kept): Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (NOT phone-verified). Run: https://wizlawz.github.io/rvlxnx/3.05/ or RVLXNX-Revelexnex-INSTALL-ME.apk (3.05, code 39).
   3.05 (2026-12-19), on the owner's word ("3.05 - 3.16 on my word"): OWNER KEY. The owner's phone makes a non-exportable EC P-256 key in Android Keystore (StrongBox if present, else TEE) at first owner enrollment, behind MENU only. Public peg 0oo0o00o; Unicode carrier = peg + public key as variation selectors U+FE00-U+FE0F, one nibble each (owner's unicode-carrier.py). Each door issues a fresh challenge (timestamp, nonce, place, door); the phone signs; the door verifies against the pinned creator carrier; a replayed or stale answer fails. Owner ALL ACCESS only after a valid fresh signature; typing 0oo0o00o grants nothing; the 3.0x owner phrase is retired.
   Prior stamp (3.04, kept): Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox: builds, signs, unit tests and a headless latency harness with a scripted stand-in for Android; NOT phone-verified). Run: open https://wizlawz.github.io/rvlxnx/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.04, code 38). Works with: RVLXNX app 3.00-3.04 (newer calls are feature-checked); Unified Bridge v0.5 header.
   3.04 (2026-12-19), owner's order: real time interactive, voice fixed, RVLXNX SYNTH EXCELSIOR is the primary user gate. She owns the screen; under her only her caption and a minimal dock (menu · mic · hands-free · type). Ledger, receipts, registry, vitals, self-check, catalog, settings, conversation history and services keep running behind her as passive background operations, reachable through the one MENU in the dock. Nothing removed, only moved back.
@@ -9,8 +11,8 @@
   Run: open https://wizlawz.github.io/rvlxnx/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.03, code 37).
   Works with: Unified Bridge v0.5 header; Seed 3.01 spec; owner's 3.02 layout direction (full-figure Excelsior owns the screen).
   Questions or changes: bring them back to Hark. Always in beta. Show the work.
-  Stamp history (amend, never erase): 3.01 (2026-12-18) one voice, AETHER intake, rig. 3.02 (2026-12-18) full-figure stage, clean public thread, steady banner, rig image embedded. 3.03 (2026-12-19) Vitals self-check of ears, voice, interrupt and assistant seat; fixes in those four paths. 3.04 (2026-12-19) real-time voice; SYNTH EXCELSIOR front, background behind one menu. 3.05 (2026-12-19) owner key.
-  RVLXNX_BUILD=305 (the app only accepts a remote page whose build is this or newer)
+  Stamp history (amend, never erase): 3.01 (2026-12-18) one voice, AETHER intake, rig. 3.02 (2026-12-18) full-figure stage, clean public thread, steady banner, rig image embedded. 3.03 (2026-12-19) Vitals self-check of ears, voice, interrupt and assistant seat; fixes in those four paths. 3.04 (2026-12-19) real-time voice; SYNTH EXCELSIOR front, background behind one menu. 3.05 (2026-12-19) owner key. 3.06 (2026-12-19) plain-data ledger.
+  RVLXNX_BUILD=306 (the app only accepts a remote page whose build is this or newer)
 -->
 <html lang="en">
 <head>
@@ -147,12 +149,12 @@ nav button{flex:1;height:58px;display:flex;flex-direction:column;align-items:cen
 nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;margin-bottom:3px}
 nav button.on{color:var(--cyan)}
 /* 3.05: owner-key rows stack label over value, so long values never break a label mid-word */
-.orow{padding:7px 0;border-bottom:1px solid rgba(63,224,255,.12);word-break:normal;overflow-wrap:break-word}#ownResult,#ownDoorOut,#ownOtherOut{word-break:normal;overflow-wrap:break-word}.orow .ok-k{font:10.5px ui-monospace,monospace;letter-spacing:.14em;color:var(--ice);opacity:.85;margin-bottom:2px}
+.orow{padding:7px 0;border-bottom:1px solid rgba(63,224,255,.12);word-break:normal;overflow-wrap:break-word}#ownResult,#ownDoorOut,#ownOtherOut,#plainStatus{word-break:normal;overflow-wrap:break-word}.orow .ok-k{font:10.5px ui-monospace,monospace;letter-spacing:.14em;color:var(--ice);opacity:.85;margin-bottom:2px}
 </style>
 </head>
 <body>
 <div id="app">
-<div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.05 · BETA · LIGHTHOUSE</div>
+<div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.06 · BETA · LIGHTHOUSE</div>
 <div id="screens">
 <!-- ================= HER: the full figure owns the stage; the dock below holds everything else ================= -->
 <section class="screen on" id="her" aria-label="RVLXNX SYNTH EXCELSIOR">
@@ -215,6 +217,20 @@ nav button.on{color:var(--cyan)}
     <button class="btn" id="bExport">SEND BOOKINGS &amp; LEADS</button>
     <div class="result" id="rResult"></div>
   </div>
+  <div class="card" id="plainCard">
+    <h3>PLAIN LEDGER · WWOSS TSV (16 FIELDS)</h3>
+    <div class="auto" id="plainStatus">starting…</div>
+    <div class="note">The owner's plain ledger: one line per row, tab-separated, append-only. Every row is also sealed in the chain above. The web door and the Java door read and write this same text.</div>
+    <pre class="mono" id="plainRows" style="white-space:pre-wrap;word-break:normal;overflow-wrap:break-word;font-size:10.5px;max-height:220px;overflow:auto"></pre>
+    <button class="btn" id="bPlainExport">EXPORT TSV</button>
+    <label>Import: paste TSV text here, or pick a file</label>
+    <textarea class="field" id="plainText" rows="5" spellcheck="false" autocomplete="off"></textarea>
+    <input type="file" id="plainFile" accept=".tsv,.txt,text/tab-separated-values,text/plain" style="display:none">
+    <button class="btn" id="bPlainPick">PICK A TSV FILE</button>
+    <button class="btn gold" id="bPlainImport">IMPORT (APPEND ONLY)</button>
+    <button class="btn" id="bPlainVerify">VERIFY PLAIN LEDGER</button>
+    <div class="result" id="plainOut" style="word-break:normal;overflow-wrap:break-word"></div>
+  </div>
   <div class="card"><h3>CATALOG (AMENDABLE BY OWNER WORD)</h3><div id="catList" class="note"></div></div>
   <div class="card"><h3>KEPT ASIDE (NEVER ERASED)</h3><div id="kept" class="note">Nothing kept aside. The chains have never broken.</div></div>
   <div id="entries"></div>
@@ -226,7 +242,7 @@ nav button.on{color:var(--cyan)}
   <div class="card">
     <h3>SYSTEM STATUS</h3>
     <div class="row"><span>State</span><span class="ok">running_autonomous</span></div>
-    <div class="row"><span>Build</span><span>3.05 (beta)</span></div>
+    <div class="row"><span>Build</span><span>3.06 (beta)</span></div>
     <div class="row"><span>Cycle</span><span id="vCycle">0</span></div>
     <div class="row"><span>Awake this session</span><span id="vUp">0s</span></div>
     <div class="row"><span>Mind</span><span id="vMind">Ground (offline)</span></div>
@@ -647,9 +663,10 @@ function rigFrame(ts){requestAnimationFrame(rigFrame);if(!RIG.ok)return;const no
   gl.drawArrays(gl.TRIANGLES,0,3);if(!RIG.shown){RIG.shown=true;const f=c.parentNode;if(f&&f.classList)f.classList.add("live")}}
 /*RIG-END*/
 /* =========================================================
-   RVLXNX 3.05 app (amended from 3.01, 3.02, 3.03, 3.04)
+   RVLXNX 3.06 app (amended from 3.01, 3.02, 3.03, 3.04, 3.05)
    Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox harness; not phone-verified). Run: inside the RVLXNX app
-   (code 39) or at wizlawz.github.io/rvlxnx/3.05/. Works with: RVLXNX app 3.00-3.05 (each newer call is feature-checked).
+   (code 40) or at wizlawz.github.io/rvlxnx/3.06/. Works with: RVLXNX app 3.00-3.06 (each newer call is feature-checked).
+   3.06: build constant 306; the plain TSV ledger lives in 27-plain-ledger.js. Prior stamp (3.05): Run inside the RVLXNX app (code 39) or /3.05/.
    3.05: build constant 305. Owner key lives in 26-owner-key.js. Prior stamp (3.04): Run inside the RVLXNX app (code 38).
    Questions or changes: bring them back to Hark. Always in beta. Show the work.
    3.03: the four core paths (ears, voice, interrupt, assistant seat) prove themselves in Vitals > Self-check.
@@ -658,7 +675,7 @@ function rigFrame(ts){requestAnimationFrame(rigFrame);if(!RIG.ok)return;const no
    last word, hands-free keeps listening through silence, a stalled voice engine is restarted, and every turn's
    latency (your last word -> her first word) is measured and shown in Vitals.
    ========================================================= */
-const RVLXNX_BUILD=305, BUILD="3.05", PROJECT="RVLXNX Excelsior", STATUS="beta";
+const RVLXNX_BUILD=306, BUILD="3.06", PROJECT="RVLXNX Excelsior", STATUS="beta";
 const INTRO="I am Revelexnex, an Excelsior. How can I help you?";
 const $=id=>document.getElementById(id);
 const NATIVE=typeof window.Native!=="undefined";
@@ -975,7 +992,8 @@ const ID_HASH = sha256(canon(ID));
    OWNER KEY (3.05)
    Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (node + headless Chromium
    WebCrypto vectors shared with the plain-JDK verifier and the Java door; the phone's Keystore half is NOT phone-verified).
-   Run: part of the RVLXNX page (app 3.05+, and every web door: wizlawz.github.io/rvlxnx/3.05/). Works with: OwnerVerify.java,
+   Run: part of the RVLXNX page (app 3.05+, and every web door: wizlawz.github.io/rvlxnx/3.05/, /3.06/).
+   3.06 amendment: owner-key records are also plain TSV rows (ownerSeal), the same rows the Java door writes. Works with: OwnerVerify.java,
    OwnerKey.java, WWOSS.java, the owner's unicode-carrier.py. Questions or changes: bring them back to Hark. Always in beta. Show the work.
 
    Law (Wizlawz, 2026-12-19 19:41/19:42 CST, amendment entered beside the earlier carrier law, kept):
@@ -1050,13 +1068,15 @@ function makeOwnerDoor(o){const ttl=o.ttl||OWNER_TTL_MS;const D={session:null};
 /* ---------- the door in this page: app door or web door ---------- */
 const OWNER_PIN_URL="https://wizlawz.github.io/rvlxnx/owner/carrier.txt";
 const OWNER_CARRIER_PINNED="";/* baked creator carrier: empty until Wizlawz enrolls on his phone and the carrier is pinned */
+/* 3.06: every owner-key record is sealed in the registry AND written as a plain TSV row (27-plain-ledger.js) */
+function ownerSeal(k,d){const e=seal(k,d);try{if(typeof ownerTsv==="function")ownerTsv(k,d)}catch(x){}return e}
 const OWNER={pin:store.get("ex.ownerPin",null),key:null,last:null,pendingSign:{},seq:0};
 function ownerPin(){const b=jtrim(OWNER_CARRIER_PINNED);if(b)return b;return OWNER.pin&&OWNER.pin.carrier||""}
 function ownerDoorPlace(){try{return NATIVE?"RVLXNX app · com.wizlawz.excelsior":(location.origin&&location.origin!=="null"?location.origin+location.pathname:"local page")}catch(e){return "local page"}}
 const OWNER_VERIFIERS=[async(c,t,s)=>Object.assign({name:"webcrypto"},await verifyOwnerSig(c,t,s))];
 if(NATIVE&&typeof Native.ownerVerify==="function")OWNER_VERIFIERS.push(async(c,t,s)=>{let r="";try{r=Native.ownerVerify(c,t,s)}catch(e){r="plain-JDK verifier failed: "+e}return r==="ok"?{ok:true,name:"plain-JDK"}:{ok:false,why:r,name:"plain-JDK"}});
 const OWNER_DOOR=makeOwnerDoor({door:NATIVE?"android-app":"web",place:ownerDoorPlace(),now:()=>Date.now(),
-  rand:n=>crypto.getRandomValues(new Uint8Array(n)),record:(k,d)=>seal(k,d),history:()=>REG.entries(),pin:ownerPin,verifiers:OWNER_VERIFIERS});
+  rand:n=>crypto.getRandomValues(new Uint8Array(n)),record:(k,d)=>ownerSeal(k,d),history:()=>REG.entries(),pin:ownerPin,verifiers:OWNER_VERIFIERS});
 function ownerActive(){return OWNER_DOOR.active()}
 function ownerHasKey(){return NATIVE&&typeof Native.ownerKeyStatus==="function"}
 function ownerKeyStatus(){if(!ownerHasKey())return null;try{OWNER.key=JSON.parse(Native.ownerKeyStatus())}catch(e){OWNER.key={error:String(e)}}return OWNER.key}
@@ -1066,30 +1086,30 @@ async function ownerPinRefresh(){if(jtrim(OWNER_CARRIER_PINNED))return;
   if(r.code===200){const line=jtrim(String(r.body).split("\n")[0]);const ok=carrierVisible(line)===OWNER_PEG&&carrierDecode(line).length>=64;
     OWNER.pin=ok?{carrier:line,fetched_at:nowISO(),source:OWNER_PIN_URL}:null}
   else if(r.code===404)OWNER.pin=null;else return;
-  store.set("ex.ownerPin",OWNER.pin);if(ownerPin()!==prev)seal("owner_pin",{pinned:!!ownerPin(),spki_sha256:ownerPin()?sha256Hex(carrierDecode(ownerPin())):null,source:OWNER_PIN_URL});
+  store.set("ex.ownerPin",OWNER.pin);if(ownerPin()!==prev)ownerSeal("owner_pin",{pinned:!!ownerPin(),spki_sha256:ownerPin()?sha256Hex(carrierDecode(ownerPin())):null,source:OWNER_PIN_URL});
   if(typeof renderOwner==="function")renderOwner()}
 function sha256Hex(u8){return sha256(u8 instanceof Uint8Array?u8:new Uint8Array(u8))}
 /* the phone signs inside its hardware; the answer comes back on onOwnerSigned */
 function ownerSignHere(text){return new Promise(res=>{const id="o"+(++OWNER.seq);OWNER.pendingSign[id]=res;try{Native.ownerSign(id,text)}catch(e){delete OWNER.pendingSign[id];res({sig:"",why:String(e)})}})}
 window.onOwnerSigned=(id,sig,why)=>{const p=OWNER.pendingSign[id];if(p){delete OWNER.pendingSign[id];p({sig,why})}};
 window.onOwnerKey=(id,json)=>{let j={};try{j=JSON.parse(json)}catch(e){j={error:json}}OWNER.key=j;
-  if(j.carrier&&!j.note)seal("owner_enrolled",{carrier:j.carrier,spki_sha256:j.spki_sha256,level:j.level,lock_gate:!!j.lockGate,requested:j.requested||null,fallbacks:j.fallbacks||null});
+  if(j.carrier&&!j.note)ownerSeal("owner_enrolled",{carrier:j.carrier,spki_sha256:j.spki_sha256,level:j.level,lock_gate:!!j.lockGate,requested:j.requested||null,fallbacks:j.fallbacks||null});
   if(j.error)stageFail("owner key",j.error);renderOwner()};
 /* Prove the owner at THIS door with THIS phone's key: issue, sign in hardware, verify (WebCrypto + plain JDK). */
 async function ownerProveHere(){if(!ownerHasKey())return{ok:false,why:"this door has no hardware key (prove from the phone app)"};
   const k=ownerKeyStatus();if(!k||!k.enrolled)return{ok:false,why:"no owner key on this phone yet (MENU › OWNER KEY › ENROLL)"};
   const text=OWNER_DOOR.issue();const s=await ownerSignHere(text);
-  if(!s.sig){const p=parseChallenge(text);seal("owner_refused",{nonce:p.nonce,why:"not signed: "+s.why,door:"android-app",answered:true});return{ok:false,why:"not signed: "+s.why}}
+  if(!s.sig){const p=parseChallenge(text);ownerSeal("owner_refused",{nonce:p.nonce,why:"not signed: "+s.why,door:"android-app",answered:true});return{ok:false,why:"not signed: "+s.why}}
   return OWNER_DOOR.answer(signatureBlock(parseChallenge(text).nonce,s.sig))}
 /* An owner claim in conversation. Typing the peg or the name grants nothing; only a fresh signature does. */
 const OWNER_CLAIM=/\b0oo0o00o\b|\b(?:i am|i'm|im|this is|it'?s)\s+(?:wizlawz|wizlaws|your creator|your owner)\b|\b(?:i am|i'm|this is|it'?s)\s+(?:the owner|the creator)\s*(?:[.!,]|$)/i;
 function ownerClaim(text){if(!OWNER_CLAIM.test(text)||ownerActive())return null;
   const k=ownerHasKey()?ownerKeyStatus():null,pin=ownerPin();
-  if(k&&k.enrolled&&pin&&k.carrier===pin){seal("owner_claim",{text_sha256:sha256(text),outcome:"signing asked of this phone's key"});
+  if(k&&k.enrolled&&pin&&k.carrier===pin){ownerSeal("owner_claim",{text_sha256:sha256(text),outcome:"signing asked of this phone's key"});
     setTimeout(async()=>{const r=await ownerProveHere();const line=r.ok?"Signature verified. Welcome back, Wizlawz. All access is open at this door until "+clockTime(new Date(r.session.until).toISOString())+".":"That signature didn't open the door: "+r.why+".";
       addMsg("ex",line,null,{receipt:"receipt · owner key · "+(r.ok?"verified ("+r.session.verifiers.join(" + ")+")":"refused")});if(S.speak)say(line);else{captionHer(line);captionFade(9000)}renderOwner()},50);
     return{reply:"Then sign for me with your key. Your phone will ask for its own lock.",trail:["owner_claim"]}}
-  seal("owner_claim",{text_sha256:sha256(text),outcome:"refused: no fresh signature"+(k&&k.enrolled&&!pin?" (creator carrier not pinned yet)":"")});
+  ownerSeal("owner_claim",{text_sha256:sha256(text),outcome:"refused: no fresh signature"+(k&&k.enrolled&&!pin?" (creator carrier not pinned yet)":"")});
   return{reply:"Creator rank opens only with the owner key's fresh signature. Typing the peg proves nothing, and I can't take the name on its word. You're welcome here all the same. What can I do for you?",trail:["owner_claim"]}}
 /* ---------- MENU › OWNER KEY ---------- */
 function ownerRow(k,v,cls){return '<div class="orow"><div class="ok-k">'+esc(k)+'</div><div'+(cls?' class="'+cls+'"':'')+'>'+esc(v)+'</div></div>'}
@@ -1116,11 +1136,100 @@ function bindOwner(){if(!$("ownStatus"))return;
     const age=Date.now()-Date.parse(c.ts);if(Math.abs(age)>600000){$("ownOtherOut").innerHTML='<span class="warn">That challenge is '+Math.round(age/60000)+' min old. Ask the door for a fresh one.</span>';return}
     $("ownOtherOut").textContent="Signing for door "+c.door+" at "+c.place+"…";const s=await ownerSignHere(t);
     if(!s.sig){$("ownOtherOut").innerHTML='<span class="warn">Not signed: '+esc(s.why)+'</span>';return}
-    const block=signatureBlock(c.nonce,s.sig);seal("owner_signed_for_door",{nonce:c.nonce,door:c.door,place:c.place,ts:c.ts});
+    const block=signatureBlock(c.nonce,s.sig);ownerSeal("owner_signed_for_door",{nonce:c.nonce,door:c.door,place:c.place,ts:c.ts});
     $("ownOtherOut").innerHTML='<pre class="mono" style="white-space:pre-wrap;word-break:break-all">'+esc(block)+'</pre>';ownerCopy(block,()=>{$("ownOtherOut").insertAdjacentHTML("beforeend",'<span class="ok">Answer copied. Paste it into that door.</span>')})};
   $("bOwnIssue").onclick=()=>{const t=OWNER_DOOR.issue();$("ownChal").textContent=t;$("ownDoorOut").textContent="Fresh challenge issued. It is good for one answer within 5 minutes.";ownerCopy(t,()=>{$("ownDoorOut").textContent="Challenge copied. Sign it on the owner's phone (MENU › OWNER KEY › SIGN ANOTHER DOOR'S CHALLENGE), then paste the answer below."})};
   $("bOwnVerify").onclick=async()=>{const r=await OWNER_DOOR.answer($("ownAnswer").value);$("ownAnswer").value="";
     $("ownDoorOut").innerHTML=r.ok?'<span class="ok">Verified ('+esc(r.session.verifiers.join(" + "))+'). ALL ACCESS at this door until '+esc(clockTime(new Date(r.session.until).toISOString()))+'.</span>':'<span class="warn">Refused: '+esc(r.why)+'</span>';renderOwner()}}
+/* =========================================================
+   PLAIN LEDGER (3.06) — the owner's ledger-schema.tsv, as the app's plain ledger
+   Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (node + headless Chromium + the
+   Java door reading and writing the same text; NOT phone-verified). Run: part of the RVLXNX page (app 3.06+, web door /3.06/);
+   MENU › LEDGER · CATALOG › PLAIN LEDGER. Works with: WWOSS.java (Java door, same format), the 3.00+ hash-chained registry.
+   Questions or changes: bring them back to Hark. Always in beta. Show the work.
+   - 16 TAB-separated fields, exactly the owner's schema, header line first, UTF-8, LF, one row per line.
+   - A field's backslash, tab, CR and LF are written \\ \t \r \n, so a row is always one line (same rule in Java).
+   - Append-only. Import adds rows that are not already there, in file order; it never edits or removes one.
+   - Every row is hashed into the registry's SHA-256 chain (plain_row), and the plain ledger has its own head:
+     h0 = 64 zeros, h(i) = sha256(h(i-1) + TAB + row line). Any door computes the same head from the text alone.
+   - Plain data underneath: the text itself is the ledger (page storage, the app's file, export/import), never
+     state held only inside a page component.
+   ========================================================= */
+/*TSV-BEGIN*/
+const TSV_FIELDS=["timestamp","type","name","kind","standing","door","place","poster","tenant","start","expiry","rent_days","coin_variant","queue_position","visits","return_path"];
+const TSV_HEADER=TSV_FIELDS.join("\t"),TSV_GEN="0".repeat(64);
+const TSV_TS=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?Z$/;
+function tsvEsc(v){return String(v==null?"":v).replace(/[\\\t\n\r]/g,c=>c==="\\"?"\\\\":c==="\t"?"\\t":c==="\n"?"\\n":"\\r")}
+function tsvUnesc(v){let o="";for(let i=0;i<v.length;i++){const c=v[i];if(c==="\\"&&i+1<v.length){const n=v[++i];o+=n==="t"?"\t":n==="n"?"\n":n==="r"?"\r":n}else o+=c}return o}
+function tsvLine(r){return TSV_FIELDS.map(f=>tsvEsc(r[f])).join("\t")}
+function tsvParse(line){const p=String(line).split("\t");if(p.length!==TSV_FIELDS.length)return null;const r={};TSV_FIELDS.forEach((f,i)=>r[f]=tsvUnesc(p[i]));return r}
+function tsvRow(type,f){const r={};for(const k of TSV_FIELDS)r[k]="";Object.assign(r,f||{});r.type=type;if(!r.timestamp)r.timestamp=new Date().toISOString();
+  for(const k of Object.keys(r))if(!TSV_FIELDS.includes(k))delete r[k];return r}
+/* why a line is not a row, or null when it is one */
+function tsvReject(line){const p=String(line).split("\t");if(p.length!==TSV_FIELDS.length)return p.length+" fields, not 16";
+  const r=tsvParse(line);if(!TSV_TS.test(r.timestamp))return "timestamp is not ISO-8601 UTC";if(!r.type)return "type is empty";return null}
+function tsvHead(lines,sha){let h=TSV_GEN;for(const l of lines)h=sha(h+"\t"+l);return h}
+/* text -> {lines (rows only, header dropped), rejected:[{line,why}]}; CRLF forgiven; blank lines skipped */
+function tsvSplit(text){const out={lines:[],rejected:[]};String(text||"").replace(/\r\n/g,"\n").split("\n").forEach((l,i)=>{if(!l||l===TSV_HEADER)return;
+  const why=tsvReject(l);if(why)out.rejected.push({line:i+1,why});else out.lines.push(l)});return out}
+function tsvText(lines){return TSV_HEADER+"\n"+lines.map(l=>l+"\n").join("")}
+/* o: {load()->lines, save(lines), sha(str)->hex, onRow(line,n,head,origin)} */
+function makePlainLedger(o){const P={lines:(o.load()||[]).slice()};
+  P.head=()=>tsvHead(P.lines,o.sha);P.rows=()=>P.lines.map(tsvParse);P.text=()=>tsvText(P.lines);
+  P.append=(r,origin)=>{const l=tsvLine(r);const why=tsvReject(l);if(why)throw new Error("not a row: "+why);P.lines.push(l);o.save(P.lines);if(o.onRow)o.onRow(l,P.lines.length,P.head(),origin||"local");return l};
+  P.import=text=>{const s=tsvSplit(text),have=new Set(P.lines);let added=0,skipped=0;
+    for(const l of s.lines){if(have.has(l)){skipped++;continue}have.add(l);P.lines.push(l);added++;o.save(P.lines);if(o.onRow)o.onRow(l,P.lines.length,P.head(),"import")}
+    return{added,skipped,rejected:s.rejected,head:P.head(),n:P.lines.length}};
+  return P}
+/*TSV-END*/
+
+/* ---------- the plain ledger in this page ---------- */
+const PLAIN_LAST={write:null,verify:null};
+const PLAIN=makePlainLedger({load:()=>store.get("ex.plain",[]),save:lines=>{store.set("ex.plain",lines);plainPersist(lines)},sha:s=>sha256(s),
+  onRow:(line,n,head,origin)=>{try{seal("plain_row",{n,line_sha256:sha256(line),tsv_head:head,type:(tsvParse(line)||{}).type,origin})}catch(e){}
+    store.set("ex.plain.anchor",{n,head});if(typeof renderPlain==="function"&&typeof current!=="undefined"&&current==="registry")renderPlain()}});
+/* the text itself is written out: the app's own file (files/wwoss/wwoss-ledger.tsv + a dated copy), or the browser's storage */
+let _plainT=null;
+function plainPersist(lines){clearTimeout(_plainT);_plainT=setTimeout(()=>{const text=tsvText(lines);
+  if(NATIVE&&typeof Native.plainLedgerWrite==="function"){try{Native.plainLedgerWrite(text)}catch(e){PLAIN_LAST.write={ok:false,why:String(e),time:nowISO()}}return}
+  idb.put("lineage","wwoss-ledger.tsv",text).then(()=>{PLAIN_LAST.write={ok:true,where:"browser storage (export below for the text)",time:nowISO()}}).catch(e=>{PLAIN_LAST.write={ok:false,why:String(e),time:nowISO()}})},300)}
+window.onPlainWritten=(ok,info)=>{PLAIN_LAST.write={ok:!!ok,where:"app storage: "+info,time:nowISO()};if(typeof renderPlain==="function"&&current==="registry")renderPlain()};
+function plainDoor(){return NATIVE?"android-app":"web"}
+function plainAppend(type,f){try{return PLAIN.append(tsvRow(type,Object.assign({door:plainDoor(),place:ownerDoorPlace()},f||{})))}catch(e){stageFail("plain ledger",String(e))}}
+/* verify: the head from the text alone, the anchor (catches a chopped tail), and each row against its sealed hash in the chain */
+function plainVerify(){const head=PLAIN.head(),a=store.get("ex.plain.anchor",null),n=PLAIN.lines.length;const sealed={};
+  for(const e of REG.entries())if(e.kind==="plain_row")sealed[e.data.n]=e.data.line_sha256;
+  let bad=[];PLAIN.lines.forEach((l,i)=>{const s=sealed[i+1];if(s&&s!==sha256(l))bad.push(i+1)});
+  const tail=a&&(n<a.n||(n===a.n&&a.head!==head));const v={ok:!bad.length&&!tail,n,head,edited:bad,truncated:!!tail,time:nowISO()};
+  PLAIN_LAST.verify=v;if(!v.ok)seal("plain_break",{edited:bad.slice(0,50),truncated:!!tail,n,head,anchor:a});return v}
+/* the owner-key door's records are plain rows too (same mapping as the Java door) */
+function ownerTsv(kind,d){const T=OWNER_TTL_MS;
+  if(kind==="owner_challenge")return plainAppend(kind,{timestamp:d.ts,name:OWNER_PEG,standing:"pending",door:d.door,place:d.place,start:d.ts,expiry:new Date(Date.parse(d.ts)+T).toISOString(),return_path:"nonce:"+d.nonce});
+  if(kind==="owner_verified"){const at=new Date().toISOString();return plainAppend(kind,{timestamp:at,name:OWNER_PEG,standing:"ALL ACCESS",door:d.door,place:d.place,start:at,expiry:d.until,return_path:"nonce:"+d.nonce})}
+  if(kind==="owner_refused")return plainAppend(kind,{name:OWNER_PEG,standing:(d.answered?"refused (answered): ":"refused: ")+d.why,door:d.door,return_path:d.nonce?"nonce:"+d.nonce:""});
+  if(kind==="owner_session_end")return plainAppend(kind,{name:OWNER_PEG,standing:"ended: "+(d.why||""),return_path:"nonce:"+d.nonce});
+  if(kind==="owner_enrolled")return plainAppend(kind,{name:OWNER_PEG,standing:"key: "+d.level+(d.lock_gate?" + phone lock":""),return_path:"spki-sha256:"+d.spki_sha256});
+  if(kind==="owner_claim")return plainAppend(kind,{name:"(creator claim)",standing:d.outcome});
+  if(kind==="owner_pin")return plainAppend(kind,{name:OWNER_PEG,standing:d.pinned?"creator carrier pinned":"no creator carrier pinned",return_path:d.spki_sha256?"spki-sha256:"+d.spki_sha256:d.source});
+  if(kind==="owner_signed_for_door")return plainAppend(kind,{name:OWNER_PEG,standing:"signed for "+d.door+" at "+d.place,start:d.ts,return_path:"nonce:"+d.nonce})}
+/* ---------- MENU › LEDGER · CATALOG › PLAIN LEDGER ---------- */
+function renderPlain(){const el=$("plainStatus");if(!el)return;const v=PLAIN_LAST.verify||plainVerify(),w=PLAIN_LAST.write;
+  el.innerHTML=(v.ok?'<span class="ok">Plain ledger: PASS ':'<span class="bad">Plain ledger: FAIL ')+v.n+" rows, head "+v.head.slice(0,16)+"</span>"+(v.edited.length?' · <span class="warn">rows edited outside the ledger: #'+v.edited.slice(0,8).join(", #")+"</span>":"")+(v.truncated?' · <span class="warn">rows missing from the tail</span>':"")+
+    "<br>"+(w?(w.ok?'<span class="ok">Written</span> ':'<span class="bad">Write failed</span> ')+esc(w.where||w.why||"")+" · "+esc(clockTime(w.time)):"Written: pending")+
+    "<br>16 fields: "+esc(TSV_FIELDS.join(" · "));
+  $("plainRows").textContent=PLAIN.lines.slice(-25).map(l=>{const r=tsvParse(l);return r.timestamp.slice(0,19).replace("T"," ")+"  "+r.type+(r.name?"  "+r.name:"")+(r.standing?"  · "+r.standing:"")+(r.door?"  · "+r.door:"")}).reverse().join("\n")||"No rows yet."}
+function bindPlain(){if(!$("plainStatus"))return;
+  $("bPlainExport").onclick=()=>{const text=PLAIN.text();seal("plain_export",{n:PLAIN.lines.length,head:PLAIN.head(),text_sha256:sha256(text)});
+    if(NATIVE&&typeof Native.share==="function"){Native.share("wwoss-ledger.tsv",text);$("plainOut").textContent="Shared as text: "+PLAIN.lines.length+" rows, head "+PLAIN.head().slice(0,16)+"."}
+    else{try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/tab-separated-values;charset=utf-8"}));a.download="wwoss-ledger.tsv";document.body.appendChild(a);a.click();a.remove()}catch(e){}
+      ownerCopy(text,()=>{});$("plainOut").textContent="Exported wwoss-ledger.tsv ("+PLAIN.lines.length+" rows, head "+PLAIN.head().slice(0,16)+") and copied the text."}
+    $("plainText").value=text};
+  const doImport=text=>{const r=PLAIN.import(text);seal("plain_import",{added:r.added,skipped:r.skipped,rejected:r.rejected.length,source_sha256:sha256(String(text)),head:r.head});plainVerify();renderPlain();
+    $("plainOut").innerHTML=(r.added?'<span class="ok">':'<span>')+"Imported "+r.added+" new row"+(r.added===1?"":"s")+", "+r.skipped+" already here"+(r.rejected.length?", "+r.rejected.length+" refused ("+esc(r.rejected.slice(0,3).map(x=>"line "+x.line+": "+x.why).join("; "))+")":"")+". Head "+r.head.slice(0,16)+".</span>";return r};
+  $("bPlainImport").onclick=()=>{const t=$("plainText").value;if(!t.trim()){$("plainOut").textContent="Paste the TSV text above, or pick a file.";return}doImport(t)};
+  $("plainFile").onchange=()=>{const f=$("plainFile").files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{$("plainText").value=String(fr.result);doImport(String(fr.result))};fr.readAsText(f,"utf-8");$("plainFile").value=""};
+  $("bPlainPick").onclick=()=>$("plainFile").click();
+  $("bPlainVerify").onclick=()=>{plainVerify();renderPlain()}}
 /* EARS IN A BROWSER (3.00; 3.01: threshold follows mic sensitivity) */
 async function recordListen(){
   if(!navigator.mediaDevices||!window.MediaRecorder||!sttKey()){setState("idle");stageFail("ears","no microphone path in this viewer","Voice isn't available here. Type to me below, or open this page in Chrome.");return}
@@ -1862,7 +1971,8 @@ $("bSCCopy").onclick=()=>{if(SC.last)copyText(SC.last.report)};
 window.runSelfCheck=runSelfCheck;
 /* =========================================================
    REGISTRY / VITALS / SETTINGS + BOOT (3.01; amended 3.02, 3.03, 3.04, 3.05)
-   Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (sandbox; not phone-verified). Run: part of the RVLXNX page. Works with: RVLXNX app 3.00-3.05.
+   Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (sandbox; not phone-verified). Run: part of the RVLXNX page. Works with: RVLXNX app 3.00-3.06.
+   3.06: the plain TSV ledger card is bound in LEDGER · CATALOG; every open writes a BOOT row; it verifies when shown.
    3.05: MENU › OWNER KEY screen bound at boot; the creator pin is read in the background; an owner session closes itself after 30 min.
    Questions or changes: bring them back to Hark. Always in beta. Show the work.
    3.04: RVLXNX SYNTH EXCELSIOR is the primary user gate. The app opens on her, always; the background screens open
@@ -1938,7 +2048,7 @@ $("bRepick").onclick=()=>auditionVoices(true);
 if(window.speechSynthesis&&!NATIVE)speechSynthesis.onvoiceschanged=()=>auditionVoices(false);
 /* nav */
 let current="her";
-function show(s){current=s;menuOpen(false);document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id===s));document.querySelectorAll("#menu .mi[data-s]").forEach(b=>b.classList.toggle("lit",b.dataset.s===s));if(s==="registry")renderRegistry();if(s==="vitals"){renderReceipts();renderFaults();renderLatency()}if(s==="owner"){renderOwner();ownerPinRefresh().catch(e=>stageFail("owner pin",String(e)))}if(s==="her")sizeStage();else{const sc=$(s);if(sc)sc.scrollTop=0}}
+function show(s){current=s;menuOpen(false);document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id===s));document.querySelectorAll("#menu .mi[data-s]").forEach(b=>b.classList.toggle("lit",b.dataset.s===s));if(s==="registry"){renderRegistry();plainVerify();renderPlain()}if(s==="vitals"){renderReceipts();renderFaults();renderLatency()}if(s==="owner"){renderOwner();ownerPinRefresh().catch(e=>stageFail("owner pin",String(e)))}if(s==="her")sizeStage();else{const sc=$(s);if(sc)sc.scrollTop=0}}
 /* 3.04: the one MENU in the dock - the door to everything running behind her */
 function menuOpen(on){const m=$("menu");if(!m)return;m.classList.toggle("open",!!on);$("menuBtn").classList.toggle("lit",!!on)}
 $("menuBtn").onclick=()=>{if(current!=="her"){show("her");return}if($("thread").classList.contains("open"))threadOpen(false);menuOpen(!$("menu").classList.contains("open"))};
@@ -1978,7 +2088,9 @@ if(NATIVE&&Native.setMicGate)Native.setMicGate(S.micSens);
 $("vMind").textContent=liveMinds().length?liveMinds()[0].name+" (+ ground)":"Ground (offline)";
 REG.boot();AETH.boot();seedCatalog();
 /* 3.05: owner key door: bind MENU › OWNER KEY, read the creator pin from the owner's repo (background, never blocks her) */
-bindOwner();renderOwner();setTimeout(()=>{ownerPinRefresh().catch(e=>stageFail("owner pin",String(e)))},1500);setInterval(()=>{if(OWNER_DOOR.session&&!ownerActive()){OWNER_DOOR.end("30 min window closed");renderOwner()}},30000);
+bindOwner();renderOwner();
+/* 3.06: the plain TSV ledger: bind its card, write this door's BOOT row (the Java door writes the same row), verify it */
+bindPlain();plainAppend("BOOT",{});plainVerify();setTimeout(()=>{ownerPinRefresh().catch(e=>stageFail("owner pin",String(e)))},1500);setInterval(()=>{if(OWNER_DOOR.session&&!ownerActive()){OWNER_DOOR.end("30 min window closed");renderOwner()}},30000);
 seal("awakening",{identity_sha256:ID_HASH,build:BUILD,cycles:store.get("ex.cycles",0),native:NATIVE});
 setInterval(autoDrill,3600000);
 renderAuto();setState("idle");

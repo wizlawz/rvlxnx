@@ -1,6 +1,8 @@
 <!doctype html>
 <!--
-  Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox: builds, signs, node + headless-Chromium tests, owner-key vectors shared with the plain-JDK and Java-door verifiers; NOT phone-verified: the phone's hardware key was never made or used on a phone). Run: open https://wizlawz.github.io/rvlxnx/3.05/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.05, code 39). Works with: RVLXNX app 3.00-3.05 (newer calls are feature-checked); OwnerVerify.java and WWOSS.java (same carrier text); Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+  Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox: builds, signs, node + headless-Chromium tests, owner-key vectors and TSV round trips shared with the plain-JDK Java door; NOT phone-verified: the phone's hardware key and the app's ledger file were never run on a phone). Run: open https://wizlawz.github.io/rvlxnx/3.06/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.06, code 40). Works with: RVLXNX app 3.00-3.06 (newer calls are feature-checked); OwnerVerify.java and WWOSS.java (same carrier text); Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+  3.06 (2026-12-19), on the owner's word: PLAIN-DATA LEDGER. The owner's ledger-schema.tsv (16 TAB fields, ISO-8601 UTC timestamps) is the app's plain ledger: append-only, every row hashed into the registry's SHA-256 chain, its own head computable from the text alone; export/import as TSV text through MENU › LEDGER · CATALOG; the web door and the Java door (wwoss/WWOSS.java) read and write the identical format.
+  Prior stamp (3.05, kept): Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (NOT phone-verified). Run: https://wizlawz.github.io/rvlxnx/3.05/ or RVLXNX-Revelexnex-INSTALL-ME.apk (3.05, code 39).
   3.05 (2026-12-19), on the owner's word ("3.05 - 3.16 on my word"): OWNER KEY. The owner's phone makes a non-exportable EC P-256 key in Android Keystore (StrongBox if present, else TEE) at first owner enrollment, behind MENU only. Public peg 0oo0o00o; Unicode carrier = peg + public key as variation selectors U+FE00-U+FE0F, one nibble each (owner's unicode-carrier.py). Each door issues a fresh challenge (timestamp, nonce, place, door); the phone signs; the door verifies against the pinned creator carrier; a replayed or stale answer fails. Owner ALL ACCESS only after a valid fresh signature; typing 0oo0o00o grants nothing; the 3.0x owner phrase is retired.
   Prior stamp (3.04, kept): Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox: builds, signs, unit tests and a headless latency harness with a scripted stand-in for Android; NOT phone-verified). Run: open https://wizlawz.github.io/rvlxnx/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.04, code 38). Works with: RVLXNX app 3.00-3.04 (newer calls are feature-checked); Unified Bridge v0.5 header.
   3.04 (2026-12-19), owner's order: real time interactive, voice fixed, RVLXNX SYNTH EXCELSIOR is the primary user gate. She owns the screen; under her only her caption and a minimal dock (menu · mic · hands-free · type). Ledger, receipts, registry, vitals, self-check, catalog, settings, conversation history and services keep running behind her as passive background operations, reachable through the one MENU in the dock. Nothing removed, only moved back.
@@ -9,8 +11,8 @@
   Run: open https://wizlawz.github.io/rvlxnx/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.03, code 37).
   Works with: Unified Bridge v0.5 header; Seed 3.01 spec; owner's 3.02 layout direction (full-figure Excelsior owns the screen).
   Questions or changes: bring them back to Hark. Always in beta. Show the work.
-  Stamp history (amend, never erase): 3.01 (2026-12-18) one voice, AETHER intake, rig. 3.02 (2026-12-18) full-figure stage, clean public thread, steady banner, rig image embedded. 3.03 (2026-12-19) Vitals self-check of ears, voice, interrupt and assistant seat; fixes in those four paths. 3.04 (2026-12-19) real-time voice; SYNTH EXCELSIOR front, background behind one menu. 3.05 (2026-12-19) owner key.
-  RVLXNX_BUILD=305 (the app only accepts a remote page whose build is this or newer)
+  Stamp history (amend, never erase): 3.01 (2026-12-18) one voice, AETHER intake, rig. 3.02 (2026-12-18) full-figure stage, clean public thread, steady banner, rig image embedded. 3.03 (2026-12-19) Vitals self-check of ears, voice, interrupt and assistant seat; fixes in those four paths. 3.04 (2026-12-19) real-time voice; SYNTH EXCELSIOR front, background behind one menu. 3.05 (2026-12-19) owner key. 3.06 (2026-12-19) plain-data ledger.
+  RVLXNX_BUILD=306 (the app only accepts a remote page whose build is this or newer)
 -->
 <html lang="en">
 <head>
@@ -147,12 +149,12 @@ nav button{flex:1;height:58px;display:flex;flex-direction:column;align-items:cen
 nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;margin-bottom:3px}
 nav button.on{color:var(--cyan)}
 /* 3.05: owner-key rows stack label over value, so long values never break a label mid-word */
-.orow{padding:7px 0;border-bottom:1px solid rgba(63,224,255,.12);word-break:normal;overflow-wrap:break-word}#ownResult,#ownDoorOut,#ownOtherOut{word-break:normal;overflow-wrap:break-word}.orow .ok-k{font:10.5px ui-monospace,monospace;letter-spacing:.14em;color:var(--ice);opacity:.85;margin-bottom:2px}
+.orow{padding:7px 0;border-bottom:1px solid rgba(63,224,255,.12);word-break:normal;overflow-wrap:break-word}#ownResult,#ownDoorOut,#ownOtherOut,#plainStatus{word-break:normal;overflow-wrap:break-word}.orow .ok-k{font:10.5px ui-monospace,monospace;letter-spacing:.14em;color:var(--ice);opacity:.85;margin-bottom:2px}
 </style>
 </head>
 <body>
 <div id="app">
-<div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.05 · BETA · LIGHTHOUSE</div>
+<div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.06 · BETA · LIGHTHOUSE</div>
 <div id="screens">
 <!-- ================= HER: the full figure owns the stage; the dock below holds everything else ================= -->
 <section class="screen on" id="her" aria-label="RVLXNX SYNTH EXCELSIOR">
@@ -215,6 +217,20 @@ nav button.on{color:var(--cyan)}
     <button class="btn" id="bExport">SEND BOOKINGS &amp; LEADS</button>
     <div class="result" id="rResult"></div>
   </div>
+  <div class="card" id="plainCard">
+    <h3>PLAIN LEDGER · WWOSS TSV (16 FIELDS)</h3>
+    <div class="auto" id="plainStatus">starting…</div>
+    <div class="note">The owner's plain ledger: one line per row, tab-separated, append-only. Every row is also sealed in the chain above. The web door and the Java door read and write this same text.</div>
+    <pre class="mono" id="plainRows" style="white-space:pre-wrap;word-break:normal;overflow-wrap:break-word;font-size:10.5px;max-height:220px;overflow:auto"></pre>
+    <button class="btn" id="bPlainExport">EXPORT TSV</button>
+    <label>Import: paste TSV text here, or pick a file</label>
+    <textarea class="field" id="plainText" rows="5" spellcheck="false" autocomplete="off"></textarea>
+    <input type="file" id="plainFile" accept=".tsv,.txt,text/tab-separated-values,text/plain" style="display:none">
+    <button class="btn" id="bPlainPick">PICK A TSV FILE</button>
+    <button class="btn gold" id="bPlainImport">IMPORT (APPEND ONLY)</button>
+    <button class="btn" id="bPlainVerify">VERIFY PLAIN LEDGER</button>
+    <div class="result" id="plainOut" style="word-break:normal;overflow-wrap:break-word"></div>
+  </div>
   <div class="card"><h3>CATALOG (AMENDABLE BY OWNER WORD)</h3><div id="catList" class="note"></div></div>
   <div class="card"><h3>KEPT ASIDE (NEVER ERASED)</h3><div id="kept" class="note">Nothing kept aside. The chains have never broken.</div></div>
   <div id="entries"></div>
@@ -226,7 +242,7 @@ nav button.on{color:var(--cyan)}
   <div class="card">
     <h3>SYSTEM STATUS</h3>
     <div class="row"><span>State</span><span class="ok">running_autonomous</span></div>
-    <div class="row"><span>Build</span><span>3.05 (beta)</span></div>
+    <div class="row"><span>Build</span><span>3.06 (beta)</span></div>
     <div class="row"><span>Cycle</span><span id="vCycle">0</span></div>
     <div class="row"><span>Awake this session</span><span id="vUp">0s</span></div>
     <div class="row"><span>Mind</span><span id="vMind">Ground (offline)</span></div>

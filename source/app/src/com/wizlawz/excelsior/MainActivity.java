@@ -2,11 +2,15 @@ package com.wizlawz.excelsior;
 
 /*
  * Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (compiles, dexes, signs and
- * passes Hark's sandbox checks; NOT phone-verified: the Android Keystore key, the phone-lock prompt, voice, ears and latency
- * were never run on a phone). Run: install RVLXNX-Revelexnex-INSTALL-ME.apk (3.05, code 39) over 3.04 (same package, same key),
- * or tap Update in the app. Works with: the RVLXNX page 3.05 (older pages simply don't call the 3.05 owner-key methods);
+ * passes Hark's sandbox checks; NOT phone-verified: the Android Keystore key, the phone-lock prompt, the ledger file, voice, ears
+ * and latency were never run on a phone). Run: install RVLXNX-Revelexnex-INSTALL-ME.apk (3.06, code 40) over 3.05 (same package,
+ * same key), or tap Update in the app. Works with: the RVLXNX page 3.06 (older pages simply don't call the newer methods);
  * OwnerVerify.java / WWOSS.java / 26-owner-key.js (same carrier text); Unified Bridge v0.5 header.
  * Questions or changes: bring them back to Hark. Always in beta. Show the work.
+ *
+ * 3.06 amendments in this file (amend, never erase): versionCode 40 / 3.06. PLAIN LEDGER: plainLedgerWrite(text) writes the
+ *  owner's 16-field TSV ledger as plain text to app storage (files/wwoss/wwoss-ledger.tsv, plus one dated copy per day; nothing
+ *  pruned) and answers onPlainWritten(ok, info). Prior stamp (3.05): Run: install ... (3.05, code 39) over 3.04.
  *
  * 3.05 amendments in this file (amend, never erase): versionCode 39 / 3.05. OWNER KEY.
  *  ownerKeyStatus / ownerEnroll / ownerSign / ownerVerify: an EC P-256 key made in Android Keystore at first owner
@@ -917,9 +921,22 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean isNative() { return true; }
         @JavascriptInterface public void pinToHome() { ui.post(MainActivity.this::pinToHome); }
         @JavascriptInterface public void checkForUpdate() { checkUpdate(true); }
-        @JavascriptInterface public String appVersion() { return "3.05"; }
-        @JavascriptInterface public int appBuild() { return 305; }   // 3.05 (3.04 answered 304; 3.03 answered 303; 3.01 and 3.02 both answered 301)
+        @JavascriptInterface public String appVersion() { return "3.06"; }
+        @JavascriptInterface public int appBuild() { return 306; }   // 3.06 (3.05 answered 305; 3.04 answered 304; 3.03 answered 303; 3.01 and 3.02 both answered 301)
 
+        // ---------------- 3.06 PLAIN LEDGER bridge ----------------
+        /** The owner's TSV ledger as plain text in app storage: wwoss-ledger.tsv and a dated copy per day. Nothing is pruned. */
+        @JavascriptInterface public void plainLedgerWrite(final String text) {
+            new Thread(() -> {
+                try {
+                    java.io.File dir = new java.io.File(getFilesDir(), "wwoss"); if (!dir.exists()) dir.mkdirs();
+                    String day = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new java.util.Date());
+                    writeAtomic(new java.io.File(dir, "wwoss-ledger.tsv"), text);
+                    writeAtomic(new java.io.File(dir, "wwoss-ledger-" + day + ".tsv"), text);
+                    js("onPlainWritten(true," + q("files/wwoss/wwoss-ledger.tsv (+ wwoss-ledger-" + day + ".tsv), " + text.length() + " chars") + ")");
+                } catch (Exception e) { js("onPlainWritten(false," + q(String.valueOf(e.getMessage())) + ")"); }
+            }).start();
+        }
         // ---------------- 3.05 OWNER KEY bridge ----------------
         /** Facts read from Android Keystore: enrolled, carrier (public half only), level, lock gate. Never the private key. */
         @JavascriptInterface public String ownerKeyStatus() { return OwnerKey.status(MainActivity.this).toString(); }
@@ -945,7 +962,7 @@ public class MainActivity extends Activity {
                 o.put("manufacturer", Build.MANUFACTURER); o.put("model", Build.MODEL); o.put("device", Build.DEVICE);
                 o.put("android", Build.VERSION.RELEASE); o.put("sdk", Build.VERSION.SDK_INT);
                 if (Build.VERSION.SDK_INT >= 23) o.put("patch", Build.VERSION.SECURITY_PATCH);
-                o.put("appVersion", "3.05"); o.put("versionCode", myVersion());
+                o.put("appVersion", "3.06"); o.put("versionCode", myVersion());
                 try { if (Build.VERSION.SDK_INT >= 26) { android.content.pm.PackageInfo wv = WebView.getCurrentWebViewPackage(); if (wv != null) o.put("webview", wv.packageName + " " + wv.versionName); } } catch (Exception ignored) {}
             } catch (Exception ignored) {}
             return o.toString();

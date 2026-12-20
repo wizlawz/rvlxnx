@@ -1,0 +1,8 @@
+{"last_word_to_first_spoken_word_ms": {"median": 954, "max": 1109, "all": [1109, 954, 1083, 841, 951]}, "final_result_to_first_spoken_word_ms": {"median": 362, "max": 367, "all": [366, 362, 367, 244, 243]}, "page_errors": 0} 
+loop: {'silent_timeouts': 2, 'listen_calls_in_11_5_s': 3, 'still_listening_after_two_silences': True, 'verdict': 'continuous'} 
+barge: {'listen_opened_after_ms': 355, 'old_answer_spoke_again_after_barge': False, 'state_after': 'listening'}
+  'hello'                      lastword->voice  1109 ms · final->voice   366 ms · sentences 2 calls ['speakId', 'speakQueue'] gaps [118] rearm 490 twice=False cut=False
+  'what do you offer'          lastword->voice   954 ms · final->voice   362 ms · sentences 5 calls ['speakId', 'speakQueue', 'speakQueue', 'speakQueue', 'speakQueue'] gaps [118, 118, 117, 238] rearm 485 twice=False cut=False
+  'who are you'                lastword->voice  1083 ms · final->voice   367 ms · sentences 2 calls ['speakId', 'speakQueue'] gaps [119] rearm 488 twice=False cut=False
+  'how much does it cost'      lastword->voice   841 ms · final->voice   244 ms · sentences 5 calls ['speakId', 'speakQueue', 'speakQueue', 'speakQueue', 'speakQueue'] gaps [235, 118, 124, 235] rearm 496 twice=False cut=False
+  'thank you'                  lastword->voice   951 ms · final->voice   243 ms · sentences 2 calls ['speakId', 'speakQueue'] gaps [237] rearm 480 twice=False cut=False

@@ -1,0 +1,20 @@
+PASS W on open: a BOOT row for door=web is in the plain ledger  — ['BOOT', 'owner_pin']
+PASS W owner-key records are plain rows with the Java door's mapping (challenge pending → ALL ACCESS, nonce in return_path)  — ([{'timestamp': '2026-12-20T03:14:11.650Z', 'type': 'owner_challenge', 'name': '0oo0o00o', 'kind': '', 'standing': 'pending', 'door': 'web', 'place': 'file:///workspace/work/android/app/assets/index.h
+PASS W every plain row is hashed into the registry chain (plain_row count = rows)  — 4 rows, 4 sealed
+PASS W each sealed hash equals sha256 of its row line
+PASS W MENU › LEDGER · CATALOG shows the plain ledger: PASS, row count, head, the 16 fields  — Plain ledger: PASS 4 rows, head 0120d74c67362ec3
+PASS W EXPORT TSV downloads wwoss-ledger.tsv whose bytes are the ledger text  — 862 chars
+PASS W IMPORT of the Java door's export appends its 3 rows (append-only)  — Imported 3 new rows, 0 already here. Head 6ac18cbbe374c753.
+PASS W the same import again adds nothing
+PASS W the Java door imports the page's export; both doors now hold the same rows  — imported 4 new rows, 0 already here; 7 rows, head 06fb67822df209223fee700b0209be4d73fea861a70620732cb938973bcfcabf
+PASS W Java verify-ledger PASS on it
+PASS W rows survive a reload (plus this open's BOOT row)
+PASS W a row edited outside the ledger is caught (its sealed hash no longer matches) and the break is sealed, nothing erased  — {'ok': False, 'n': 9, 'head': '6f9dade502b154399ac1f28d98eac3b3efdc8e77ef5f90a06eb8da2f2ab704c2', 'edited': [1], 'truncated': False, 'time': '2026-12-20T03:14:24.901Z'}
+PASS W no page errors  — []
+PASS A the app is handed the exact ledger text to write (header + rows)  — 418
+PASS A the app's BOOT row says door=android-app
+PASS A status shows where the app wrote it  — Written app storage: files/wwoss/wwoss-ledger.tsv (stand-in), 418 chars · 03:14:28 AM
+PASS A EXPORT in the app hands the TSV text to Android's share sheet
+PASS A no page errors  — []
+
+18 passed, 0 failed
