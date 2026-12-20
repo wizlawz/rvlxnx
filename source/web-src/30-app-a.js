@@ -1,7 +1,8 @@
 /* =========================================================
-   RVLXNX 3.04 app (amended from 3.01, 3.02, 3.03)
+   RVLXNX 3.05 app (amended from 3.01, 3.02, 3.03, 3.04)
    Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox harness; not phone-verified). Run: inside the RVLXNX app
-   (code 38) or at wizlawz.github.io/rvlxnx. Works with: RVLXNX app 3.00-3.04 (each newer call is feature-checked).
+   (code 39) or at wizlawz.github.io/rvlxnx/3.05/. Works with: RVLXNX app 3.00-3.05 (each newer call is feature-checked).
+   3.05: build constant 305. Owner key lives in 26-owner-key.js. Prior stamp (3.04): Run inside the RVLXNX app (code 38).
    Questions or changes: bring them back to Hark. Always in beta. Show the work.
    3.03: the four core paths (ears, voice, interrupt, assistant seat) prove themselves in Vitals > Self-check.
    3.04: real-time voice. Her whole answer is queued to the voice engine as it arrives (no gap per sentence), the
@@ -9,7 +10,7 @@
    last word, hands-free keeps listening through silence, a stalled voice engine is restarted, and every turn's
    latency (your last word -> her first word) is measured and shown in Vitals.
    ========================================================= */
-const RVLXNX_BUILD=304, BUILD="3.04", PROJECT="RVLXNX Excelsior", STATUS="beta";
+const RVLXNX_BUILD=305, BUILD="3.05", PROJECT="RVLXNX Excelsior", STATUS="beta";
 const INTRO="I am Revelexnex, an Excelsior. How can I help you?";
 const $=id=>document.getElementById(id);
 const NATIVE=typeof window.Native!=="undefined";

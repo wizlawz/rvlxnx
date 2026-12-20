@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox; not phone-verified). Run: python3 web-src/assemble.py (build.sh runs it). Works with: web-src/*.js + her_rig.jpg -> app/assets/index.html. Questions or changes: bring them back to Hark. Always in beta. Show the work.
-# Stamp history (amend, never erase): 3.04 unchanged file order. Prior stamp:
+# Stamp history (amend, never erase): 3.05 adds 26-owner-key.js after 25-identity.js. 3.04 unchanged file order. Prior stamp:
 # Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.03 (beta). Built: 2026-12-19 (first 2026-12-18).
 # 3.03: adds 33-selfcheck.js (Vitals self-check) before the boot script.
 # Assembles app/assets/index.html from web-src/ (the page must be one file: the app can load it from GitHub).
 import os
 here=os.path.dirname(os.path.abspath(__file__))
-order=["05-head.html","00-sha.js","10-core-modules.js","20-presence-rig.js","30-app-a.js","25-identity.js","32-ears-browser.js","31-app-b.js","40-ground.js","41-bridge.js","42-live.js","33-selfcheck.js","50-screens-boot.js"]
+order=["05-head.html","00-sha.js","10-core-modules.js","20-presence-rig.js","30-app-a.js","25-identity.js","26-owner-key.js","32-ears-browser.js","31-app-b.js","40-ground.js","41-bridge.js","42-live.js","33-selfcheck.js","50-screens-boot.js"]
 import base64
 rig=base64.b64encode(open(os.path.join(here,"..","app","assets","her_rig.jpg"),"rb").read()).decode()
 # 3.02: her portrait travels INSIDE the page as a data URL, so the face rig never depends on a second file or origin

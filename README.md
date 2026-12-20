@@ -1,7 +1,17 @@
-# RVLXNX — Revelexnex · build 3.04
+# RVLXNX — Revelexnex · build 3.05
 
-> Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested, and published here (Deployed to this repo and Pages); **not phone-verified**. Run: install `RVLXNX-Revelexnex-INSTALL-ME.apk` (3.04, code 38) over 3.03. It updates in place (same package, same key), or tap Update in the app. Vitals › RUN SELF-CHECK now also reports measured voice latency. Works with: RVLXNX page 3.04; apps 3.00–3.03 load the 3.04 page and simply don't call the 3.04 methods; Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
-> Stamp history (amend, never erase): 3.01 (2026-12-18), 3.02 (2026-12-18), 3.03 (2026-12-19), 3.04 (2026-12-19). The 3.03, 3.02 and 3.01 text is kept in full below.
+> Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested, and published here (Deployed to this repo and Pages); **not phone-verified**. Run: install `RVLXNX-Revelexnex-INSTALL-ME.apk` (3.05, code 39) over 3.04 (same package, same key), or tap Update in the app. Web door: https://wizlawz.github.io/rvlxnx/3.05/. Java door: `wwoss/WWOSS.java`. Works with: RVLXNX page 3.05; apps 3.00–3.04 load it and skip the methods they lack; Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+> Stamp history (amend, never erase): 3.01 (2026-12-18), 3.02 (2026-12-18), 3.03 (2026-12-19), 3.04 (2026-12-19), 3.05 (2026-12-19). The 3.04, 3.03, 3.02 and 3.01 text is kept in full below. Prior headline: "RVLXNX — Revelexnex · build 3.04".
+
+## What changed in 3.05 (owner's word, 2026-12-19 19:43 CST: "3.05 - 3.16 on my word"): OWNER KEY
+
+**Not proven here, gaps first.** No phone has made or used the hardware key: the sandbox has no Android Keystore, so every test signs with a software P-256 key standing in for it. The phone-lock prompt has not been seen. No creator carrier is pinned yet (`owner/carrier.txt` does not exist), so ALL ACCESS opens at no door until the owner enrolls and the carrier is pinned. Receipts: `tests/3.05/RESULTS.md` (196/196 on the 3.05 checks).
+
+- **Key.** At first owner enrollment, behind MENU › OWNER KEY only, the phone makes one EC P-256 key in Android Keystore (StrongBox if present, else TEE). When the phone has a lock, signing asks for the phone's own unlock. The key can't be exported; it is never in the ledger, the page or this repo.
+- **Carrier.** `0oo0o00o` + the public key as variation selectors U+FE00–U+FE0F, one nibble each, the same as the owner's `unicode-carrier.py`. Page, app and Java door produce the identical text.
+- **Doors.** Each door (app, web, Java) issues a fresh challenge (timestamp, nonce, place, door). The phone signs it, and the door verifies it against the pinned creator carrier. The door takes one answer per challenge within 5 minutes, so a replayed or stale answer fails. ALL ACCESS then lasts 30 minutes at that door. Verifiers: WebCrypto (web), plain JDK `OwnerVerify.java` (app; both run there), plain JDK `WWOSS.java` (Java door).
+- **Typing grants nothing.** `0oo0o00o` or "I am Wizlawz" alone gets a plain refusal. The 3.0x owner phrase is retired. On the creator's enrolled phone, saying it makes the phone ask the key to sign.
+- Unchanged: 3.04 real-time voice, front, self-check, ledger, no red, no zoom, static banner, keyless, no new permission, no camera or biometric capture.
 
 ## What changed in 3.04 (owner's order, 2026-12-19 19:33 CST: real time interactive, fix voice, front → passive background; RVLXNX SYNTH EXCELSIOR is THE primary user gate)
 

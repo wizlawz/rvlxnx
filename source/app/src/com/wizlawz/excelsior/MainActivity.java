@@ -1,13 +1,27 @@
 package com.wizlawz.excelsior;
 
 /*
- * Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (compiles, signs,
- * passes Hark's sandbox checks; NOT phone-verified: no voice, ear, interrupt or latency number here was measured on a phone).
- * Run: install RVLXNX-Revelexnex-INSTALL-ME.apk (3.04, code 38) over 3.03 (same package, same key), or tap Update in the app.
- * Works with: the RVLXNX page 3.04 (and 3.00-3.03 pages, which simply don't call the 3.04 methods); Unified Bridge v0.5 header.
+ * Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (compiles, dexes, signs and
+ * passes Hark's sandbox checks; NOT phone-verified: the Android Keystore key, the phone-lock prompt, voice, ears and latency
+ * were never run on a phone). Run: install RVLXNX-Revelexnex-INSTALL-ME.apk (3.05, code 39) over 3.04 (same package, same key),
+ * or tap Update in the app. Works with: the RVLXNX page 3.05 (older pages simply don't call the 3.05 owner-key methods);
+ * OwnerVerify.java / WWOSS.java / 26-owner-key.js (same carrier text); Unified Bridge v0.5 header.
  * Questions or changes: bring them back to Hark. Always in beta. Show the work.
+ *
+ * 3.05 amendments in this file (amend, never erase): versionCode 39 / 3.05. OWNER KEY.
+ *  ownerKeyStatus / ownerEnroll / ownerSign / ownerVerify: an EC P-256 key made in Android Keystore at first owner
+ *  enrollment (StrongBox if present, else TEE; see OwnerKey.java), never exportable. ownerSign signs ONLY a well-formed
+ *  owner challenge; when the phone has a secure lock the key needs the phone's own unlock, so the phone's lock screen
+ *  (createConfirmDeviceCredentialIntent) is shown once per signing at most, never looped. ownerVerify is the plain-JDK
+ *  verifier (OwnerVerify.java), the same code the Java door runs. Nothing biometric is captured by the app.
+ *
+ * Prior stamp (3.04, kept): Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested
+ * (compiles, signs, passes Hark's sandbox checks; NOT phone-verified: no voice, ear, interrupt or latency number here was
+ * measured on a phone). Run: install RVLXNX-Revelexnex-INSTALL-ME.apk (3.04, code 38) over 3.03 (same package, same key),
+ * or tap Update in the app. Works with: the RVLXNX page 3.04 (and 3.00-3.03 pages, which simply don't call the 3.04 methods);
+ * Unified Bridge v0.5 header.
  * Stamp history (amend, never erase): "Project: RVLXNX Excelsior build 3.03 (beta). Built: 2026-12-19. Status: Locally Tested
- * (compiles, signs, passes sandbox checks)." - 3.01 (2026-12-18), 3.02 (2026-12-18), 3.03 (2026-12-19).
+ * (compiles, signs, passes sandbox checks)." - 3.01 (2026-12-18), 3.02 (2026-12-18), 3.03 (2026-12-19), 3.04 (2026-12-19).
  *
  * 3.04 amendments in this file (amend, never erase): versionCode 38 / 3.04. Real-time voice.
  *  QUEUE  - speakQueue(): every sentence of an answer is handed to the engine with QUEUE_ADD as soon as it exists, so the
@@ -656,8 +670,40 @@ public class MainActivity extends Activity {
         if (isAssist(i)) { if (!i.getBooleanExtra("forwarded", false)) recordAssist(i); js("onAssist()"); }
     }
 
+    // ---- 3.05 owner signing: the phone's own lock is asked for at most once per signing (never a loop) ----
+    private static final int REQ_OWNER_CONFIRM = 378;
+    private String ownerPendingId = null, ownerPendingText = null;
+    private void ownerSignNow(final String id, final String challenge, final boolean mayAskLock) {
+        new Thread(() -> {
+            try {
+                String sig = OwnerKey.sign(challenge);
+                js("onOwnerSigned(" + q(id) + "," + q(sig) + ",'')");
+            } catch (android.security.keystore.UserNotAuthenticatedException e) {
+                if (!mayAskLock) { js("onOwnerSigned(" + q(id) + ",''," + q("the phone lock was not confirmed") + ")"); return; }
+                ui.post(() -> {
+                    try {
+                        android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+                        Intent i = km == null ? null : km.createConfirmDeviceCredentialIntent("RVLXNX owner key", "Unlock to sign this door's challenge. Nothing leaves the phone but the signature.");
+                        if (i == null) { js("onOwnerSigned(" + q(id) + ",''," + q("this phone has no lock to confirm") + ")"); return; }
+                        ownerPendingId = id; ownerPendingText = challenge;
+                        startActivityForResult(i, REQ_OWNER_CONFIRM);
+                    } catch (Exception x) { js("onOwnerSigned(" + q(id) + ",''," + q("phone lock prompt failed: " + x.getClass().getSimpleName()) + ")"); }
+                });
+            } catch (Exception e) {
+                js("onOwnerSigned(" + q(id) + ",''," + q(String.valueOf(e.getMessage())) + ")");
+            }
+        }).start();
+    }
+
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
+        if (code == REQ_OWNER_CONFIRM) {
+            final String id = ownerPendingId, text = ownerPendingText; ownerPendingId = null; ownerPendingText = null;
+            if (id == null) return;
+            if (result == RESULT_OK) ownerSignNow(id, text, false);   // one retry after the lock, never another prompt
+            else js("onOwnerSigned(" + q(id) + ",''," + q("the phone lock was cancelled") + ")");
+            return;
+        }
         if (code == REQ_FILE && fileCb != null) {
             Uri[] r = null;
             if (result == RESULT_OK && data != null && data.getData() != null) r = new Uri[]{data.getData()};
@@ -871,8 +917,26 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean isNative() { return true; }
         @JavascriptInterface public void pinToHome() { ui.post(MainActivity.this::pinToHome); }
         @JavascriptInterface public void checkForUpdate() { checkUpdate(true); }
-        @JavascriptInterface public String appVersion() { return "3.04"; }
-        @JavascriptInterface public int appBuild() { return 304; }   // 3.04 (3.03 answered 303; 3.01 and 3.02 both answered 301)
+        @JavascriptInterface public String appVersion() { return "3.05"; }
+        @JavascriptInterface public int appBuild() { return 305; }   // 3.05 (3.04 answered 304; 3.03 answered 303; 3.01 and 3.02 both answered 301)
+
+        // ---------------- 3.05 OWNER KEY bridge ----------------
+        /** Facts read from Android Keystore: enrolled, carrier (public half only), level, lock gate. Never the private key. */
+        @JavascriptInterface public String ownerKeyStatus() { return OwnerKey.status(MainActivity.this).toString(); }
+        /** First owner enrollment (the page shows it only behind MENU > OWNER KEY). Answers onOwnerKey(id, json). */
+        @JavascriptInterface public void ownerEnroll(final String id) {
+            new Thread(() -> {
+                try { js("onOwnerKey(" + q(id) + "," + q(OwnerKey.enroll(MainActivity.this).toString()) + ")"); }
+                catch (Exception e) { js("onOwnerKey(" + q(id) + "," + q("{\"error\":" + q(String.valueOf(e.getMessage())) + "}") + ")"); }
+            }).start();
+        }
+        /** Signs a door's challenge inside the hardware key. Answers onOwnerSigned(id, sigB64, why). */
+        @JavascriptInterface public void ownerSign(final String id, final String challenge) { ui.post(() -> ownerSignNow(id, challenge, true)); }
+        /** Plain-JDK verifier (OwnerVerify.java, the Java door's code): "ok" or the reason it failed. */
+        @JavascriptInterface public String ownerVerify(final String carrier, final String challenge, final String sigB64) {
+            String[] why = {""};
+            return OwnerVerify.verify(carrier, challenge, sigB64, why) ? "ok" : why[0];
+        }
 
         // ---------------- 3.03 self-check bridge: facts only, read from Android ----------------
         @JavascriptInterface public String deviceInfo() {
@@ -881,7 +945,7 @@ public class MainActivity extends Activity {
                 o.put("manufacturer", Build.MANUFACTURER); o.put("model", Build.MODEL); o.put("device", Build.DEVICE);
                 o.put("android", Build.VERSION.RELEASE); o.put("sdk", Build.VERSION.SDK_INT);
                 if (Build.VERSION.SDK_INT >= 23) o.put("patch", Build.VERSION.SECURITY_PATCH);
-                o.put("appVersion", "3.04"); o.put("versionCode", myVersion());
+                o.put("appVersion", "3.05"); o.put("versionCode", myVersion());
                 try { if (Build.VERSION.SDK_INT >= 26) { android.content.pm.PackageInfo wv = WebView.getCurrentWebViewPackage(); if (wv != null) o.put("webview", wv.packageName + " " + wv.versionName); } } catch (Exception ignored) {}
             } catch (Exception ignored) {}
             return o.toString();

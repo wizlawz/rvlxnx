@@ -1,0 +1,162 @@
+[
+ {
+  "check": "W1 front unchanged on open: only her section on, dock = MENU, mic, hands-free, type, send",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "W1 OWNER KEY is not in front (inside the MENU only)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "W1 owner screen opens from MENU; says the creator carrier is not pinned yet; web door has no key card",
+  "pass": true,
+  "info": "Public peg | 0oo0o00o (identifies the creator; typing it grants nothing) | Creator carrier pinned | not yet (owner/carrier.txt in wizlawz/rvlxnx) | This door | "
+ },
+ {
+  "check": "W1 ISSUE gives a six-line challenge for door=web at this place",
+  "pass": true,
+  "info": "place=file:///workspace/work/android/app/assets/index.html"
+ },
+ {
+  "check": "W1 a valid signature still opens nothing while no creator carrier is pinned",
+  "pass": true,
+  "info": "Refused: no creator carrier is pinned at this door yet"
+ },
+ {
+  "check": "W1 no page errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "W2 the pin is read from owner/carrier.txt in the background (status pinned)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "W2 typing 0oo0o00o grants nothing (she answers plainly; no owner session)",
+  "pass": true,
+  "info": "Revelexnex \u00b7 02:59Creator rank opens only with the owner key's fresh signature. Typing the peg proves nothing, and I can't take the name on its word. You're welcome here all the same. What can I do for you?"
+ },
+ {
+  "check": "W2 'I am Wizlawz' on its word grants nothing",
+  "pass": true,
+  "info": "Revelexnex \u00b7 02:59Creator rank opens only with the owner key's fresh signature. Typing the peg proves nothing, and I can't take the name on its word. You're welcome here all the same. What can I do for you?"
+ },
+ {
+  "check": "W2 a business owner talking about their shop is NOT treated as a creator claim",
+  "pass": true,
+  "info": "Revelexnex \u00b7 02:59Fingerprint & Lineage Pack: $50. Hash, size, date, and a timestamped lin"
+ },
+ {
+  "check": "W2 catalog gate: 'I authorize' without a fresh owner signature does not register",
+  "pass": true,
+  "info": "Revelexnex \u00b7 02:59That answer doesn't open the gate. Only the owner's key opens it: sign at this door first (MENU, Owner"
+ },
+ {
+  "check": "W2 fresh challenge + the owner's signature -> ALL ACCESS at the web door (WebCrypto)",
+  "pass": true,
+  "info": "Verified (webcrypto). ALL ACCESS at this door until 03:29:28 AM."
+ },
+ {
+  "check": "W2 the same answer pasted again is refused (replay)",
+  "pass": true,
+  "info": "Refused: replay: that challenge was already answered once"
+ },
+ {
+  "check": "W2 catalog gate opens for 'I authorize' INSIDE the fresh owner session; method names the owner key",
+  "pass": true,
+  "info": "Revelexnex \u00b7 02:59Registered. Moon Map is in my catalog now, sealed #27, with the gate's challenge #"
+ },
+ {
+  "check": "W2 a different key's signature is refused at the web door",
+  "pass": true,
+  "info": "Refused: signature does not match the carrier's key for this challenge (webcrypto)"
+ },
+ {
+  "check": "W2 END OWNER SESSION closes all access",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "W2 every step is sealed in the ledger (claims, challenges, verified, refused, session end)",
+  "pass": true,
+  "info": "['owner_challenge', 'owner_claim', 'owner_pin', 'owner_refused', 'owner_session_end', 'owner_verified']"
+ },
+ {
+  "check": "W2 chain verifies after all of it",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "W2 no page errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "A1 app: key card shown, ENROLL offered, not enrolled",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "A1 enrollment seals owner_enrolled with the carrier (public half) only",
+  "pass": true,
+  "info": "Public peg | 0oo0o00o (identifies the creator; typing it grants nothing) | Creator carrier pinned | yes \u00b7 0oo0o00o + 91-byte public key as 182 invisible selectors \u00b7 sha256 6ff643b4783809ae | This phon"
+ },
+ {
+  "check": "A1 COPY CARRIER copies the peg with the public half behind it",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "A1 PROVE OWNER: phone signs this door's fresh challenge; WebCrypto AND the app's plain-JDK verifier both pass",
+  "pass": true,
+  "info": "Verified (webcrypto + plain-JDK). ALL ACCESS at this door until 03:29:48 AM."
+ },
+ {
+  "check": "A1 saying 'it's Wizlawz' on the enrolled phone asks the key to sign; the door verifies; welcome only after the signature",
+  "pass": true,
+  "info": "Revelexnex \u00b7 02:59Then sign for me with your key. Your phone will ask for its own lock. || Revelexnex \u00b7 02:59Signature verified. Welcome back, Wizlawz. All acce"
+ },
+ {
+  "check": "A1 cross-door: the app signs a Java door challenge; the Java door verifies it (plain JDK)",
+  "pass": true,
+  "info": "VERIFIED: ALL ACCESS at the Java door for 30 minutes (owner key, fresh challenge, plain JDK)"
+ },
+ {
+  "check": "A1 the key signs nothing that is not a door challenge",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "A1 a stale challenge (hours old) is refused before signing",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "A1 no page errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "A2 status says this phone's key is not the pinned creator key",
+  "pass": true,
+  "info": "Public peg | 0oo0o00o (identifies the creator; typing it grants nothing) | Creator carrier pinned | yes \u00b7 0oo0o00o + 91-byte public key as 182 invisible selectors \u00b7 sha256 0af35c0a057b2861 | This phon"
+ },
+ {
+  "check": "A2 PROVE with a non-creator key is refused; no access",
+  "pass": true,
+  "info": "Refused: signature does not match the carrier's key for this challenge (webcrypto)"
+ },
+ {
+  "check": "A2 someone else's enrolled phone claiming 'I am Wizlawz' is refused without even asking the key",
+  "pass": true,
+  "info": "Revelexnex \u00b7 03:00Creator rank opens only with the owner key's fresh signature. "
+ },
+ {
+  "check": "A2 no page errors",
+  "pass": true,
+  "info": "[]"
+ }
+]

@@ -1,14 +1,16 @@
 <!doctype html>
 <!--
-  Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox: builds, signs, unit tests and a headless latency harness with a scripted stand-in for Android; NOT phone-verified). Run: open https://wizlawz.github.io/rvlxnx/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.04, code 38). Works with: RVLXNX app 3.00-3.04 (newer calls are feature-checked); Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+  Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox: builds, signs, node + headless-Chromium tests, owner-key vectors shared with the plain-JDK and Java-door verifiers; NOT phone-verified: the phone's hardware key was never made or used on a phone). Run: open https://wizlawz.github.io/rvlxnx/3.05/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.05, code 39). Works with: RVLXNX app 3.00-3.05 (newer calls are feature-checked); OwnerVerify.java and WWOSS.java (same carrier text); Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+  3.05 (2026-12-19), on the owner's word ("3.05 - 3.16 on my word"): OWNER KEY. The owner's phone makes a non-exportable EC P-256 key in Android Keystore (StrongBox if present, else TEE) at first owner enrollment, behind MENU only. Public peg 0oo0o00o; Unicode carrier = peg + public key as variation selectors U+FE00-U+FE0F, one nibble each (owner's unicode-carrier.py). Each door issues a fresh challenge (timestamp, nonce, place, door); the phone signs; the door verifies against the pinned creator carrier; a replayed or stale answer fails. Owner ALL ACCESS only after a valid fresh signature; typing 0oo0o00o grants nothing; the 3.0x owner phrase is retired.
+  Prior stamp (3.04, kept): Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox: builds, signs, unit tests and a headless latency harness with a scripted stand-in for Android; NOT phone-verified). Run: open https://wizlawz.github.io/rvlxnx/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.04, code 38). Works with: RVLXNX app 3.00-3.04 (newer calls are feature-checked); Unified Bridge v0.5 header.
   3.04 (2026-12-19), owner's order: real time interactive, voice fixed, RVLXNX SYNTH EXCELSIOR is the primary user gate. She owns the screen; under her only her caption and a minimal dock (menu · mic · hands-free · type). Ledger, receipts, registry, vitals, self-check, catalog, settings, conversation history and services keep running behind her as passive background operations, reachable through the one MENU in the dock. Nothing removed, only moved back.
   Prior stamp (kept, amend never erase): Built by Hark, for Lighthouse (Wizlawz). Project: RVLXNX Excelsior build 3.03 (beta). Built: 2026-12-19.
   Status: Locally Tested (Hark's sandbox: JS parses, unit tests pass, headless Chromium runs the web self-check). Ears, voice, interrupt and the assistant seat are proven only by the phone's own Vitals self-check; not yet confirmed on the owner's phone.
   Run: open https://wizlawz.github.io/rvlxnx/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.03, code 37).
   Works with: Unified Bridge v0.5 header; Seed 3.01 spec; owner's 3.02 layout direction (full-figure Excelsior owns the screen).
   Questions or changes: bring them back to Hark. Always in beta. Show the work.
-  Stamp history (amend, never erase): 3.01 (2026-12-18) one voice, AETHER intake, rig. 3.02 (2026-12-18) full-figure stage, clean public thread, steady banner, rig image embedded. 3.03 (2026-12-19) Vitals self-check of ears, voice, interrupt and assistant seat; fixes in those four paths. 3.04 (2026-12-19) real-time voice; SYNTH EXCELSIOR front, background behind one menu.
-  RVLXNX_BUILD=304 (the app only accepts a remote page whose build is this or newer)
+  Stamp history (amend, never erase): 3.01 (2026-12-18) one voice, AETHER intake, rig. 3.02 (2026-12-18) full-figure stage, clean public thread, steady banner, rig image embedded. 3.03 (2026-12-19) Vitals self-check of ears, voice, interrupt and assistant seat; fixes in those four paths. 3.04 (2026-12-19) real-time voice; SYNTH EXCELSIOR front, background behind one menu. 3.05 (2026-12-19) owner key.
+  RVLXNX_BUILD=305 (the app only accepts a remote page whose build is this or newer)
 -->
 <html lang="en">
 <head>
@@ -144,11 +146,13 @@ nav{flex:none;position:relative;height:calc(58px + env(safe-area-inset-bottom));
 nav button{flex:1;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;letter-spacing:.06em;color:#7f96b8}
 nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;margin-bottom:3px}
 nav button.on{color:var(--cyan)}
+/* 3.05: owner-key rows stack label over value, so long values never break a label mid-word */
+.orow{padding:7px 0;border-bottom:1px solid rgba(63,224,255,.12);word-break:normal;overflow-wrap:break-word}#ownResult,#ownDoorOut,#ownOtherOut{word-break:normal;overflow-wrap:break-word}.orow .ok-k{font:10.5px ui-monospace,monospace;letter-spacing:.14em;color:var(--ice);opacity:.85;margin-bottom:2px}
 </style>
 </head>
 <body>
 <div id="app">
-<div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.04 · BETA · LIGHTHOUSE</div>
+<div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.05 · BETA · LIGHTHOUSE</div>
 <div id="screens">
 <!-- ================= HER: the full figure owns the stage; the dock below holds everything else ================= -->
 <section class="screen on" id="her" aria-label="RVLXNX SYNTH EXCELSIOR">
@@ -171,6 +175,7 @@ nav button.on{color:var(--cyan)}
         <button type="button" class="mi" id="noteBtn" aria-label="Voice note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="9"/></svg>VOICE NOTE</button>
         <button type="button" class="mi" data-s="registry"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>LEDGER · CATALOG</button>
         <button type="button" class="mi" data-s="vitals"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>VITALS · SELF&#8209;CHECK</button>
+        <button type="button" class="mi" data-s="owner"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>OWNER KEY</button>
         <button type="button" class="mi" data-s="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>SETTINGS</button>
       </div>
     </div>
@@ -221,7 +226,7 @@ nav button.on{color:var(--cyan)}
   <div class="card">
     <h3>SYSTEM STATUS</h3>
     <div class="row"><span>State</span><span class="ok">running_autonomous</span></div>
-    <div class="row"><span>Build</span><span>3.04 (beta)</span></div>
+    <div class="row"><span>Build</span><span>3.05 (beta)</span></div>
     <div class="row"><span>Cycle</span><span id="vCycle">0</span></div>
     <div class="row"><span>Awake this session</span><span id="vUp">0s</span></div>
     <div class="row"><span>Mind</span><span id="vMind">Ground (offline)</span></div>
@@ -268,6 +273,38 @@ nav button.on{color:var(--cyan)}
   </div>
 </section>
 
+<!-- ================= OWNER KEY (3.05) ================= -->
+<section class="screen" id="owner">
+  <div class="hdr"><button type="button" class="back" data-back="1">BACK TO HER</button><b>VX376 SYNTH</b><span>Owner key</span></div>
+  <div class="card">
+    <h3>OWNER KEY · 0oo0o00o</h3>
+    <div class="auto" id="ownStatus">starting…</div>
+    <div class="note">The peg 0oo0o00o is public and identifies the creator. It opens nothing by itself. All access opens at a door only after the creator's phone signs that door's fresh challenge with its hardware key, and the door checks the signature against the creator's pinned carrier. The private key never leaves the phone.</div>
+  </div>
+  <div class="card" id="ownPhone" hidden>
+    <h3>THIS PHONE'S KEY</h3>
+    <div class="note">Enrolling makes one signing key inside this phone's hardware (StrongBox if it has one, else the secure environment). It can't be copied out. If the phone has a lock, signing asks for that lock; the app never sees how you unlock and records no face, voice or fingerprint.</div>
+    <button class="btn gold" id="bOwnEnroll">ENROLL OWNER KEY</button>
+    <button class="btn" id="bOwnCopy" hidden>COPY CARRIER</button>
+    <button class="btn" id="bOwnProve" hidden>PROVE OWNER AT THIS DOOR</button>
+    <div class="result" id="ownResult"></div>
+    <label>Sign another door's challenge (paste it here)</label>
+    <textarea class="field" id="ownOther" rows="6" spellcheck="false" autocomplete="off"></textarea>
+    <button class="btn" id="bOwnSignOther">SIGN THAT CHALLENGE</button>
+    <div class="result" id="ownOtherOut"></div>
+  </div>
+  <div class="card">
+    <h3>THIS DOOR</h3>
+    <button class="btn" id="bOwnIssue">ISSUE A FRESH CHALLENGE</button>
+    <pre class="mono" id="ownChal" style="white-space:pre-wrap;word-break:break-all;font-size:11px"></pre>
+    <label>The phone's answer (paste it here)</label>
+    <textarea class="field" id="ownAnswer" rows="4" spellcheck="false" autocomplete="off"></textarea>
+    <button class="btn gold" id="bOwnVerify">VERIFY</button>
+    <button class="btn" id="bOwnEnd" hidden>END OWNER SESSION</button>
+    <div class="result" id="ownDoorOut"></div>
+  </div>
+</section>
+
 <!-- ================= SETTINGS ================= -->
 <section class="screen" id="settings">
   <div class="hdr"><button type="button" class="back" data-back="1">BACK TO HER</button><b>VX376 SYNTH</b><span>Settings</span></div>
@@ -284,7 +321,7 @@ nav button.on{color:var(--cyan)}
   </details>
   <div class="card">
     <h3>OWNER</h3>
-    <label>Owner phrase (unlocks research, memory, and answers the catalog gate)</label><input class="field" id="kOwner" type="password" autocomplete="off">
+    <label>Owner phrase (retired in 3.05: it opens nothing now. Owner access needs the owner key's fresh signature: MENU › OWNER KEY)</label><input class="field" id="kOwner" type="password" autocomplete="off">
   </div>
   <div class="card">
     <h3>VOICE (ONE VOICE)</h3>

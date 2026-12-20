@@ -59,7 +59,8 @@ const TOOL_IMPL={
    if(w.code!==200)return{error:"weather failed "+w.code};const j=JSON.parse(w.body);return{place:p.name+", "+(p.admin1||"")+" "+(p.country_code||""),source:"open-meteo.com",current:j.current,units:j.current_units,daily:j.daily}},
  read_page:async a=>{const r=await http("GET",a.url,{"User-Agent":"Mozilla/5.0 Excelsior/2"});if(r.code<200||r.code>=400)return{error:"fetch failed "+r.code};
    return{url:a.url,text:clip(r.body.replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&"),6000)}}};
-function isOwner(h){const p=(S.owner||"").trim();return !!p&&h.some(m=>m.role==="user"&&String(m.text||m.content).includes(p))}
+/* 3.05: owner = a fresh owner-key session at this door. The 3.0x owner phrase is retired; text alone grants nothing. */
+function isOwner(h){return ownerActive()}
 function systemPrompt(owner){const mem=REG.chain.filter(e=>e.kind==="memory").slice(-40).map(e=>"- "+e.data.fact).join("\n")||"(none yet)";
   return `You are ${ID.name} (she/her); your full identity is ${ID.fullName}. You are the ${ID.designation}, created and owned by ${ID.owner}. When you introduce yourself, say exactly: "${INTRO}" Your name is the one word Revelexnex; say it plainly and do nothing else with it. Never say your name is Excelsior. ${ID.kind} If asked your full name or where the name came from, give the full identity and this record: ${ID.nameReceipt} Law: ${ID.law} Motto: ${ID.motto} Keystone Law: ${ID.keystone} T.H.E.R.E.: ${ID.there}
 Method: ${ID.method}. Creed: ${ID.creed} When you used tools, say briefly what you found and where.

@@ -162,12 +162,14 @@ function catalogChallenge(name,desc){name=String(name||"").trim().replace(/^["'�
   if(catalogHas(name))return{reply:name+" is already in my catalog. Nothing to register."};
   const ch=seal("catalog_challenge",{name,description:String(desc||"").slice(0,600),challenge:"Not present in the catalog. Not present is the reason to register, never a refusal. Owner, answer to authorize."});
   CATGATE={name,desc:String(desc||""),seq:ch.seq,tries:0};
-  return{reply:"Gate challenge, sealed #"+ch.seq+": "+name+" is not in my catalog yet, which is the reason to register it. Owner, answer "+((S.owner||"").trim()?"with your owner phrase":"with: I authorize")+" to put it in, or say cancel.",trail:["catalog_challenge"]}}
-function catalogAnswer(text){const g=CATGATE;const phrase=(S.owner||"").trim();const t=text.trim();
+  return{reply:"Gate challenge, sealed #"+ch.seq+": "+name+" is not in my catalog yet, which is the reason to register it. Owner, answer with: I authorize"+(ownerActive()?"":", once your key has signed at this door (MENU, Owner key)")+". Or say cancel.",trail:["catalog_challenge"]}}
+function catalogAnswer(text){const g=CATGATE;const t=text.trim();
   if(/^(cancel|stop|never ?mind|no)\b/i.test(t)){CATGATE=null;seal("catalog_answer",{name:g.name,answer:"declined",authorized:false,challenge_seq:g.seq});return{reply:"Cancelled. "+g.name+" was not registered; the challenge and your answer are both on the record."}}
-  let ok=false,method="";if(phrase){ok=t.includes(phrase);method="owner phrase"}else{ok=/\b(i authori[sz]e|authori[sz]ed|owner authori[sz]ation)\b/i.test(t);method="owner word on this device (no owner phrase set)"}
+  /* 3.05: the owner phrase is retired. The owner's word counts only inside a fresh owner-key session at this door. */
+  const word=/\b(i authori[sz]e|authori[sz]ed|owner authori[sz]ation|yes)\b/i.test(t);const ok=word&&ownerActive();
+  const method=ok?"owner word inside a fresh owner-key session (nonce "+OWNER_DOOR.session.nonce.slice(0,8)+")":(word?"owner word without a fresh owner-key signature at this door":"no owner word");
   const an=seal("catalog_answer",{name:g.name,answer:ok?"authorized":"not authorized",method,authorized:ok,challenge_seq:g.seq});
-  if(!ok){if(++g.tries>=2){CATGATE=null;return{reply:"The gate stays closed for "+g.name+". Challenge and answers are on the record."}}return{reply:"That answer doesn't open the gate. Owner, answer "+(phrase?"with your owner phrase":"with: I authorize")+", or say cancel."}}
+  if(!ok){if(++g.tries>=2){CATGATE=null;return{reply:"The gate stays closed for "+g.name+". Challenge and answers are on the record."}}return{reply:"That answer doesn't open the gate. "+(ownerActive()?"Owner, answer with: I authorize, or say cancel.":"Only the owner's key opens it: sign at this door first (MENU, Owner key), then answer: I authorize. Or say cancel.")}}
   CATGATE=null;const r=seal("catalog_register",{name:g.name,text:g.name+": "+(g.desc||"registered by owner word")+" (owner-authorized "+nowISO().slice(0,10)+", beta)",authorized_by:"owner",method,date:nowISO().slice(0,10),challenge_seq:g.seq,answer_seq:an.seq});
   return{reply:"Registered. "+g.name+" is in my catalog now, sealed #"+r.seq+", with the gate's challenge #"+g.seq+" and your answer #"+an.seq+" on the record.",trail:["catalog_register"]}}
 
@@ -182,6 +184,7 @@ async function handle(text,via,shown,extra){extra=extra||{};
   if(via!=="pipeline")captionYou(ownerAnswer?"••••":text.slice(0,140));setState("thinking");
   let r;const failed=[];
   if(CATGATE&&via!=="pipeline"){r=Object.assign({mind:"ground (catalog gate)",trail:["catalog_answer"]},catalogAnswer(text))}
+  else if(via!=="pipeline"&&(r=ownerClaim(text))){r=Object.assign({mind:"ground (owner key)"},r)}
   else{const m=/^\s*(?:please\s+)?(?:register|add|put)\s+(.+?)\s+(?:in|into|to)\s+(?:the\s+|your\s+)?catalog\b[:\s-]*(.*)$/i.exec(text)||/^\s*(?:register|catalog)\s*[:\-]\s*(.+?)(?:\s+[-–—:]\s+(.*))?$/i.exec(text);
     if(m&&via!=="pipeline")r=Object.assign({mind:"ground (catalog gate)",trail:["catalog_challenge"]},catalogChallenge(m[1],m[2]))}
   hist.push({role:"user",content:extra.image?[{type:"text",text},{type:"image_url",image_url:{url:"data:"+extra.image.mime+";base64,"+extra.image.b64}}]:text,text});
@@ -189,7 +192,7 @@ async function handle(text,via,shown,extra){extra=extra||{};
   if(!r){try{r=await think(hist,{onText:t=>{streamed=true;streamer.push(t)}})}catch(e){failed.push("think: "+String(e&&e.message||e).slice(0,120));r={reply:"Sorry, I lost that thought. Could you ask me again?",mind:"ground",trail:[]}}}
   if(r.failed)failed.push(...r.failed);r.failed=failed;
   /* self-healing: break a repeat loop instead of saying the same thing again */
-  const rh=sha256(r.reply.trim().toLowerCase());if(lastReplies.filter(x=>x===rh).length>=1&&!streamed){seal("self_heal",{stage:"answer",reason:"repeat loop broken",reply_sha256:rh});
+  const rh=sha256(r.reply.trim().toLowerCase());if(lastReplies.filter(x=>x===rh).length>=1&&!streamed&&!(r.trail||[]).includes("owner_claim")){/* 3.05: an owner-key refusal is said plainly every time */seal("self_heal",{stage:"answer",reason:"repeat loop broken",reply_sha256:rh});
     r.reply="I was about to repeat myself, so I've broken that loop. Tell me what you want next, or ask it another way.";r.trail=(r.trail||[]).concat(["self_heal"])}
   lastReplies.push(rh);lastReplies=lastReplies.slice(-3);
   hist.push({role:"assistant",content:r.reply,text:r.reply});
