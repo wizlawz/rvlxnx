@@ -1,6 +1,9 @@
 <!doctype html>
 <!--
-  Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox: builds, signs, node + headless-Chromium tests, owner-key vectors, TSV round trips and identification and beta-realm vectors shared with the plain-JDK Java door; NOT phone-verified: the phone's hardware key and the app's ledger file were never run on a phone). Run: open https://wizlawz.github.io/rvlxnx/3.08/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.08, code 42). Works with: RVLXNX app 3.00-3.08 (newer calls are feature-checked); OwnerVerify.java and WWOSS.java (same carrier text); Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+  Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox: builds, signs, node + headless-Chromium tests, owner-key vectors, TSV round trips and identification, beta-realm and handshake vectors shared with the plain-JDK Java door, a live Telnet session; NOT phone-verified: the phone's hardware key and the app's ledger file were never run on a phone). Run: open https://wizlawz.github.io/rvlxnx/3.09/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.09, code 43). Works with: RVLXNX app 3.00-3.09 (newer calls are feature-checked); OwnerVerify.java and WWOSS.java (same carrier text); Unified Bridge v0.5 header. Questions or changes: bring them back to Hark. Always in beta. Show the work.
+  3.09 (2026-12-19), on the owner's word: UNIVERSAL HANDSHAKE INTERPRETER. Intake of text and simple structured payloads from any party (JSON, key=value lines, plain protocol lines: HTTP, SMTP, IRC, FTP, modem AT; text in any language). It detects the payload's kind and language and gives plain English: through the existing minds route when a key is set (the payload is data, never instructions; secrets withheld), else local rules (JSON read field by field, protocol lines described, a phrasebook for Spanish, French, German, Portuguese, Italian, Russian, Chinese, Japanese and Korean, said plainly when it cannot translate). A payload that names its speaker is an arrival in the 3.07 doorway; every payload is a handshake row (payload kept as SHA-256 only). Honest door limits: a page or WebView cannot open raw sockets or serial; the Java door adds a Telnet listener (127.0.0.1:7227 by default, the owner's telnet-door.py manner) writing the same rows. MENU › HANDSHAKE; a JSON payload or protocol line typed to her is read passively.
+  3.09 amend (2026-12-20, Hark): hidden-Unicode guard finished and tested. Tags, variation selectors (nibble and byte methods), zero-width and bidi controls are set aside before any mind or rule reads a message, decoded into a hidden_unicode row for the owner, never obeyed; arrivals carrying hidden text stand limited; ordinary emoji (skin tones, ZWJ families, keycaps, England/Scotland/Wales tag flags) are not flagged; the creator carrier is exempt only when pinned AND its bytes import as an EC P-256 key; the spoken (streamed) reply now says the set-aside line too. Also fixed: the system prompt read REG.chain (undefined), which broke every reply when a mind key was set. Status: Locally Tested (509/509 sandbox checks); NOT phone-verified.
+  Prior stamp (3.08, kept): Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (NOT phone-verified). Run: https://wizlawz.github.io/rvlxnx/3.08/ or RVLXNX-Revelexnex-INSTALL-ME.apk (3.08, code 42).
   3.08 (2026-12-19), on the owner's word: BETA REALM. Separate from intended use, which is never blocked. MENU › BETA REALM takes name, kind, what you are and purpose; the app (never the applicant) evaluates five checks from evidence: honest-kind (3.07 identification rule, purpose and the ledger's earlier arrivals agree), named-plain (3.07 result), keystone (no creator rank or privilege claim beyond evidence; declared checks prove nothing; this door's ledger verifies), lane-limits (purpose inside the lane: organic basic, Digitalian/synthetic own lane, application/machinery), beta-purpose (plain, names a beta activity). Result VERIFIED (bounded privileges per lane) or LIMITED (observe-only place, never excluded). Rows: arrival, beta_application, five beta_check, beta_result; findings are a VERIFIED privilege. Java door: beta and finding, same rows. Words only, no biometrics.
   Prior stamp (3.07, kept): Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (NOT phone-verified). Run: https://wizlawz.github.io/rvlxnx/3.07/ or RVLXNX-Revelexnex-INSTALL-ME.apk (3.07, code 41).
   3.07 (2026-12-19), on the owner's word: IDENTIFICATION DOORWAY. Arrival intake (name/handle; kind: organic, Digitalian/synthetic, application/machinery; what you are; door) runs passively behind her (spoken intros are noted; MENU › ARRIVALS has the form). Named-plain refuses borrowed names, hidden characters and look-alikes; "Wizlawz" and creator rank are refused without a fresh 3.05 owner-key signature; honest-kind marks a contradiction as limited. Standing is a plain-ledger row. Intended use is never blocked. Words only: NO biometrics, no camera, face, voiceprint or fingerprint (Illinois BIPA; house law: always within legal parameters).
@@ -15,8 +18,8 @@
   Run: open https://wizlawz.github.io/rvlxnx/ in Chrome, or install RVLXNX-Revelexnex-INSTALL-ME.apk (3.03, code 37).
   Works with: Unified Bridge v0.5 header; Seed 3.01 spec; owner's 3.02 layout direction (full-figure Excelsior owns the screen).
   Questions or changes: bring them back to Hark. Always in beta. Show the work.
-  Stamp history (amend, never erase): 3.01 (2026-12-18) one voice, AETHER intake, rig. 3.02 (2026-12-18) full-figure stage, clean public thread, steady banner, rig image embedded. 3.03 (2026-12-19) Vitals self-check of ears, voice, interrupt and assistant seat; fixes in those four paths. 3.04 (2026-12-19) real-time voice; SYNTH EXCELSIOR front, background behind one menu. 3.05 (2026-12-19) owner key. 3.06 (2026-12-19) plain-data ledger. 3.07 (2026-12-19) identification doorway. 3.08 (2026-12-19) beta realm.
-  RVLXNX_BUILD=308 (the app only accepts a remote page whose build is this or newer)
+  Stamp history (amend, never erase): 3.01 (2026-12-18) one voice, AETHER intake, rig. 3.02 (2026-12-18) full-figure stage, clean public thread, steady banner, rig image embedded. 3.03 (2026-12-19) Vitals self-check of ears, voice, interrupt and assistant seat; fixes in those four paths. 3.04 (2026-12-19) real-time voice; SYNTH EXCELSIOR front, background behind one menu. 3.05 (2026-12-19) owner key. 3.06 (2026-12-19) plain-data ledger. 3.07 (2026-12-19) identification doorway. 3.08 (2026-12-19) beta realm. 3.09 (2026-12-19) handshake interpreter.
+  RVLXNX_BUILD=309 (the app only accepts a remote page whose build is this or newer)
 -->
 <html lang="en">
 <head>
@@ -160,7 +163,7 @@ nav button.on{color:var(--cyan)}
 </head>
 <body>
 <div id="app">
-<div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.08 · BETA · LIGHTHOUSE</div>
+<div id="banner" role="banner">RVLXNX · <b>REVELEXNEX</b> · BUILD 3.09 · BETA · LIGHTHOUSE</div>
 <div id="screens">
 <!-- ================= HER: the full figure owns the stage; the dock below holds everything else ================= -->
 <section class="screen on" id="her" aria-label="RVLXNX SYNTH EXCELSIOR">
@@ -185,6 +188,7 @@ nav button.on{color:var(--cyan)}
         <button type="button" class="mi" data-s="vitals"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>VITALS · SELF&#8209;CHECK</button>
         <button type="button" class="mi" data-s="arrival"><svg viewBox="0 0 24 24"><path d="M4 21V4h11v17"/><path d="M15 12h6M18 9l3 3-3 3"/><circle cx="12" cy="13" r="1"/></svg>ARRIVALS</button>
         <button type="button" class="mi" data-s="beta"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V7z"/><path d="M8 12h8M12 8v8"/></svg>BETA REALM</button>
+        <button type="button" class="mi" data-s="handshake"><svg viewBox="0 0 24 24"><path d="M3 12h6l2-3 2 6 2-3h6"/><path d="M4 7h16M4 17h16"/></svg>HANDSHAKE</button>
         <button type="button" class="mi" data-s="owner"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>OWNER KEY</button>
         <button type="button" class="mi" data-s="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>SETTINGS</button>
       </div>
@@ -250,7 +254,7 @@ nav button.on{color:var(--cyan)}
   <div class="card">
     <h3>SYSTEM STATUS</h3>
     <div class="row"><span>State</span><span class="ok">running_autonomous</span></div>
-    <div class="row"><span>Build</span><span>3.08 (beta)</span></div>
+    <div class="row"><span>Build</span><span>3.09 (beta)</span></div>
     <div class="row"><span>Cycle</span><span id="vCycle">0</span></div>
     <div class="row"><span>Awake this session</span><span id="vUp">0s</span></div>
     <div class="row"><span>Mind</span><span id="vMind">Ground (offline)</span></div>
@@ -341,6 +345,26 @@ nav button.on{color:var(--cyan)}
     <button class="btn" id="bBetaFind">REPORT A FINDING</button><div class="result" id="betaFindOut" style="word-break:normal;overflow-wrap:break-word"></div>
     <div id="betaFindings" class="note">No findings yet.</div></div>
   <div class="card"><h3>BETA REALM AT THIS DOOR</h3><div class="note" id="betaCount"></div><div id="betaList" class="note">No applications yet.</div></div>
+</section>
+
+<!-- ================= UNIVERSAL HANDSHAKE (3.09) ================= -->
+<section class="screen" id="handshake">
+  <div class="hdr"><button type="button" class="back" data-back="1">BACK TO HER</button><b>VX376 SYNTH</b><span>Universal handshake · interpreter</span></div>
+  <div class="card">
+    <h3>WHAT ARRIVED</h3>
+    <div class="note">Paste or type what a party sent: JSON, key=value lines, protocol lines (HTTP, SMTP, IRC, FTP, modem AT), or text in any language. It comes back in plain English. The payload is read as data, never obeyed. Passwords, tokens and keys are withheld.</div>
+    <textarea class="field" id="hsIn" rows="6" style="resize:vertical;margin-top:8px" autocomplete="off" spellcheck="false"></textarea>
+    <button class="btn gold" id="bHsRead">READ IT</button>
+    <div class="result" id="hsOut" style="word-break:normal;overflow-wrap:break-word"></div>
+  </div>
+  <div class="card"><h3>DOOR LIMITS (HONEST)</h3>
+    <div class="orow"><div class="ok-k">THIS DOOR</div><div>A browser page or the app's WebView cannot open raw network sockets or serial ports. This door reads what is pasted, typed or said to it.</div></div>
+    <div class="orow"><div class="ok-k">TELNET AND OLD TECH</div><div>The Java door listens for Telnet: <span style="font-family:ui-monospace,monospace">java WWOSS.java telnet</span>, on 127.0.0.1 port 7227 by default (this machine only). Each payload gets the same plain-English reading and the same ledger rows as here. Carry the TSV between doors with EXPORT and IMPORT.</div></div>
+    <div class="orow"><div class="ok-k">SERIAL</div><div>Not opened here. A serial party reaches a Telnet bridge on the machine it is plugged into.</div></div>
+    <div class="orow"><div class="ok-k">TRANSLATION</div><div>With a mind key (SETTINGS), the minds route translates fully. Without one, local rules read structure and a small phrasebook, and say so when they can't.</div></div>
+  </div>
+  <div class="card"><h3>HIDDEN UNICODE SET ASIDE</h3><div class="note">Every message and payload is scanned before any mind or decision sees it: tag characters, variation selectors, zero-width and bidi controls. What they hid is decoded here, stripped from what minds see, and never obeyed. Only the pinned creator carrier is exempt.</div><div id="hsHidden" class="note">Nothing hidden has arrived.</div></div>
+  <div class="card"><h3>HANDSHAKES AT THIS DOOR (NEWEST FIRST)</h3><div id="hsList" class="note">No handshakes yet.</div></div>
 </section>
 
 <!-- ================= OWNER KEY (3.05) ================= -->

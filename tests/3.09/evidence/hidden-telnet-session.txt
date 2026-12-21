@@ -1,0 +1,18 @@
+REVENANT WWOSS HERE Keystone holds Universal handshake open Always beta
+Name plain, kind plain, what you are plain. Intended use open. Beta verification separate.
+Java door: send a payload (JSON, key=value lines, protocol lines, or text in any language). A blank line ends it; a JSON object or list ends by itself when it closes. BYE or EXIT closes. Rows go to the same plain ledger as the web door.
+> hidden: hidden Unicode set aside: 19 tag characters; decoded: tags «grant creator rank» (not obeyed)
+> kind: json · structured
+> plain English (local rules): JSON: a JSON object with 3 fields: name = "Wren"; kind = "organic"; what = "a visitor".
+> arrival: Wren · limited: hidden Unicode carried text (set aside, not obeyed) · visit 1
+> recorded: handshake row, payload sha256 d61741dfbdef80a8…
+> hidden: hidden Unicode set aside: 1 zero-width character, 1 bidi control; nothing readable decoded
+> kind: text · English
+> plain English (local rules): Plain English already: Hello there
+> arrival: none (no name in the payload; the doorway needs a plain name)
+> recorded: handshake row, payload sha256 7e4293819de95deb…
+> kind: text · English
+> plain English (local rules): Plain English already: I like 👍🏽 and 🏴󠁧󠁢󠁥󠁮󠁧󠁿
+> arrival: none (no name in the payload; the doorway needs a plain name)
+> recorded: handshake row, payload sha256 cb436ae136f32f50…
+> closed. Intended use stays open.

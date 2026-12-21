@@ -1,0 +1,41 @@
+PASS carrier of a real P-256 public key: page == owner's unicode-carrier.py == app Java  — 190 UTF-16 units (182 selectors)
+PASS carrier visible text is exactly the peg 0oo0o00o; selectors are U+FE00..U+FE0F only
+PASS 40 random byte strings (incl. all-0x00, all-0xff): page encode == python encode, page decode(python) round-trips  — 40/40
+PASS python decode(page carrier) == the key bytes
+PASS challenge text parses back (six lines, peg, ts, nonce, place, door)
+PASS malformed challenges refused (extra line, bad nonce, bad ts, empty door, wrong peg)
+PASS good signature: WebCrypto (page) and plain JDK (app) both accept  — [true,true]
+PASS refused by both verifiers: challenge text changed by one character  — [false,false]
+PASS refused by both verifiers: another key's carrier  — [false,false]
+PASS refused by both verifiers: the peg alone (typing 0oo0o00o)  — [false,false]
+PASS refused by both verifiers: carrier with a different visible text  — [false,false]
+PASS refused by both verifiers: signature of another challenge  — [false,false]
+PASS refused by both verifiers: garbage signature  — [false,false]
+PASS refused by both verifiers: carrier missing two selectors  — [false,false]
+PASS 120 fresh signatures (every DER length/padding shape r,s) all verify in WebCrypto after DER->raw  — 120/120
+PASS a P-384 key in the carrier is refused (P-256 only) by both  — [false,false]
+PASS door: fresh challenge + phone signature -> ALL ACCESS (both verifiers ran)  — webcrypto+plain-JDK
+PASS door: the ledger holds the challenge and the verification, never a private key
+PASS door: the SAME answer replayed is refused  — replay: that challenge was already answered once
+PASS door: an answer after 5 minutes is refused (expired)  — expired: the challenge is 301 s old (window 300 s)
+PASS door: and that late challenge stays dead (one answer each)  — replay: that challenge was already answered once
+PASS door: an answer to ANOTHER door's challenge is refused  — that challenge belongs to another door
+PASS door: a signature by a key that is not the pinned creator key is refused  — signature does not match the carrier's key for this challenge (webcrypto)
+PASS door: a failed answer burns the challenge (no second try on it)  — replay: that challenge was already answered once
+PASS door: a nonce this door never issued is refused  — this door never issued that challenge
+PASS door: typing 0oo0o00o is not an answer  — not an owner signature answer (RVLXNX OWNER SIGNATURE v1 / nonce= / sig=)
+PASS door: with no creator carrier pinned, nothing opens  — no creator carrier is pinned at this door yet
+PASS door: the owner session closes itself after 30 minutes
+PASS Java door boots with the owner's banner and writes a 16-field BOOT row under the schema header
+PASS Java door reads the carrier made by the owner's python: peg, 91 bytes, P-256  — visible: 0oo0o00o · carried bytes: 91 · selectors: 182 · sha256 a9947b9c5b0ea8caf3e545d35ed232653bdbc4e9cbce81df9f142a8371ccae86
+PASS Java door challenge is the same six-line text the page and the phone read  — 2026-12-21T00:47:09.225Z
+PASS Java door: phone signature over its fresh challenge -> VERIFIED (plain JDK)  — VERIFIED: ALL ACCESS at the Java door for 30 minutes (owner key, fresh challenge, plain JDK)
+PASS Java door: the same answer replayed -> REFUSED replay  — REFUSED: replay: that challenge was already answered once
+PASS Java door: answer after 5 minutes -> REFUSED expired  — REFUSED: expired: the challenge is 301 s old (window 300 s)
+PASS Java door: another key's signature -> REFUSED  — REFUSED: signature does not match the carrier's key for this challenge (plain-JDK)
+PASS Java door: the web door's challenge answer -> REFUSED (never issued here)  — REFUSED: this door never issued that challenge
+PASS Java door: a carrier file holding only the typed peg opens nothing  — REFUSED: the peg alone carries no key (typing 0oo0o00o proves nothing) (plain-JDK)
+PASS Java door ledger: header + every row exactly 16 tab fields; append-only (rows only added)  — 12 lines
+PASS Java door ledger: carrier and private key never written into it (only nonces and standings)
+
+39 passed, 0 failed

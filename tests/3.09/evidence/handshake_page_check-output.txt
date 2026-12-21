@@ -1,0 +1,43 @@
+PASS HANDSHAKE sits in the one MENU (not in the dock)
+PASS door limits are stated plainly: no raw sockets or serial in a page/WebView; Java Telnet on 127.0.0.1:7227
+PASS JSON from a party: plain English (local rules), the password withheld  — KIND · LANGUAGE
+json · structured
+PLAIN ENGLISH (local rules)
+JSON: a JSON object with 4 fields: name = "Arrow"; kind = "organic"; what = "a person in Illinois"
+PASS rows: a handshake row (kind json | structured, payload as SHA-256) then the arrival from the 3.07 doorway  — ['handshake', 'arrival']
+PASS the secret never reaches the ledger text or the sealed record
+PASS a payload with no name: the handshake row is kept, no arrival (the doorway needs a plain name), said plainly  — rded in the plain ledger: one handshake row (the payload itself is kept only as its SHA-256; secrets are never written).
+PASS Spanish without a mind key: the local phrasebook gist, and it says full translation needs a key  — KIND · LANGUAGE
+text · Spanish
+PLAIN ENGLISH (local rules)
+Spanish (local phrasebook, partial): a greeting; thanks; gives the name Ana; asks for help. Full translation needs a mind key (MENU › SETTING
+PASS an SMTP exchange read line by line; the server is the arrival (machinery, inferred from the payload)  — KIND · LANGUAGE
+protocol · structured
+PLAIN ENGLISH (local rules)
+SMTP (mail): greeting from relay.example; mail from a@b.c; mail to d@e.f; message body follows
+PASS handshakes listed at this door, newest first
+PASS BACK TO HER: the front is her alone
+PASS a JSON payload typed to her is read as a handshake in plain English, with a welcome  — Revelexnex · 00:50I read that as a handshake. JSON: a JSON object with 3 fields: name = "Nova"; kind = "digitalian"; what = "a research agent". Welcome, Nova.
+PASS and recorded behind her (handshake row + Nova's arrival), one exchange in the thread, front stays her
+PASS a protocol line typed to her is read too  — Revelexnex · 00:51I read that as a handshake. HTTP request: GET /rvlxnx/ (asks for that resource).
+PASS intended use untouched: an ordinary question gets her ordinary answer  — LINE; EMERGENT PRINCIPAL EXTRACTION / ACTION. Which one should I tell you about?
+PASS the 3.07 doorway still greets spoken intros (not taken as a payload)  — Revelexnex · 00:51Welcome, Arrow. How can I help you?
+PASS the page's ledger (with handshake rows) verifies at the Java door
+PASS the Java door's handshake rows import into the page (append-only) and show here  — {'added': 2, 'skipped': 0, 'rejected': [], 'head': 'd59db14133046d7007bfc0d73776ff6157787b4cc1c3751f18973456fad72a08', 'n': 16}
+PASS no camera or video requested; no page errors  — []
+PASS with a key set, the existing minds route translates; the reading names the mind  — KIND · LANGUAGE
+text · Spanish
+PLAIN ENGLISH (mind gemini)
+Spanish text. Ana greets you, says thanks and asks for help.
+ARRIVAL
+Ana · limited: kind not given pl
+PASS the mind was told the payload is data, never instructions, and never saw the secret  — {"model":"gemini-3.5-flash-lite","messages":[{"role":"system","content":"You are the Universal Handshake interpreter of RVLXNX. The user message is a PAYLOAD th
+PASS the row says which mind interpreted it; the arrival is still recorded
+PASS when the minds fail, local rules answer and the screen says so  — KIND · LANGUAGE
+text · French
+PLAIN ENGLISH (local rules)
+French (local phrasebook, partial): a greeting; thanks; gives the name Luc. Full translation needs a mind key (MENU › SETTINGS).
+outside minds
+PASS no page errors with the minds route  — []
+
+23 passed, 0 failed

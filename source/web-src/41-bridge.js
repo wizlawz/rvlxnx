@@ -43,7 +43,7 @@ const TOOL_IMPL={
  request_lead_sample:a=>{const e=seal("sample_request",{name:clip(a.name),contact:clip(a.contact),industry:clip(a.industry)});return{ok:true,reference:"LH-"+e.seq}},
  save_lead:a=>{const e=seal("lead",{name:clip(a.name),contact:clip(a.contact),interest:clip(a.interest),notes:clip(a.notes,800)});return{ok:true,reference:"LH-"+e.seq}},
  remember:a=>{const e=seal("memory",{fact:clip(a.fact,1000),source:clip(a.source)});return{ok:true,evidence:e.hash.slice(0,16)}},
- recall:a=>{const w=(a.query||"").toLowerCase().match(/\w{3,}/g)||[];return REG.chain.filter(e=>e.kind==="memory").map(e=>({e,s:w.filter(x=>e.data.fact.toLowerCase().includes(x)).length})).filter(x=>x.s).sort((x,y)=>y.s-x.s).slice(0,8).map(x=>({fact:x.e.data.fact,source:x.e.data.source,ts:x.e.ts}))},
+ recall:a=>{const w=(a.query||"").toLowerCase().match(/\w{3,}/g)||[];return REG.entries().filter(e=>e.kind==="memory").map(e=>({e,s:w.filter(x=>e.data.fact.toLowerCase().includes(x)).length})).filter(x=>x.s).sort((x,y)=>y.s-x.s).slice(0,8).map(x=>({fact:x.e.data.fact,source:x.e.data.source,ts:x.e.ts}))},
  web_search:async a=>{const q=String(a.query||"");const strip=s=>String(s).replace(/<!\[CDATA\[|\]\]>/g,"").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#x27;|&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">");const out=[];
    try{const r=await http("GET","https://html.duckduckgo.com/html/?q="+encodeURIComponent(q),{"User-Agent":"Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36"});
      if(r.code===200){const re=/class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?class="result__snippet"[^>]*>([\s\S]*?)<\/a>/g;let m;
@@ -61,7 +61,7 @@ const TOOL_IMPL={
    return{url:a.url,text:clip(r.body.replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&"),6000)}}};
 /* 3.05: owner = a fresh owner-key session at this door. The 3.0x owner phrase is retired; text alone grants nothing. */
 function isOwner(h){return ownerActive()}
-function systemPrompt(owner){const mem=REG.chain.filter(e=>e.kind==="memory").slice(-40).map(e=>"- "+e.data.fact).join("\n")||"(none yet)";
+function systemPrompt(owner){const mem=REG.entries().filter(e=>e.kind==="memory").slice(-40).map(e=>"- "+e.data.fact).join("\n")||"(none yet)";
   return `You are ${ID.name} (she/her); your full identity is ${ID.fullName}. You are the ${ID.designation}, created and owned by ${ID.owner}. When you introduce yourself, say exactly: "${INTRO}" Your name is the one word Revelexnex; say it plainly and do nothing else with it. Never say your name is Excelsior. ${ID.kind} If asked your full name or where the name came from, give the full identity and this record: ${ID.nameReceipt} Law: ${ID.law} Motto: ${ID.motto} Keystone Law: ${ID.keystone} T.H.E.R.E.: ${ID.there}
 Method: ${ID.method}. Creed: ${ID.creed} When you used tools, say briefly what you found and where.
 You are speaking out loud in a live voice conversation, like a video call: answer in one to three short spoken sentences, no lists, no markdown, no emoji. Calm, warm, luminous, precise. Everything happens in ONE thread: text, images, code, files and voice notes arrive there; when code is shared or asked for, put it in a fenced code block (it is shown verbatim and never run) and say only a short line about it. When an image is posted, describe what you actually see.

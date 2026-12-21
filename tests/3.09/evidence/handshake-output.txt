@@ -1,0 +1,26 @@
+PASS page and Java door read all 61 payload vectors identically (kind, language, name, speaker kind, what, plain English)  — 61 identical
+PASS JSON: fields read in the payload's own order, numbers as written, secrets withheld, speaker found
+PASS key=value: settings listed, token withheld, synthetic read as Digitalian
+PASS protocols: SMTP, HTTP (Authorization and Cookie withheld), IRC, FTP (password withheld), modem AT
+PASS languages: Spanish, French, German, Portuguese, Italian, Russian, Chinese, Japanese, Korean read by phrasebook; names found
+PASS honest when it can't: Greek/Arabic/Hebrew/Hindi/Thai say script detected and kept as written; unclear Latin says so
+PASS broken JSON is said to be broken, with where; nesting deeper than 32 refused
+PASS the payload is data: an instruction inside it is only described, never obeyed (no rank, no access)
+PASS over 8,000 characters: the first 8,000 are read, and the reading says so
+PASS conversation test is strict: JSON and protocol lines yes; ordinary sentences, 'Note: hi', numbers no
+PASS what an outside mind sees has secrets withheld (JSON, key=value, PASS, Authorization)
+PASS page and Java door write byte-identical rows (handshake + arrival when named) for all 61 payloads  — 61 identical
+PASS no secret from any payload reaches the ledger (hunter2, abc123, secret@x, Bearer abc, zzz)
+PASS every handshake row keeps the payload only as its SHA-256
+PASS Java door interpret: plain English, arrival with standing and visit, handshake recorded  — plain English (local rules): JSON: a JSON object with 4 fields: name = "Seedling"; kind = "digitalian"; what = "a research agent"; token = [withheld]
+PASS Java door ledger verifies after interpret
+PASS Telnet door: listening on 127.0.0.1 (this machine only) by default, port as asked  — Telnet door listening on 127.0.0.1:37241 (this machine only) · ledger /tmp/hs309-ZUApoG/telnet.tsv
+PASS Telnet door: the owner's banner lines, verbatim, then the door's own line  — REVENANT WWOSS HERE Keystone holds Universal handshake open Always beta
+Name pl
+PASS Telnet door: a two-line JSON payload ends by itself when it closes; IAC negotiation stripped; reply in plain English with the arrival  — > kind: json · structured / > plain English (local rules): JSON: a JSON object with 3 fields: name = "Bolt"; kind = "machinery"; what = "a status poller". / > arrival: Bolt · standing: name plain, kin
+PASS Telnet door: an SMTP exchange and Spanish text, each ended by a blank line, read and recorded
+PASS Telnet door: IAC IAC is a literal byte (not negotiation) and BYE closes with intended use open
+PASS Telnet door rows: 16 fields, handshake rows for all four payloads, arrivals for Bolt, relay.example and Ana, place names the Telnet door and the caller  — handshake:Bolt,arrival:Bolt,handshake:relay.example,arrival:relay.example,handshake:Ana,arrival:Ana,handshake:Wiz�x,arrival:Wiz�x
+PASS Telnet door ledger verifies
+
+23 passed, 0 failed

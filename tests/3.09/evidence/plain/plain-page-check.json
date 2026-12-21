@@ -1,0 +1,92 @@
+[
+ {
+  "check": "W on open: a BOOT row for door=web is in the plain ledger",
+  "pass": true,
+  "info": "['BOOT']"
+ },
+ {
+  "check": "W owner-key records are plain rows with the Java door's mapping (challenge pending \u2192 ALL ACCESS, nonce in return_path)",
+  "pass": true,
+  "info": "([{'timestamp': '2026-12-21T00:50:35.326Z', 'type': 'owner_challenge', 'name': '0oo0o00o', 'kind': '', 'standing': 'pending', 'door': 'web', 'place': 'file:///workspace/work/android/app/assets/index.html', 'poster': '', 'tenant': '', 'start': '2026-12-21T00:50:35.326Z', 'expiry': '2026-12-21T00:55:3"
+ },
+ {
+  "check": "W every plain row is hashed into the registry chain (plain_row count = rows)",
+  "pass": true,
+  "info": "4 rows, 4 sealed"
+ },
+ {
+  "check": "W each sealed hash equals sha256 of its row line",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "W MENU \u203a LEDGER \u00b7 CATALOG shows the plain ledger: PASS, row count, head, the 16 fields",
+  "pass": true,
+  "info": "Plain ledger: PASS 4 rows, head 7cc8e6964bd3b50f"
+ },
+ {
+  "check": "W EXPORT TSV downloads wwoss-ledger.tsv whose bytes are the ledger text",
+  "pass": true,
+  "info": "862 chars"
+ },
+ {
+  "check": "W IMPORT of the Java door's export appends its 3 rows (append-only)",
+  "pass": true,
+  "info": "Imported 3 new rows, 0 already here. Head ce8f2a13e0375ff8."
+ },
+ {
+  "check": "W the same import again adds nothing",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "W the Java door imports the page's export; both doors now hold the same rows",
+  "pass": true,
+  "info": "imported 4 new rows, 0 already here; 7 rows, head d5baa52675f0bce36598d630a8720f16c5c9bc3528282a2818dafb5378c3ca0e"
+ },
+ {
+  "check": "W Java verify-ledger PASS on it",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "W rows survive a reload (plus this open's BOOT row)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "W a row edited outside the ledger is caught (its sealed hash no longer matches) and the break is sealed, nothing erased",
+  "pass": true,
+  "info": "{'ok': False, 'n': 9, 'head': '722156b78e03d9b8ee271d7b8ac48e45e724334bc7fa769d582d347859761c86', 'edited': [1], 'truncated': False, 'time': '2026-12-21T00:51:15.374Z'}"
+ },
+ {
+  "check": "W no page errors",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "check": "A the app is handed the exact ledger text to write (header + rows)",
+  "pass": true,
+  "info": "418"
+ },
+ {
+  "check": "A the app's BOOT row says door=android-app",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "A status shows where the app wrote it",
+  "pass": true,
+  "info": "Written app storage: files/wwoss/wwoss-ledger.tsv (stand-in), 418 chars \u00b7 12:51:27 AM"
+ },
+ {
+  "check": "A EXPORT in the app hands the TSV text to Android's share sheet",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "check": "A no page errors",
+  "pass": true,
+  "info": "[]"
+ }
+]

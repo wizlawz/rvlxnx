@@ -2,6 +2,8 @@
    ONE THREAD + GZX376 AETHER PIPELINE (3.01; amended 3.04)
    Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (sandbox; not phone-verified). Run: part of the RVLXNX page (web-src/assemble.py). Works with: RVLXNX app 3.00-3.04. Questions or changes: bring them back to Hark. Always in beta. Show the work.
    3.04: services (chips), attach and voice note live in the dock's MENU; unread replies light a dot on MENU.
+   3.09: every message is scanned for hidden Unicode first (tags, selectors, zero-width, bidi); decoded for the owner, stripped, never obeyed.
+   3.09: a whole JSON payload or a protocol line typed to her is read as a handshake (2a-handshake.js), answered in plain English and recorded.
    One door: text, image, code, file, voice note. intake → tag → encode → ledger → store → render → answer → receipt.
    ========================================================= */
 /* ---- 3.02 caption: her latest spoken line, low on screen in the dock, fading in and out; never over her ---- */
@@ -178,23 +180,32 @@ const hist=[];let busy=false,pendingAsk=[],lastReplies=[];
 async function handle(text,via,shown,extra){extra=extra||{};
   if(busy){if(!shown)await postUser({type:aetherType(null,null,text),text},via);pendingAsk.push([text,via,true,extra]);return}
   busy=true;
+  /* 3.09: hidden Unicode is scanned before anything reads the message: decoded into the owner's ledger row, stripped from
+     what any mind or rule sees, never obeyed; an arrival from that opening stands limited. Only the pinned creator carrier is exempt. */
+  let HID=null;try{HID=hsHidden(text,ownerPin());if(HID.found){hiddenRecord(text,HID,"conversation ("+via+")",ARRIVE.session.name);text=HID.clean;if(HID.hiddenText)ARRIVE.session.hidden=true}}catch(e){stageFail("hidden unicode",String(e))}
   const ownerAnswer=CATGATE&&!shown&&(S.owner||"").trim()&&text.includes((S.owner||"").trim());
   if(!shown)await postUser({type:aetherType(null,null,text),text,private:ownerAnswer},via);
   if(liveIsOn()){liveSay(text,extra);busy=false;return}
   if(via!=="pipeline")captionYou(ownerAnswer?"••••":text.slice(0,140));setState("thinking");
   let r;const failed=[];
-  if(CATGATE&&via!=="pipeline"){r=Object.assign({mind:"ground (catalog gate)",trail:["catalog_answer"]},catalogAnswer(text))}
+  if(HID&&HID.hiddenText&&!hsTrim(text))r={reply:HS_HIDDEN_NOTE,mind:"ground (hidden unicode)",trail:["hidden_unicode"]};
+  else if(CATGATE&&via!=="pipeline"){r=Object.assign({mind:"ground (catalog gate)",trail:["catalog_answer"]},catalogAnswer(text))}
   else if(via!=="pipeline"&&(r=ownerClaim(text))){r=Object.assign({mind:"ground (owner key)"},r);try{arrivePassive(text,via)}catch(e){stageFail("arrival",String(e))}}
+  /* 3.09: a whole JSON payload or a protocol line typed to her is a handshake: read in plain English, recorded behind her */
+  else if(via!=="pipeline"&&(()=>{try{return hsLooksLikePayload(text)}catch(e){return false}})()){try{const x=await hsInterpretAndRecord(text,"conversation ("+via+")");
+      r={reply:"I read that as a handshake. "+x.english+(x.arrival&&!x.arrival.refused?" Welcome, "+ownerClean(x.arrival.name).slice(0,40)+".":""),mind:x.mind?"mind "+x.mind+" (handshake)":"ground (handshake)",trail:["handshake"]}}
+    catch(e){stageFail("handshake",String(e))}}
   /* 3.07: passive identification: a name or kind said in passing is recorded behind her; only a refused name gets a word in front */
   else if(via!=="pipeline"&&(r=(()=>{try{return arrivePassive(text,via)}catch(e){stageFail("arrival",String(e));return null}})())){r=Object.assign({mind:"ground (arrival)"},r)}
   else{const m=/^\s*(?:please\s+)?(?:register|add|put)\s+(.+?)\s+(?:in|into|to)\s+(?:the\s+|your\s+)?catalog\b[:\s-]*(.*)$/i.exec(text)||/^\s*(?:register|catalog)\s*[:\-]\s*(.+?)(?:\s+[-–—:]\s+(.*))?$/i.exec(text);
     if(m&&via!=="pipeline")r=Object.assign({mind:"ground (catalog gate)",trail:["catalog_challenge"]},catalogChallenge(m[1],m[2]))}
   hist.push({role:"user",content:extra.image?[{type:"text",text},{type:"image_url",image_url:{url:"data:"+extra.image.mime+";base64,"+extra.image.b64}}]:text,text});
   voiceBegin();const streamer=makeSentenceStreamer(fenceAware(voicePart));let streamed=false;
-  if(!r){try{r=await think(hist,{onText:t=>{streamed=true;streamer.push(t)}})}catch(e){failed.push("think: "+String(e&&e.message||e).slice(0,120));r={reply:"Sorry, I lost that thought. Could you ask me again?",mind:"ground",trail:[]}}}
+  if(!r){try{r=await think(hist,{onText:t=>{if(!streamed&&HID&&HID.hiddenText)streamer.push(HS_HIDDEN_NOTE+" ");/* 3.09 amend: the spoken stream says the set-aside line too */streamed=true;streamer.push(t)}})}catch(e){failed.push("think: "+String(e&&e.message||e).slice(0,120));r={reply:"Sorry, I lost that thought. Could you ask me again?",mind:"ground",trail:[]}}}
+  if(HID&&HID.hiddenText&&!(r.trail||[]).includes("hidden_unicode")){r.reply=HS_HIDDEN_NOTE+" "+r.reply;r.trail=(r.trail||[]).concat(["hidden_unicode"])}
   if(r.failed)failed.push(...r.failed);r.failed=failed;
   /* self-healing: break a repeat loop instead of saying the same thing again */
-  const rh=sha256(r.reply.trim().toLowerCase());if(lastReplies.filter(x=>x===rh).length>=1&&!streamed&&!(r.trail||[]).includes("owner_claim")&&!(r.trail||[]).includes("arrival")){/* 3.05/3.07: owner-key and arrival refusals are said plainly every time */seal("self_heal",{stage:"answer",reason:"repeat loop broken",reply_sha256:rh});
+  const rh=sha256(r.reply.trim().toLowerCase());if(lastReplies.filter(x=>x===rh).length>=1&&!streamed&&!(r.trail||[]).includes("owner_claim")&&!(r.trail||[]).includes("arrival")&&!(r.trail||[]).includes("handshake")&&!(r.trail||[]).includes("hidden_unicode")){/* 3.05/3.07/3.09: owner-key and arrival refusals, and handshake readings, are said plainly every time */seal("self_heal",{stage:"answer",reason:"repeat loop broken",reply_sha256:rh});
     r.reply="I was about to repeat myself, so I've broken that loop. Tell me what you want next, or ask it another way.";r.trail=(r.trail||[]).concat(["self_heal"])}
   lastReplies.push(rh);lastReplies=lastReplies.slice(-3);
   hist.push({role:"assistant",content:r.reply,text:r.reply});

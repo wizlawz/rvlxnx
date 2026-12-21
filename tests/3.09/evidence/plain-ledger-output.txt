@@ -1,0 +1,21 @@
+PASS page fields = the owner's ledger-schema.tsv, field for field (16)  — 16 fields
+PASS Java door writes tab, newline, backslash, CR, Unicode and selectors as one 16-field line  — 139 chars
+PASS the page reads Java's line back to the exact field values
+PASS the page writes those same values as the byte-identical line
+PASS escape/unescape round-trips 500 random strings with \, TAB, LF, CR and non-ASCII
+PASS Java export = header line + rows, LF, trailing newline
+PASS page imports every Java row, in order, none refused  — 4 added
+PASS page head == Java head for the same rows (h0 zeros, sha256(prev TAB line))  — 4 rows, head edb24e449a692c74b99d36558ecd1917b2463bc8f233e5089eca0ba49216681a
+PASS page export text == Java export text, byte for byte
+PASS re-import adds nothing (duplicates skipped), never removes
+PASS Java door imports the page's export: only the 2 new rows added, the rest already there  — imported 2 new rows, 4 already here; 6 rows, head cb5cd8d2f5198e593e821a0ba94057e6dac16ff4e9453fa9dd7edbdde6f24b02
+PASS after the swap both doors hold the identical text and head
+PASS a fresh Java ledger built only from the page's export is byte-identical to it
+PASS Java verify-ledger PASS on a ledger written half by the page, half by Java
+PASS page refuses short rows, bad timestamps and empty types, with line numbers and reasons  — line 2: 3 fields, not 16; line 3: timestamp is not ISO-8601 UTC; line 4: type is empty; line 5: 3 fields, not 16
+PASS Java door refuses the same 4 lines for the same reasons
+PASS note: the owner's handoff stub wrote 3-field BOOT lines ('ts TAB BOOT TAB java-door'); both doors refuse them as not 16 fields, so old stub files must be re-entered, not silently padded
+PASS page ledger has no edit or delete operation (append-only by construction)
+PASS Java ledger file still starts with the schema header after imports (header written once)
+
+19 passed, 0 failed

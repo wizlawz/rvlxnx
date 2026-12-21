@@ -93,7 +93,9 @@ function ownerKeyStatus(){if(!ownerHasKey())return null;try{OWNER.key=JSON.parse
 /* The pin comes from the owner's repo (root of trust). Network truth wins when reachable; offline keeps the last pin. */
 async function ownerPinRefresh(){if(jtrim(OWNER_CARRIER_PINNED))return;
   const r=await http("GET",OWNER_PIN_URL+"?t="+Date.now(),{});const prev=ownerPin();
-  if(r.code===200){const line=jtrim(String(r.body).split("\n")[0]);const ok=carrierVisible(line)===OWNER_PEG&&carrierDecode(line).length>=64;
+  if(r.code===200){const line=jtrim(String(r.body).split("\n")[0]);let ok=carrierVisible(line)===OWNER_PEG&&carrierDecode(line).length>=64;
+    /* 3.09 amend: pinned only when the carried bytes really are an EC P-256 key (the Java door's verifiedPin rule), so a forged pin exempts nothing */
+    if(ok&&typeof crypto!=="undefined"&&crypto.subtle){try{await crypto.subtle.importKey("spki",carrierDecode(line),{name:"ECDSA",namedCurve:"P-256"},false,["verify"])}catch(e){ok=false}}
     OWNER.pin=ok?{carrier:line,fetched_at:nowISO(),source:OWNER_PIN_URL}:null}
   else if(r.code===404)OWNER.pin=null;else return;
   store.set("ex.ownerPin",OWNER.pin);if(ownerPin()!==prev)ownerSeal("owner_pin",{pinned:!!ownerPin(),spki_sha256:ownerPin()?sha256Hex(carrierDecode(ownerPin())):null,source:OWNER_PIN_URL});

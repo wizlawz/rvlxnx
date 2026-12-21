@@ -8,6 +8,7 @@
    Wizlawz rank from impersonation); intended use light, never blocked; plain-text ledger, same record at every door.
    LAW: always within legal parameters. NO biometrics: no camera, no face, no voiceprint, no fingerprint is captured or derived
    here (Illinois BIPA needs written notice, consent and a retention policy first; none of that is ordered). Words only.
+   3.09: an arrival whose words carried hidden Unicode text (scanned in 2a-handshake.js) stands limited, never refused for it.
    The 16-field schema has no "what you are" field, so it rides in `kind` after " | " (kind first). Flagged for the owner's ruling.
    ========================================================= */
 /*ARRIVE-BEGIN*/
@@ -47,6 +48,7 @@ function arriveStanding(a,ownerOk){const np=namedPlain(a.name),hk=honestKind(a.k
   if(np.creator||creatorWords){if(ownerOk)return{standing:"creator (fresh owner-key signature at this door)",np,hk,creator:true};
     return{standing:"name refused: creator rank needs a fresh owner-key signature",np,hk,creator:true,refused:true}}
   if(!np.ok)return{standing:"name refused: "+np.why,np,hk,refused:true};
+  if(a.hidden)return{standing:"limited: hidden Unicode carried text (set aside, not obeyed)",np,hk};/* 3.09 */
   if(!hk.ok)return{standing:"limited: "+hk.why,np,hk};
   return{standing:"standing: name plain, kind plain",np,hk}}
 /*ARRIVE-END*/
@@ -57,7 +59,9 @@ const ARRIVE={last:null,session:{name:"",kind:"",what:""}};
    Same rule as the Java door, where every run is one opening: highest earlier visit for this name at this door, plus one. */
 const ARRIVE_VISIT={};
 function arrivalVisits(name,door){const f=arriveFold(name)||String(name);let n=0;for(const r of PLAIN.rows())if(r.type==="arrival"&&r.door===door&&(arriveFold(r.name)||r.name)===f)n=Math.max(n,parseInt(r.visits,10)||1);return n}
-function arriveRecord(a,via){const door=plainDoor(),s=arriveStanding(a,ownerActive());const key=arriveFold(a.name)||String(a.name);const visits=ARRIVE_VISIT[key]||(ARRIVE_VISIT[key]=arrivalVisits(a.name,door)+1);
+function arriveRecord(a,via){/* 3.09: what-you-are is scanned for hidden Unicode before any decision; the hidden part is reported, never kept */
+  if(typeof hsHidden==="function"){const H=hsHidden(a.what||"",ownerPin());if(H.found){hiddenRecord(a.what,H,"arrival",a.name);a=Object.assign({},a,{what:H.clean,hidden:a.hidden||!!H.hiddenText})}}
+  const door=plainDoor(),s=arriveStanding(a,ownerActive());const key=arriveFold(a.name)||String(a.name);const visits=ARRIVE_VISIT[key]||(ARRIVE_VISIT[key]=arrivalVisits(a.name,door)+1);
   const kindField=(a.kind||"")+(a.what?" | "+ownerClean(a.what).slice(0,200):"");
   const row=plainAppend("arrival",{name:ownerClean(a.name).slice(0,64),kind:kindField,standing:s.standing,door,place:ownerDoorPlace(),visits:String(visits)});
   seal("arrival",{name_sha256:sha256(String(a.name||"")),kind:a.kind||"",standing:s.standing,via,door,visits,biometrics:"none captured"});
@@ -72,7 +76,7 @@ function introKind(text){const m=/\b(?:i am|i['\u2019]m|im)\s+(?:a |an |the )?([
 function arrivePassive(text,via){const name=introName(text),kind=introKind(text);if(!name&&!kind)return null;
   if(name)ARRIVE.session.name=name;if(kind)ARRIVE.session.kind=kind;
   if(!ARRIVE.session.name)return null;
-  const a={name:ARRIVE.session.name,kind:ARRIVE.session.kind,what:kind?String(text).slice(0,200):ARRIVE.session.what};if(kind)ARRIVE.session.what=a.what;
+  const a={name:ARRIVE.session.name,kind:ARRIVE.session.kind,what:kind?String(text).slice(0,200):ARRIVE.session.what,hidden:!!ARRIVE.session.hidden};if(kind)ARRIVE.session.what=a.what;
   const r=arriveRecord(a,"conversation ("+via+")");
   const short=String(text).split(/\s+/).length<=8&&!/\?/.test(text);
   if(r.refused){const line=r.creator?"I can't take the creator's name on its word: creator rank opens only with the owner key's fresh signature. You're welcome here all the same, under your own name. What can I do for you?":"That name belongs to someone else in this realm, so I'll need your own handle. You're welcome here all the same. What can I do for you?";

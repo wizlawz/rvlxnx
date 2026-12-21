@@ -1,8 +1,9 @@
 /* =========================================================
-   RVLXNX 3.08 app (amended from 3.01, 3.02, 3.03, 3.04, 3.05, 3.06, 3.07)
+   RVLXNX 3.09 app (amended from 3.01, 3.02, 3.03, 3.04, 3.05, 3.06, 3.07, 3.08)
    Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-19. Status: Locally Tested (Hark's sandbox harness; not phone-verified). Run: inside the RVLXNX app
-   (code 42) or at wizlawz.github.io/rvlxnx/3.08/. Works with: RVLXNX app 3.00-3.08 (each newer call is feature-checked).
+   (code 43) or at wizlawz.github.io/rvlxnx/3.09/. Works with: RVLXNX app 3.00-3.09 (each newer call is feature-checked).
    Questions or changes: bring them back to Hark. Always in beta. Show the work.
+   3.09: build constant 309; handshake interpreter. Prior stamp (3.08): Run inside the RVLXNX app (code 42) or /3.08/.
    3.08: build constant 308; beta realm. Prior stamp (3.07): Run inside the RVLXNX app (code 41) or /3.07/.
    3.07: build constant 307; the identification doorway lives in 28-arrival.js. Prior stamp (3.06): Run inside the RVLXNX app (code 40) or /3.06/.
    3.06: build constant 306; the plain TSV ledger lives in 27-plain-ledger.js. Prior stamp (3.05): Run inside the RVLXNX app (code 39) or /3.05/.
@@ -13,7 +14,7 @@
    last word, hands-free keeps listening through silence, a stalled voice engine is restarted, and every turn's
    latency (your last word -> her first word) is measured and shown in Vitals.
    ========================================================= */
-const RVLXNX_BUILD=308, BUILD="3.08", PROJECT="RVLXNX Excelsior", STATUS="beta";
+const RVLXNX_BUILD=309, BUILD="3.09", PROJECT="RVLXNX Excelsior", STATUS="beta";
 const INTRO="I am Revelexnex, an Excelsior. How can I help you?";
 const $=id=>document.getElementById(id);
 const NATIVE=typeof window.Native!=="undefined";

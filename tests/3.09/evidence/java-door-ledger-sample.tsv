@@ -1,0 +1,12 @@
+timestamp	type	name	kind	standing	door	place	poster	tenant	start	expiry	rent_days	coin_variant	queue_position	visits	return_path
+2026-12-21T00:47:06.788Z	BOOT				java	java-door									
+2026-12-21T00:47:09.225Z	owner_challenge	0oo0o00o		pending	java	sandbox-test			2026-12-21T00:47:09.225Z	2026-12-21T00:52:09.225Z					nonce:73599f0f49c265ed99a8c8c29b3653eb
+2026-12-21T00:47:10.406Z	owner_verified	0oo0o00o		ALL ACCESS	java	sandbox-test			2026-12-21T00:47:10.406Z	2026-12-21T01:17:10.406Z					nonce:73599f0f49c265ed99a8c8c29b3653eb
+2026-12-21T00:47:11.567Z	owner_refused	0oo0o00o		refused: replay: that challenge was already answered once	java	sandbox-test									nonce:73599f0f49c265ed99a8c8c29b3653eb
+2026-12-21T00:47:12.720Z	owner_challenge	0oo0o00o		pending	java	sandbox-test			2026-12-21T00:47:12.720Z	2026-12-21T00:52:12.720Z					nonce:4929b04bf5a0b97757fe0b5fce2197d5
+2026-12-21T00:52:13.720Z	owner_refused	0oo0o00o		refused (answered): expired: the challenge is 301 s old (window 300 s)	java	sandbox-test									nonce:4929b04bf5a0b97757fe0b5fce2197d5
+2026-12-21T00:47:15.327Z	owner_challenge	0oo0o00o		pending	java	sandbox-test			2026-12-21T00:47:15.327Z	2026-12-21T00:52:15.327Z					nonce:29761ed190078699ab4dc9bf039773dc
+2026-12-21T00:47:16.569Z	owner_refused	0oo0o00o		refused (answered): signature does not match the carrier's key for this challenge (plain-JDK)	java	sandbox-test									nonce:29761ed190078699ab4dc9bf039773dc
+2026-12-21T00:47:17.859Z	owner_refused	0oo0o00o		refused: this door never issued that challenge	java										nonce:6aee143a7740fbe8e4cbf54c162d8890
+2026-12-21T00:47:19.068Z	owner_challenge	0oo0o00o		pending	java	sandbox-test			2026-12-21T00:47:19.068Z	2026-12-21T00:52:19.068Z					nonce:c89d3c9ac75e1980fe05853d1b99f734
+2026-12-21T00:47:20.373Z	owner_refused	0oo0o00o		refused (answered): the peg alone carries no key (typing 0oo0o00o proves nothing) (plain-JDK)	java	sandbox-test									nonce:c89d3c9ac75e1980fe05853d1b99f734
