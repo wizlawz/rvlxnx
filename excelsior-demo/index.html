@@ -1,0 +1,81 @@
+<!doctype html>
+<!--
+  Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-20.
+  Status: Built; Locally Tested in headless Chromium with software WebGL (SwiftShader) only; Deployed to GitHub Pages at /excelsior-demo/; NOT phone-verified.
+  Works with: Android Chrome (WebGL 2). Questions or changes: bring them back to Hark. Always in beta. Show the work.
+  Excelsior Terrain-Clay Engine v0.1: a real-time three.js (WebGL) figure built procedurally by Hark (no third-party model), terraced clay skin
+  (H = H(x,z) or H on her skin, L = floor(H/Δh), Y = L·Δh, cliff D = |Li − Lj|·Δh), on a terraced island she stands on.
+  Front door = her alone (owner's correction, 2026-12-20): only a mic, a hands-free switch and MENU at the bottom edge. Everything else is behind MENU or by voice.
+  Technique only: no third-party game, toy or comic assets, names or textures. three.js r160 (MIT) is vendored in ./vendor with its license.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a1622">
+<link rel="icon" href="data:,">
+<title>Excelsior · Terrain-Clay v0.1 (beta)</title>
+<style>
+html,body{margin:0;height:100%;background:#0a1622;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#e8f6fb;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none}
+#bar{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;pointer-events:none;z-index:5}
+#bar button{pointer-events:auto;height:44px;min-width:44px;border-radius:22px;border:1px solid rgba(120,230,255,.45);background:rgba(6,20,30,.72);color:#dff8ff;font-size:14px;font-weight:600;padding:0 14px;letter-spacing:.04em}
+#bar button.on{background:rgba(20,150,190,.85);border-color:#9ff0ff;color:#03131b}
+#mic svg{width:20px;height:20px;vertical-align:middle}
+#toast{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 54px);transform:translateX(-50%);max-width:84vw;padding:6px 12px;border-radius:14px;background:rgba(6,20,30,.78);color:#dff8ff;font-size:13px;opacity:0;transition:opacity .35s;pointer-events:none;z-index:5;text-align:center}
+#toast.show{opacity:1}
+#menu{position:fixed;left:0;right:0;bottom:0;max-height:56vh;overflow:auto;background:rgba(5,16,24,.94);border-top:1px solid rgba(120,230,255,.35);border-radius:16px 16px 0 0;padding:12px 14px calc(70px + env(safe-area-inset-bottom));display:none;z-index:4;font-size:14px}
+#menu.open{display:block}
+#menu h3{margin:14px 0 6px;font-size:12px;letter-spacing:.12em;color:#8fe3ff;font-weight:700}
+#menu h3:first-child{margin-top:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row button{height:36px;border-radius:10px;border:1px solid rgba(120,230,255,.35);background:#0d2533;color:#dff8ff;padding:0 10px;font-size:13px}
+.row button.on{background:#1aa3c9;color:#03131b;border-color:#9ff0ff}
+label.s{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}
+label.s input{flex:1}
+label.s span{min-width:62px;text-align:right;color:#bfe9f5;font-variant-numeric:tabular-nums}
+.sw{width:32px;height:32px;border-radius:8px;border:2px solid rgba(255,255,255,.25);padding:0}
+.sw.on{border-color:#9ff0ff;box-shadow:0 0 0 2px #1aa3c9}
+#math,#perf{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;color:#cdeef8;background:#08202c;border-radius:8px;padding:8px;white-space:pre-wrap}
+.small{font-size:12px;color:#a9cfdb;line-height:1.5}
+a{color:#8fe3ff}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="Excelsior, a terraced clay figure standing on a terraced island"></canvas>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="menu" aria-label="Menu">
+  <h3>SCULPT</h3>
+  <div class="row" id="target"><button data-v="skin" class="on">Her skin</button><button data-v="island">Island</button></div>
+  <div class="row" id="tools" style="margin-top:6px"><button data-v="gesture" class="on">Slide ↕</button><button data-v="raise">Raise</button><button data-v="lower">Lower</button><button data-v="flatten">Flatten</button><button data-v="terrace">Terrace</button><button data-v="smooth">Smooth</button><button data-v="paint">Paint</button></div>
+  <label class="s">Radius <input id="rad" type="range" min="0.02" max="0.14" step="0.005" value="0.06"><span id="radv"></span></label>
+  <label class="s">Intensity <input id="int" type="range" min="0.1" max="2" step="0.05" value="1"><span id="intv"></span></label>
+  <label class="s">Layer step (skin) <input id="step" type="range" min="0.002" max="0.02" step="0.001" value="0.006"><span id="stepv"></span></label>
+  <label class="s">Layer step Δh (island) <input id="istep" type="range" min="0.04" max="0.3" step="0.01" value="0.12"><span id="istepv"></span></label>
+  <div class="row" id="pal" style="margin-top:6px"></div>
+  <div class="row" style="margin-top:8px"><button id="resetSkin">Reset skin</button><button id="resetIsland">Reset island</button></div>
+  <h3>MOTION</h3>
+  <div class="row" id="modes"><button data-v="clay" class="on">Claymation</button><button data-v="stop">Stop Motion</button><button data-v="playful">Playful Clay</button><button data-v="smooth">3D Smooth</button></div>
+  <div class="row" style="margin-top:6px"><button id="wave">Wave</button></div>
+  <h3>LOOK</h3>
+  <div class="row" id="exo"><button data-v="hidden" class="on">Exoskeleton hidden</button><button data-v="overlay">Exoskeleton overlay</button></div>
+  <div class="row" id="expr" style="margin-top:6px"><button data-v="neutral" class="on">Neutral</button><button data-v="blink">Blink</button><button data-v="smile">Smile</button><button data-v="surprise">Surprise</button><button data-v="wink">Wink</button></div>
+  <h3>TERRAIN MATH (last touch)</h3>
+  <div id="math">H = H(x,z)   L = floor(H/Δh)   Y = L·Δh   D = |Li − Lj|·Δh
+Touch the island or her skin.</div>
+  <h3>PERFORMANCE</h3>
+  <div id="perf">…</div>
+  <h3>VOICE</h3>
+  <div class="small">Tap the mic and say a word, or turn on Hands-free and talk. She hears: smile · blink · wink · surprise · neutral · raise · lower · flatten · terrace · smooth · claymation · stop motion · playful · smooth motion (3D Smooth) · show skeleton · hide skeleton · wave · island · skin · reset · reset island. A sculpt word works where you last touched (or her chest at first). Voice uses Chrome's speech recognition, which sends audio to Google; touch always works.</div>
+  <h3>ABOUT</h3>
+  <div class="small" id="about">Built by Hark, for Lighthouse (Wizlawz). Project RVLXNX. Built: 2026-12-20. Status: Built · Locally Tested (headless Chromium, software WebGL) · Deployed to GitHub Pages · not yet tested on a phone. Works with: Android Chrome. Questions or changes: bring them back to Hark. Always in beta. Show the work.<br>Excelsior Terrain-Clay Engine v0.1. Her body is built in code by Hark (no third-party model). three.js r160, MIT license (<a href="vendor/LICENSE-three.js.txt">license</a>, <a href="LICENSES.md">LICENSES.md</a>). Drag on her skin to sculpt (slide up raises, down lowers); drag elsewhere to turn the view; pinch to move closer.</div>
+</div>
+<div id="bar">
+  <button id="mic" aria-label="Talk to her"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <button id="hf" aria-pressed="false">Hands-free</button>
+  <button id="menuBtn" aria-expanded="false">MENU</button>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
